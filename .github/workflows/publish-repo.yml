@@ -1,0 +1,51 @@
+name: Publish Sources Repo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sdk/**"
+      - "templates/**"
+      - "sources/**"
+      - "tools/build_repo.py"
+      - "Cargo.toml"
+      - ".github/workflows/publish-repo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-repo
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Binaryen (wasm-opt)
+        run: sudo apt-get update && sudo apt-get install -y binaryen
+      - name: Build and optimize all WASM sources into repo/
+        run: |
+          python3 tools/build_repo.py \
+            --out-dir repo \
+            --base-url "https://raw.githubusercontent.com/${{ github.repository }}/repo" \
+            --repo-name "NextReader Official Sources"
+          ls -lh repo/ repo/wasm/
+      - name: Publish repo/ to orphan `repo` branch
+        run: |
+          cd repo
+          git init -b repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Build WASM sources from ${{ github.sha }}"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin repo

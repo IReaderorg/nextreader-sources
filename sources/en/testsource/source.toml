@@ -1,0 +1,9 @@
+id = "org.nextreader.testsource"
+name = "Test Source"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://testsource.nextreader.dev"]
+cover_origins = []
+description = "Offline-friendly dummy Rust WASM source for verifying NextReader browsing, search, details, pagination, and chapter reading."
