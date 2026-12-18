@@ -68,11 +68,22 @@ def compile_source(pkg_name: str, release: bool = True) -> Path:
     return built
 
 
+WASM_OPT_FLAGS = [
+    "-Oz",
+    "--enable-bulk-memory",
+    "--enable-nontrapping-float-to-int",
+    "--enable-sign-ext",
+    "--enable-multivalue",
+    "--enable-mutable-globals",
+    "--enable-reference-types",
+]
+
+
 def optimize_wasm(src: Path, dst: Path) -> None:
     wasm_opt = shutil.which("wasm-opt")
     if wasm_opt:
         print(f"    Optimizing with wasm-opt -Oz -> {dst.name}")
-        subprocess.run([wasm_opt, "-Oz", str(src), "-o", str(dst)], check=True)
+        subprocess.run([wasm_opt, *WASM_OPT_FLAGS, str(src), "-o", str(dst)], check=True)
     else:
         shutil.copy2(src, dst)
 
