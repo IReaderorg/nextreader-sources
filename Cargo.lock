@@ -91,6 +91,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "source_en_freewebnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "source_en_testsource"
 version = "1.0.0"
 dependencies = [
