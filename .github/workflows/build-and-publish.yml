@@ -1,35 +1,35 @@
-name: Publish Sources Repo
+name: Build and Publish Sources
 
 on:
+  pull_request:
   push:
     branches: [main]
-    paths:
-      - "sdk/**"
-      - "templates/**"
-      - "sources/**"
-      - "tools/build_repo.py"
-      - "Cargo.toml"
-      - ".github/workflows/publish-repo.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: publish-repo
-  cancel-in-progress: false
+  group: build-and-publish-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.98.1
           targets: wasm32-unknown-unknown
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Test SDK
+        run: cargo test -p nextreader_source_sdk
+      - name: Clippy all WASM sources
+        run: cargo clippy --workspace --target wasm32-unknown-unknown --all-targets -- -D warnings
       - name: Install Binaryen (wasm-opt)
         run: |
           BINARYEN_VERSION="version_134.a"
@@ -44,7 +44,29 @@ jobs:
             --out-dir repo \
             --base-url "https://raw.githubusercontent.com/${{ github.repository }}/repo" \
             --repo-name "NextReader Official Sources"
+          test -f repo/index.json
+          test -f repo/index.min.json
           ls -lh repo/ repo/wasm/
+      - name: Upload repo/ artifact for publish
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        uses: actions/upload-artifact@v7
+        with:
+          name: built-repo
+          path: repo/
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: built-repo
+          path: repo
       - name: Publish repo/ to orphan `repo` branch
         run: |
           cd repo

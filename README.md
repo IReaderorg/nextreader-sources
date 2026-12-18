@@ -30,8 +30,7 @@ tools/
   build_repo.py            # Compiles all sources, runs wasm-opt -Oz, writes repo/
   new_source.py            # Scaffolds a new source in one command
 .github/workflows/
-  ci.yml                   # Format, clippy (wasm32), and build verification on PRs
-  publish-repo.yml         # Compiles all sources and publishes repo/ to the `repo` branch
+  build-and-publish.yml    # Verifies PRs & pushes, and publishes repo/ to the `repo` branch on main
 ```
 
 ## Quick Start for Contributors
