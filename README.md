@@ -1,6 +1,6 @@
 # NextReader Sources
 
-External Rust WebAssembly (`.wasm`) novel sources for **NextReader**.
+External Rust WebAssembly (`.wasm`) sources for **NextReader**.
 
 Every source in this repository compiles once to `wasm32-unknown-unknown` (ABI v1) and runs identically on **Android, iOS, Windows, macOS, and Linux** inside NextReader's pure-Rust `wasmi` sandbox.
 
@@ -13,6 +13,41 @@ https://raw.githubusercontent.com/IReaderorg/nextreader-sources/repo/index.min.j
 ```
 
 NextReader downloads `index.min.json`, verifies ABI v1 and exact SHA-256 digests, and prompts you to approve each source's website origins before installing.
+
+## Public SDK and ABI 1
+
+Depend on `nextreader_source_sdk` alone. Implement `Source` and call
+`export_source!(YourType)`. The SDK exposes manifest, listings, filters,
+browsing, search, details, chapter pages and ordered text, HTML or image
+content. A custom implementation can call `host::{http, html, settings,
+webview}` and the individual `simple` helpers without a template. Return a
+short error without page text, links or credentials. The host enforces
+the installation's grants, redirects, memory, fuel, timeout and
+cancellation. A request can fail at any host call. Stop the operation
+on failure and keep keys stable across retries and upgrades.
+
+For optional media or reader-supplied pages, also implement
+`ExtendedSource` and use `export_extended_source!` **instead of**
+`export_source!`. The exports, imports and ABI version stay the same.
+A v1 manifest carries optional top-level `extensions.media` and
+`extensions.page` declarations. Leave an operation undeclared to opt
+out. Older hosts ignore optional fields. Offer useful v1 behavior for
+those hosts. A required extension needs a compatible host before use.
+
+- `media_advertisement` declares ordered kinds and capabilities. Version 1
+  supports novel text, manga and manhua images, and movie and serial
+  video descriptors. `media` returns ordered items and parts with stable
+  keys. Use temporary links only as data. The host checks expiry and
+  origins. A descriptor does not imply a player is available.
+- `page_actions` opts into `BookDetails` or `Chapters`. Parse the supplied
+  response through the same parser as the ordinary operation. The host
+  sends only the reader-approved URL and document, without cookies,
+  headers or network access. Reject incomplete or unrelated documents.
+  Never report a partial page as the entire chapter list.
+
+Check the SDK independently with `cargo test --locked -p nextreader_source_sdk`
+and `cargo check --locked -p nextreader_source_sdk --target wasm32-unknown-unknown`.
+Neither command builds the template or a packaged source.
 
 ## Repository Layout
 

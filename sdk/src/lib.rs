@@ -1,6 +1,11 @@
+mod extensions;
 pub mod host;
+pub mod media;
+pub mod page;
 pub mod protocol;
 pub mod simple;
+
+pub use extensions::{ExtendedSource, dispatch_extended};
 
 use protocol::{
     BookDetails, BookPage, ChapterPage, ChapterPageContent, FilterDef, FilterValue, Listing,
@@ -91,6 +96,9 @@ pub fn dispatch<S: Source>(input: &[u8]) -> Vec<u8> {
 #[macro_export]
 macro_rules! export_source {
     ($source_ty:ty) => {
+        $crate::export_source!($source_ty, dispatch);
+    };
+    ($source_ty:ty, $dispatch:ident) => {
         #[unsafe(no_mangle)]
         pub extern "C" fn nextreader_abi_version() -> u32 {
             $crate::protocol::ABI_VERSION
@@ -124,12 +132,20 @@ macro_rules! export_source {
             } else {
                 unsafe { std::slice::from_raw_parts(ptr as *const u8, len as usize) }
             };
-            let mut output = $crate::dispatch::<$source_ty>(input);
+            let mut output = $crate::$dispatch::<$source_ty>(input);
             output.shrink_to_fit();
             let out_ptr = output.as_mut_ptr() as i32;
             let out_len = output.len() as i32;
             std::mem::forget(output);
             $crate::protocol::pack_ptr_len(out_ptr, out_len)
         }
+    };
+}
+
+/// Exports the same ABI for a source opting into media or supplied pages.
+#[macro_export]
+macro_rules! export_extended_source {
+    ($source_ty:ty) => {
+        $crate::export_source!($source_ty, dispatch_extended);
     };
 }
