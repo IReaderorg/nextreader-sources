@@ -95,6 +95,7 @@ name = "source_en_freewebnovel"
 version = "1.0.0"
 dependencies = [
  "nextreader_source_sdk",
+ "nextreader_template_simple_html",
  "serde",
  "serde_json",
 ]

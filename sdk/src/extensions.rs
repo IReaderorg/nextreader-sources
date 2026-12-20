@@ -99,14 +99,16 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
             )
         }
         "media" => {
+            let source = S::default();
+            let Some(ad) = source.media_advertisement() else {
+                return error("media.unsupported");
+            };
             let Ok(command) = serde_json::from_slice::<media::Command>(input) else {
                 return error("media.invalid");
             };
-            let source = S::default();
             if command.version != media::VERSION
-                || !source.media_advertisement().is_some_and(|ad| {
-                    ad.version == media::VERSION && ad.kinds.contains(&command.request.media_kind)
-                })
+                || ad.version != media::VERSION
+                || !ad.kinds.contains(&command.request.media_kind)
             {
                 return error("media.unsupported");
             }
@@ -122,12 +124,15 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
             }
         }
         "page" => {
+            let source = S::default();
+            let actions = source.page_actions();
+            if actions.is_empty() {
+                return error("page.unsupported");
+            }
             let Ok(command) = serde_json::from_slice::<page::Command>(input) else {
                 return error("page.invalid");
             };
-            let source = S::default();
-            if command.version != page::VERSION || !source.page_actions().contains(&command.action)
-            {
+            if command.version != page::VERSION || !actions.contains(&command.action) {
                 return error("page.unsupported");
             }
             let key = command.book_key.clone();

@@ -3,8 +3,9 @@ use nextreader_source_sdk::protocol::{
     BookDetails, BookItem, BookPage, ChapterItem, ChapterPage, ChapterPageContent, FilterDef,
     FilterValue, HostHttpResponse, Listing, SourceManifest,
 };
-use nextreader_source_sdk::simple::encode_query_component;
-use nextreader_source_sdk::{Source, export_source};
+use nextreader_source_sdk::simple::{encode_query_component, extract_paragraphs};
+use nextreader_source_sdk::{export_extended_source, page::Action};
+use nextreader_template_simple_html::factory::{Definition, Factory, Site};
 use serde::Deserialize;
 
 const SOURCE_ID: &str = "org.nextreader.en.freewebnovel";
@@ -21,9 +22,9 @@ struct AjaxChaptersResponse {
     html: String,
 }
 
-impl Source for FreeWebNovel {
-    fn manifest(&self) -> SourceManifest {
-        SourceManifest {
+impl Site for FreeWebNovel {
+    fn definition(&self) -> Definition<'_> {
+        Definition::custom(SourceManifest {
             id: SOURCE_ID.into(),
             name: "FreeWebNovel".into(),
             lang: "en".into(),
@@ -32,7 +33,7 @@ impl Source for FreeWebNovel {
             base_urls: vec![BASE_URL.into()],
             supports_latest: true,
             description: "Reads English web novels from FreeWebNovel.".into(),
-        }
+        })
     }
 
     fn listings(&self) -> Vec<Listing> {
@@ -60,7 +61,7 @@ impl Source for FreeWebNovel {
         }]
     }
 
-    fn get_book_list(
+    fn list(
         &self,
         listing_id: &str,
         page: u32,
@@ -73,9 +74,48 @@ impl Source for FreeWebNovel {
         list_books("latest", query.trim(), region_slug(filters), page)
     }
 
-    fn get_book_details(&self, book_key: &str) -> Result<BookDetails, String> {
+    fn page_actions(&self) -> Vec<Action> {
+        // The ordinary chapter list requires a separate paginated JSON feed.
+        // A book document alone cannot prove that all chapters are present.
+        vec![Action::BookDetails]
+    }
+
+    // The host binds the request to the selected document and approved origin.
+    fn page_details(&self, key: &str, response: &HostHttpResponse) -> Result<BookDetails, String> {
+        if response.status != 200
+            || response.final_url != key
+            || !key
+                .strip_prefix(BASE_URL)
+                .is_some_and(|path| path.starts_with('/'))
+            || response.body.len() > 4 * 1024 * 1024
+            || response.body.trim().is_empty()
+        {
+            return Err("page.invalid".into());
+        }
+        self.parse_details(&self.definition(), key, response)
+    }
+
+    // Keep the generic chapter DOM parser out of this JSON-only operation.
+    fn page_chapters(
+        &self,
+        _key: &str,
+        _response: &HostHttpResponse,
+    ) -> Result<ChapterPage, String> {
+        Err("page.unsupported".into())
+    }
+
+    fn details(&self, book_key: &str) -> Result<BookDetails, String> {
         let url = absolute(book_key);
         let resp = fetch_page(&url)?;
+        self.parse_details(&self.definition(), &url, &resp)
+    }
+
+    fn parse_details(
+        &self,
+        _def: &Definition<'_>,
+        key: &str,
+        resp: &HostHttpResponse,
+    ) -> Result<BookDetails, String> {
         let doc = Node::parse(&resp.body)?;
 
         let title = doc
@@ -140,7 +180,9 @@ impl Source for FreeWebNovel {
                     .map(|s| s.trim().to_string())
                     .filter(|s| !s.is_empty())
             });
-        let key = canonical.map(|c| absolute(&c)).unwrap_or(url);
+        let key = canonical
+            .map(|c| absolute(&c))
+            .unwrap_or_else(|| key.to_owned());
 
         Ok(BookDetails {
             key,
@@ -153,10 +195,9 @@ impl Source for FreeWebNovel {
         })
     }
 
-    fn get_chapters(&self, book_key: &str, page: Option<u32>) -> Result<ChapterPage, String> {
-        let base_book_url = absolute(book_key);
+    fn chapters(&self, book_key: &str, page: Option<u32>) -> Result<ChapterPage, String> {
         let page_num = page.unwrap_or(1).max(1);
-        let url = format!("{base_book_url}?ajax=chapters&page={page_num}&pageSize=200");
+        let url = chapter_list_url(book_key, page);
         let resp = fetch_page(&url)?;
 
         let parsed: AjaxChaptersResponse = serde_json::from_str(&resp.body)
@@ -199,20 +240,18 @@ impl Source for FreeWebNovel {
         })
     }
 
-    fn get_chapter_content(&self, chapter_key: &str) -> Result<Vec<ChapterPageContent>, String> {
+    fn content(&self, chapter_key: &str) -> Result<Vec<ChapterPageContent>, String> {
         let url = absolute(chapter_key);
         let resp = fetch_page(&url)?;
         let doc = Node::parse(&resp.body)?;
-
-        let mut pages = Vec::new();
-        for node in doc.select("div.txt #article h4, div.txt #article p")? {
-            let text = node.text().trim().to_string();
-            if !text.is_empty() {
-                pages.push(ChapterPageContent::Text { text });
-            }
-        }
-        Ok(pages)
+        extract_paragraphs(&doc, "div.txt #article h4, div.txt #article p")
     }
+}
+
+fn chapter_list_url(book_key: &str, page: Option<u32>) -> String {
+    let base = absolute(book_key);
+    let number = page.unwrap_or(1).max(1);
+    format!("{base}?ajax=chapters&page={number}&pageSize=200")
 }
 
 fn list_books(listing_id: &str, query: &str, region: &str, page: u32) -> Result<BookPage, String> {
@@ -373,11 +412,78 @@ fn ensure_ok(status: u16, url: &str) -> Result<(), String> {
     }
 }
 
-export_source!(FreeWebNovel);
+export_extended_source!(Factory<FreeWebNovel>);
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disabled_media_never_needs_a_decoded_payload() {
+        let reply = nextreader_source_sdk::dispatch_extended::<Factory<FreeWebNovel>>(
+            br#"{"op":"media","version":1}"#,
+        );
+        let value: serde_json::Value = serde_json::from_slice(&reply).expect("reply");
+        assert_eq!(value["message"], "media.unsupported");
+    }
+
+    #[test]
+    fn factory_keeps_the_custom_regions_and_page_identity() {
+        use nextreader_source_sdk::Source;
+        let source = <Factory<FreeWebNovel>>::default();
+        FreeWebNovel.definition().validate().expect("definition");
+        assert_eq!(source.manifest().id, SOURCE_ID);
+        assert_eq!(source.manifest().base_urls, [BASE_URL]);
+        assert_eq!(
+            source
+                .listings()
+                .iter()
+                .map(|l| l.id.as_str())
+                .collect::<Vec<_>>(),
+            ["popular", "latest", "new_novels"]
+        );
+        let filters = source.filters();
+        let [FilterDef::Select { id, options, .. }] = filters.as_slice() else {
+            panic!("region selector")
+        };
+        assert_eq!(id, "region");
+        assert_eq!(
+            options,
+            &["All", "Chinese", "Japanese", "Korean", "English"]
+        );
+        let book = absolute("/novel/7");
+        assert_eq!(
+            chapter_list_url(&book, Some(0)),
+            format!("{book}?ajax=chapters&page=1&pageSize=200")
+        );
+        assert_eq!(
+            chapter_list_url(&book, Some(2)),
+            format!("{book}?ajax=chapters&page=2&pageSize=200")
+        );
+        assert_eq!(
+            chapter_list_url(&book, None),
+            chapter_list_url(&book, Some(1))
+        );
+    }
+
+    #[test]
+    fn reader_supplied_details_use_the_checked_book_and_never_treat_ajax_as_a_full_page() {
+        use nextreader_source_sdk::ExtendedSource;
+        let source = <Factory<FreeWebNovel>>::default();
+        assert_eq!(source.page_actions(), [Action::BookDetails]);
+        let key = absolute("/novel/7");
+        let body = HostHttpResponse {
+            status: 200,
+            final_url: absolute("/novel/8"),
+            headers: Default::default(),
+            body: "<h1>Another document</h1>".into(),
+        };
+        assert!(source.page_details(&key, &body).is_err());
+        let reply = nextreader_source_sdk::dispatch_extended::<Factory<FreeWebNovel>>(format!(r#"{{"op":"page","version":1,"action":"chapters","book_key":"{key}","url":"{key}","html":"<p>First page only</p>"}}"#).as_bytes());
+        let value: serde_json::Value = serde_json::from_slice(&reply).expect("reply");
+        assert_eq!(value["kind"], "error");
+        assert_eq!(value["message"], "page.unsupported");
+    }
 
     #[test]
     fn resolves_urls_like_kotlin_source() {
