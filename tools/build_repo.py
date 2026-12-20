@@ -3,28 +3,48 @@
 
 Produces:
   <out-dir>/wasm/<source-id>.wasm
+  <out-dir>/wasm/<source-id>.wasm.gz (opt in with --gzip, only when smaller)
   <out-dir>/icons/<source-id>.png   (when icon.png is present)
   <out-dir>/index.json
   <out-dir>/index.min.json
+
+For static servers supporting precompressed assets, serve the .gz sibling
+only for clients accepting gzip, on the same .wasm URL with Content-Encoding:
+gzip and Vary: Accept-Encoding. Keep the uncompressed fallback and verify the
+decoded .wasm bytes against the original index digest.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
+import io
+import ipaddress
 import json
+import os
 import re
 import shutil
+import stat
+import struct
 import subprocess
 import sys
+import tempfile
+import time
 import tomllib
+import zlib
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SUPPORTED_ABI = 1
 DEFAULT_BASE_URL = "https://raw.githubusercontent.com/IReaderorg/nextreader-sources/repo"
 DEFAULT_REPO_NAME = "NextReader Official Sources"
 SOURCE_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,120}$")
+MAX_INDEX_BYTES = 2 * 1024 * 1024
+MAX_WASM_BYTES = 8 * 1024 * 1024
+MAX_ICON_BYTES = 128 * 1024
+MAX_ICON_SIDE = 256
 
 
 def discover_sources() -> list[Path]:
@@ -36,8 +56,29 @@ def discover_sources() -> list[Path]:
 
 
 def validate_origin(origin: str) -> None:
-    if not origin.startswith("https://") or origin.endswith("/") or " " in origin:
-        raise ValueError(f"origin must be canonical https://host[:port]: {origin!r}")
+    """Reject inconsistent declarations before compiling. DNS stays with the host."""
+    invalid = "Expected a canonical public https://host[:port] origin"
+    if not isinstance(origin, str) or not origin.isascii() or len(origin) > 267:
+        raise ValueError(invalid)
+    parsed = urlsplit(origin)
+    host = parsed.hostname or ""
+    port = parsed.port
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        if (len(host) > 253 or not host[-1:].isalpha()
+                or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+                       for label in host.split("."))
+                or host == "localhost" or host.endswith((".localhost", ".local", ".lan",
+                                                         ".home", ".internal", ".home.arpa", ".onion"))):
+            raise ValueError(invalid) from None
+    else:
+        if not address.is_global or address.is_multicast or "%" in host:
+            raise ValueError(invalid)
+        host = f"[{address}]" if address.version == 6 else str(address)
+    suffix = f":{port}" if port is not None else ""
+    if port in (0, 443) or origin != f"https://{host}{suffix}":
+        raise ValueError(invalid)
 
 
 def cargo_package_name(source_dir: Path) -> str:
@@ -47,10 +88,15 @@ def cargo_package_name(source_dir: Path) -> str:
     return data["package"]["name"]
 
 
+def target_directory() -> Path:
+    return ROOT / (os.getenv("CARGO_TARGET_DIR") or "target")
+
+
 def compile_source(pkg_name: str, release: bool = True) -> Path:
     cmd = [
         "cargo",
         "build",
+        "--locked",
         "--target",
         "wasm32-unknown-unknown",
         "-p",
@@ -62,8 +108,8 @@ def compile_source(pkg_name: str, release: bool = True) -> Path:
     subprocess.run(cmd, cwd=ROOT, check=True)
     profile = "release" if release else "debug"
     wasm_name = f"{pkg_name.replace('-', '_')}.wasm"
-    built = ROOT / "target" / "wasm32-unknown-unknown" / profile / wasm_name
-    if not built.exists():
+    built = target_directory() / "wasm32-unknown-unknown" / profile / wasm_name
+    if not built.is_file():
         raise FileNotFoundError(f"Expected compiled wasm at {built}")
     return built
 
@@ -88,15 +134,214 @@ def optimize_wasm(src: Path, dst: Path) -> None:
         shutil.copy2(src, dst)
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
+def precompress(data: bytes) -> bytes:
+    output = io.BytesIO()
+    with gzip.GzipFile(fileobj=output, filename="", mode="wb", mtime=0, compresslevel=9) as stream:
+        stream.write(data)
+    return output.getvalue()
+
+
+def inflate_exact(data: bytes | bytearray, expected: int, *, gzip_file: bool = False) -> bytes:
+    decoder = zlib.decompressobj(zlib.MAX_WBITS + (16 if gzip_file else 0))
+    try:
+        decoded = decoder.decompress(data, expected + 1)
+    except zlib.error as exc:
+        raise ValueError("Invalid compressed data") from exc
+    if len(decoded) != expected or not decoder.eof or decoder.unused_data:
+        raise ValueError("Unexpected compressed payload length")
+    return decoded
+
+
+def redirected(path: Path) -> bool:
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def bounded_file(path: Path, limit: int) -> bytes:
+    if redirected(path) or not path.is_file():
+        raise ValueError(f"Expected a regular file: {path.name}")
     with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()
+        data = f.read(limit + 1)
+    if not data or len(data) > limit:
+        raise ValueError(f"Invalid file size: {path.name}")
+    return data
 
 
-def build_repo(out_dir: Path, base_url: str, repo_name: str) -> None:
+def icon_bytes(path: Path) -> bytes:
+    """Check one bounded static PNG without transcoding its packaged bytes."""
+    data = bounded_file(path, MAX_ICON_BYTES)
+    invalid = "Expected a static PNG up to 256 pixels per side"
+    if not data.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR") or len(data) < 33:
+        raise ValueError(invalid)
+    w, h, depth, color, compression, filtering, interlace = struct.unpack_from(">IIBBBBB", data, 16)
+    depths = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
+    if (not 0 < w <= MAX_ICON_SIDE or not 0 < h <= MAX_ICON_SIDE
+            or depth not in depths.get(color, ()) or compression or filtering or interlace > 1):
+        raise ValueError(invalid)
+
+    encoded = bytearray()
+    palette = seen_data = closed = False
+    offset = 8
+    while offset + 12 <= len(data):
+        size, tag = struct.unpack_from(">I4s", data, offset)
+        end = offset + 8 + size
+        if end + 4 > len(data) or not tag.isalpha():
+            raise ValueError(invalid)
+        if zlib.crc32(data[offset + 4:end]) != struct.unpack_from(">I", data, end)[0]:
+            raise ValueError(invalid)
+        if tag == b"IEND":
+            if size or end + 4 != len(data) or not encoded:
+                raise ValueError(invalid)
+            break
+        if tag == b"PLTE":
+            if (palette or seen_data or color in (0, 4) or size % 3 or not 0 < size <= 768
+                    or (color == 3 and size // 3 > 1 << depth)):
+                raise ValueError(invalid)
+            palette = True
+        elif tag == b"IDAT":
+            if closed or (color == 3 and not palette):
+                raise ValueError(invalid)
+            seen_data = True
+            encoded.extend(data[offset + 8:end])
+        elif offset != 8:
+            if tag[0:1].isupper() or tag in (b"acTL", b"fcTL", b"fdAT"):
+                raise ValueError(invalid)
+            closed = seen_data
+        offset = end + 4
+    else:
+        raise ValueError(invalid)
+
+    # One filter byte per scanline, including each nonempty Adam7 pass.
+    passes = ((0, 0, 1, 1),) if not interlace else (
+        (0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+        (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2),
+    )
+    bits = depth * {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color]
+    rows = []
+    for x, y, dx, dy in passes:
+        columns = len(range(x, w, dx))
+        if columns:
+            rows.extend([1 + (columns * bits + 7) // 8] * len(range(y, h, dy)))
+    pixels = inflate_exact(encoded, sum(rows))
+    cursor = 0
+    for length in rows:
+        if pixels[cursor] > 4:
+            raise ValueError(invalid)
+        cursor += length
+    return data
+
+
+def check_output(path: Path) -> bool:
+    """Only replace an empty directory or a complete, unedited package."""
+    refused = "Choose a fresh output directory or an intact generated repository"
+    if any(redirected(p) for p in (path, *path.parents)) or path.is_mount():
+        raise ValueError(refused)
+    if path == ROOT or path in ROOT.parents or Path.cwd().is_relative_to(path):
+        raise ValueError(refused)
+    if path.is_relative_to(ROOT) and path.relative_to(ROOT).parts[0] in {
+        ".git", ".github", "sdk", "sources", "templates", "tools",
+    }:
+        raise ValueError(refused)
+    if not path.exists():
+        return False
+    if not path.is_dir():
+        raise ValueError(refused)
+    names = {p.name for p in path.iterdir()}
+    if not names:
+        return True
+    if names != {"index.json", "index.min.json", "wasm", "icons"}:
+        raise ValueError(refused)
+    if any(redirected(path / d) or not (path / d).is_dir() for d in ("wasm", "icons")):
+        raise ValueError(refused)
+    index = json.loads(bounded_file(path / "index.json", MAX_INDEX_BYTES))
+    compact = json.loads(bounded_file(path / "index.min.json", MAX_INDEX_BYTES))
+    if index != compact or not isinstance(index, dict) or index.get("repo_version") != 1:
+        raise ValueError(refused)
+    entries = index.get("sources")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError(refused)
+    modules, icons = set(), set()
+    for entry in entries:
+        sid = entry.get("id") if isinstance(entry, dict) else None
+        if not isinstance(sid, str) or not SOURCE_ID_RE.fullmatch(sid):
+            raise ValueError(refused)
+        name = f"{sid}.wasm"
+        data = bounded_file(path / "wasm" / name, MAX_WASM_BYTES)
+        if name in modules or hashlib.sha256(data).hexdigest() != entry.get("sha256"):
+            raise ValueError(refused)
+        modules.add(name)
+        sidecar = path / "wasm" / f"{name}.gz"
+        if os.path.lexists(sidecar):
+            packed = bounded_file(sidecar, len(data) - 1)
+            if inflate_exact(packed, len(data), gzip_file=True) != data:
+                raise ValueError(refused)
+            modules.add(sidecar.name)
+        if entry.get("icon_url"):
+            filename = f"{sid}.png"
+            icon = icon_bytes(path / "icons" / filename)
+            if "icon_size" in entry or "icon_sha256" in entry:
+                if (entry.get("icon_size") != len(icon)
+                        or entry.get("icon_sha256") != hashlib.sha256(icon).hexdigest()):
+                    raise ValueError(refused)
+            icons.add(filename)
+        elif "icon_size" in entry or "icon_sha256" in entry:
+            raise ValueError(refused)
+    for folder, expected in (("wasm", modules), ("icons", icons)):
+        if {p.name for p in (path / folder).iterdir()} != expected:
+            raise ValueError(refused)
+    return True
+
+
+def rename_package(source: Path, destination: Path) -> None:
+    # Windows readers can briefly hold a new directory open after validation.
+    for attempt in range(4):
+        if os.path.lexists(destination):
+            raise FileExistsError("Output changed while packaging")
+        try:
+            source.rename(destination)
+            return
+        except PermissionError as exc:
+            if attempt == 3 or getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(0.025 * (2**attempt))
+
+
+def build_repo(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: bool = False) -> None:
+    out_dir = Path(os.path.abspath(out_dir))
+    check_output(out_dir)
+    if target_directory().resolve().is_relative_to(out_dir):
+        raise ValueError("Cargo target directory must be outside the package output")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    # Keep both renames on one volume. Leave the backup intact if even
+    # restoration fails, rather than deleting it with an automatic cleanup.
+    scratch = Path(tempfile.mkdtemp(prefix=".source-build-", dir=out_dir.parent))
+    staged, previous = scratch / "new", scratch / "previous"
+    try:
+        count = write_package(staged, base_url, repo_name, gzip_transfer=gzip_transfer)
+        check_output(staged)
+        if check_output(out_dir):
+            rename_package(out_dir, previous)
+        try:
+            rename_package(staged, out_dir)
+        except BaseException:
+            if previous.exists() and not os.path.lexists(out_dir):
+                rename_package(previous, out_dir)
+            raise
+        if previous.exists():
+            check_output(previous)
+            shutil.rmtree(previous)
+    finally:
+        if not os.path.lexists(previous):
+            shutil.rmtree(scratch)
+    print(f"\nBuilt {count} source(s) into {out_dir}")
+
+
+def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: bool) -> int:
     base_url = base_url.rstrip("/")
     source_dirs = discover_sources()
     if not source_dirs:
@@ -104,8 +349,6 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str) -> None:
 
     wasm_out_dir = out_dir / "wasm"
     icons_out_dir = out_dir / "icons"
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
     wasm_out_dir.mkdir(parents=True, exist_ok=True)
     icons_out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -117,7 +360,7 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str) -> None:
             meta = tomllib.load(f)
 
         source_id = meta["id"]
-        if not SOURCE_ID_RE.match(source_id):
+        if not SOURCE_ID_RE.fullmatch(source_id):
             raise ValueError(f"Invalid source id {source_id!r} in {src_dir}")
         if source_id in seen_ids:
             raise ValueError(f"Duplicate source id {source_id!r}")
@@ -127,15 +370,17 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str) -> None:
         if abi != SUPPORTED_ABI:
             raise ValueError(f"{source_id}: unsupported ABI {abi} (expected {SUPPORTED_ABI})")
 
-        origins = list(meta["origins"])
+        origins = meta["origins"]
+        cover_origins = meta.get("cover_origins", [])
         if not origins:
             raise ValueError(f"{source_id}: at least one origin is required")
-        for o in origins:
-            validate_origin(o)
-
-        cover_origins = list(meta.get("cover_origins", []))
-        for o in cover_origins:
-            validate_origin(o)
+        for group in (origins, cover_origins):
+            if not isinstance(group, list) or len(group) > 32:
+                raise ValueError(f"{source_id}: expected at most 32 origins per list")
+            for origin in group:
+                validate_origin(origin)
+            if len(set(group)) != len(group):
+                raise ValueError(f"{source_id}: duplicate origin")
 
         pkg = cargo_package_name(src_dir)
         compiled = compile_source(pkg, release=True)
@@ -143,14 +388,22 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str) -> None:
         wasm_filename = f"{source_id}.wasm"
         dest_wasm = wasm_out_dir / wasm_filename
         optimize_wasm(compiled, dest_wasm)
-        digest = sha256_file(dest_wasm)
-        size = dest_wasm.stat().st_size
+        data = bounded_file(dest_wasm, MAX_WASM_BYTES)
+        digest = hashlib.sha256(data).hexdigest()
+        size = len(data)
+        if gzip_transfer:
+            packed = precompress(data)
+            if len(packed) < size:
+                (wasm_out_dir / f"{wasm_filename}.gz").write_bytes(packed)
 
         icon_url = None
+        icon_metadata = {}
         icon_src = src_dir / "icon.png"
-        if icon_src.exists():
+        if os.path.lexists(icon_src):
             icon_filename = f"{source_id}.png"
-            shutil.copy2(icon_src, icons_out_dir / icon_filename)
+            icon = icon_bytes(icon_src)
+            (icons_out_dir / icon_filename).write_bytes(icon)
+            icon_metadata = {"icon_sha256": hashlib.sha256(icon).hexdigest(), "icon_size": len(icon)}
             icon_url = f"{base_url}/icons/{icon_filename}"
 
         entry = {
@@ -165,6 +418,7 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str) -> None:
             "wasm_url": f"{base_url}/wasm/{wasm_filename}",
             "sha256": digest,
             "icon_url": icon_url,
+            **icon_metadata,
             "description": meta.get("description", ""),
         }
         entries.append(entry)
@@ -183,7 +437,7 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str) -> None:
         json.dumps(index, separators=(",", ":"), ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    print(f"\nBuilt {len(entries)} source(s) into {out_dir}")
+    return len(entries)
 
 
 def main() -> int:
@@ -191,8 +445,12 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=ROOT / "repo")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--repo-name", default=DEFAULT_REPO_NAME)
+    parser.add_argument(
+        "--gzip", action="store_true",
+        help="Also write smaller .wasm.gz siblings for servers negotiating Content-Encoding gzip",
+    )
     args = parser.parse_args()
-    build_repo(args.out_dir, args.base_url, args.repo_name)
+    build_repo(args.out_dir, args.base_url, args.repo_name, gzip_transfer=args.gzip)
     return 0
 
 
