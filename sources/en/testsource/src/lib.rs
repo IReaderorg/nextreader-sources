@@ -1,8 +1,9 @@
+use nextreader_source_sdk::export_source;
 use nextreader_source_sdk::protocol::{
     BookDetails, BookItem, BookPage, ChapterItem, ChapterPage, ChapterPageContent, FilterDef,
     FilterValue, Listing, SourceManifest,
 };
-use nextreader_source_sdk::{Source, export_source};
+use nextreader_template_simple_html::factory::{Definition, Factory, Site, page_window};
 
 const ORIGIN: &str = "https://testsource.nextreader.dev";
 
@@ -174,9 +175,9 @@ fn find_book(book_key: &str) -> Option<&'static DummyBook> {
 #[derive(Default)]
 pub struct TestSource;
 
-impl Source for TestSource {
-    fn manifest(&self) -> SourceManifest {
-        SourceManifest {
+impl Site for TestSource {
+    fn definition(&self) -> Definition<'_> {
+        Definition::custom(SourceManifest {
             id: "org.nextreader.testsource".into(),
             name: "Test Source".into(),
             lang: "en".into(),
@@ -185,7 +186,7 @@ impl Source for TestSource {
             base_urls: vec![ORIGIN.into()],
             supports_latest: true,
             description: "Offline-friendly dummy Rust WASM source for testing NextReader.".into(),
-        }
+        })
     }
 
     fn listings(&self) -> Vec<Listing> {
@@ -206,7 +207,7 @@ impl Source for TestSource {
         }]
     }
 
-    fn get_book_list(
+    fn list(
         &self,
         listing_id: &str,
         page: u32,
@@ -230,19 +231,11 @@ impl Source for TestSource {
             items.reverse();
         }
 
-        let per_page = 2usize;
-        let start = page.saturating_sub(1) as usize * per_page;
-        if start >= items.len() {
-            return Ok(BookPage {
-                books: Vec::new(),
-                has_next_page: false,
-            });
-        }
-        let end = (start + per_page).min(items.len());
-        let books = items[start..end].iter().map(|b| to_book_item(b)).collect();
+        let (range, has_next_page) = page_window(items.len(), page, 2)?;
+        let books = items[range].iter().map(|b| to_book_item(b)).collect();
         Ok(BookPage {
             books,
-            has_next_page: end < items.len(),
+            has_next_page,
         })
     }
 
@@ -273,7 +266,7 @@ impl Source for TestSource {
         })
     }
 
-    fn get_book_details(&self, book_key: &str) -> Result<BookDetails, String> {
+    fn details(&self, book_key: &str) -> Result<BookDetails, String> {
         let book = find_book(book_key).ok_or_else(|| format!("unknown book '{book_key}'"))?;
         Ok(BookDetails {
             key: book_url(book.slug),
@@ -286,19 +279,11 @@ impl Source for TestSource {
         })
     }
 
-    fn get_chapters(&self, book_key: &str, page: Option<u32>) -> Result<ChapterPage, String> {
+    fn chapters(&self, book_key: &str, page: Option<u32>) -> Result<ChapterPage, String> {
         let book = find_book(book_key).ok_or_else(|| format!("unknown book '{book_key}'"))?;
-        let per_page = 3usize;
-        let current_page = page.unwrap_or(1).max(1) as usize;
-        let start = (current_page - 1) * per_page;
-        if start >= book.chapters.len() {
-            return Ok(ChapterPage {
-                chapters: Vec::new(),
-                has_next_page: false,
-            });
-        }
-        let end = (start + per_page).min(book.chapters.len());
-        let chapters = book.chapters[start..end]
+        let (range, has_next_page) = page_window(book.chapters.len(), page.unwrap_or(1), 3)?;
+        let start = range.start;
+        let chapters = book.chapters[range]
             .iter()
             .enumerate()
             .map(|(offset, (title, _))| {
@@ -313,11 +298,11 @@ impl Source for TestSource {
             .collect();
         Ok(ChapterPage {
             chapters,
-            has_next_page: end < book.chapters.len(),
+            has_next_page,
         })
     }
 
-    fn get_chapter_content(&self, chapter_key: &str) -> Result<Vec<ChapterPageContent>, String> {
+    fn content(&self, chapter_key: &str) -> Result<Vec<ChapterPageContent>, String> {
         let trimmed = chapter_key.trim_end_matches('/');
         let mut parts = trimmed.rsplit('/');
         let num_str = parts
@@ -345,4 +330,100 @@ impl Source for TestSource {
     }
 }
 
-export_source!(TestSource);
+export_source!(Factory<TestSource>);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use nextreader_source_sdk::Source;
+
+    #[test]
+    fn offline_catalog_preserves_order_filters_and_stable_page_keys() {
+        let source = <Factory<TestSource>>::default();
+        TestSource.definition().validate().expect("definition");
+        assert_eq!(source.manifest().id, "org.nextreader.testsource");
+        assert_eq!(
+            source.listings(),
+            vec![Listing::popular(), Listing::latest()]
+        );
+        let first = source.get_book_list("popular", 0, &[]).expect("first");
+        assert_eq!(
+            first,
+            source.get_book_list("popular", 1, &[]).expect("page one")
+        );
+        assert_eq!(first.books.len(), 2);
+        assert!(first.has_next_page);
+        assert_eq!(
+            source
+                .get_book_list("latest", 1, &[])
+                .expect("latest")
+                .books[0],
+            to_book_item(CATALOG.last().expect("last"))
+        );
+        let genre = FilterValue {
+            id: "genre".into(),
+            value: "historical".into(),
+        };
+        let subset = source
+            .get_book_list("popular", 1, &[genre])
+            .expect("subset");
+        assert_eq!(subset.books.len(), 1);
+        assert!(
+            source
+                .get_book_list("latest", u32::MAX, &[])
+                .expect("beyond last")
+                .books
+                .is_empty()
+        );
+        assert_eq!(
+            source.search("CLOCKWORK", 1, &[]).expect("search").books[0],
+            first.books[1]
+        );
+        assert!(
+            source
+                .search("", 2, &[])
+                .expect("no next search page")
+                .books
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn chapter_keys_dates_and_text_keep_their_absolute_positions() {
+        let source = <Factory<TestSource>>::default();
+        for book in CATALOG {
+            let key = book_url(book.slug);
+            assert_eq!(
+                source.get_book_details(&key).expect("details").title,
+                book.title
+            );
+            let mut rows = vec![];
+            for page in 1..=book.chapters.len() + 1 {
+                let found = source
+                    .get_chapters(&key, Some(page as u32))
+                    .expect("chapter page");
+                assert!(found.chapters.len() <= 3);
+                rows.extend(found.chapters);
+                if !found.has_next_page {
+                    break;
+                }
+            }
+            assert_eq!(rows.len(), book.chapters.len());
+            for (index, row) in rows.iter().enumerate() {
+                assert_eq!(row.key, chapter_url(book.slug, index + 1));
+                assert_eq!(row.title, book.chapters[index].0);
+                assert_eq!(row.number, Some((index + 1) as f32));
+                assert_eq!(
+                    row.date_upload,
+                    Some(1_734_480_000_000 + index as i64 * 86_400_000)
+                );
+                let parts = source.get_chapter_content(&row.key).expect("text");
+                assert_eq!(parts.len(), book.chapters[index].1.len());
+                for (part, expected) in parts.iter().zip(book.chapters[index].1) {
+                    assert!(matches!(part,ChapterPageContent::Text{text} if text==expected));
+                }
+            }
+        }
+        assert!(source.get_chapter_content("/bad/0").is_err());
+    }
+}

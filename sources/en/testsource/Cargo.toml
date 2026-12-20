@@ -10,6 +10,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 nextreader_source_sdk.workspace = true
+nextreader_template_simple_html = { path = "../../../templates/simple_html" }
 
 [lints]
 workspace = true
