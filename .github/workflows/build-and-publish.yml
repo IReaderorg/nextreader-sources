@@ -26,8 +26,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Check formatting
         run: cargo fmt --all -- --check
-      - name: Test package validation and recovery
-        run: python3 -B -m unittest discover -s tools -p 'test_build_repo.py'
       - name: Test workspace
         run: cargo test --locked --workspace
       - name: Clippy all WASM sources
@@ -49,6 +47,13 @@ jobs:
           test -f repo/index.json
           test -f repo/index.min.json
           ls -lh repo/ repo/wasm/
+      - name: Test package validation, recovery and release sizes
+        run: |
+          command -v wasm-opt
+          release="${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release"
+          test -s "$release/source_en_testsource.wasm"
+          test -s "$release/source_en_freewebnovel.wasm"
+          python3 -B -m unittest discover -s tools -p 'test_build_repo.py' -v
       - name: Upload repo/ artifact for publish
         if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@v7

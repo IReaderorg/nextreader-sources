@@ -1,4 +1,4 @@
-"""Data-only package checks. No cargo, source execution, or network."""
+"""Offline package checks with an optional wasm-opt comparison of both release guests."""
 
 import contextlib
 import gzip
@@ -6,7 +6,9 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import struct
+import subprocess
 import tempfile
 import unittest
 import zlib
@@ -32,6 +34,28 @@ def png(width=1, height=1, *, extra=b"", pixels=None, interlace=0):
         b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + extra
         + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND")
     )
+
+
+class CompiledSizeTests(unittest.TestCase):
+    """Run after build_repo.py to compare both guests on identical inputs."""
+
+    def test_release_guests_shrink_on_disk_and_over_gzip(self):
+        optimizer = shutil.which("wasm-opt")
+        target = repo.target_directory() / "wasm32-unknown-unknown" / "release"
+        guests = [target / f"{pkg}.wasm" for pkg in (PACKAGE, "source_en_freewebnovel")]
+        if optimizer is None or not all(path.is_file() for path in guests):
+            self.skipTest("requires wasm-opt and both compiled release guests")
+        with tempfile.TemporaryDirectory() as folder:
+            for guest in guests:
+                with self.subTest(guest=guest.name):
+                    base = Path(folder) / "baseline.wasm"
+                    candidate = Path(folder) / "candidate.wasm"
+                    subprocess.run([optimizer, *repo.WASM_OPT_FLAGS, guest, "-o", base], check=True)
+                    repo.optimize_wasm(guest, candidate)
+                    before = repo.bounded_file(base, repo.MAX_WASM_BYTES)
+                    after = repo.bounded_file(candidate, repo.MAX_WASM_BYTES)
+                    self.assertLess(len(after), len(before))
+                    self.assertLess(len(repo.precompress(after)), len(repo.precompress(before)))
 
 
 class PackagingTests(unittest.TestCase):
@@ -111,6 +135,49 @@ class PackagingTests(unittest.TestCase):
         self.build()
         self.assertNotEqual(self.contents(), original)
         self.assertEqual(self.entry()["id"], SOURCE_ID)
+
+    def test_release_remaps_local_paths_without_splitting_existing_flags(self):
+        private = self.root.parent / "private cache"
+        target = self.root.parent / "build files"
+        controls = [
+            ("CARGO_ENCODED_RUSTFLAGS", "-C\x1flink-arg=a b"),
+            ("RUSTFLAGS", "-C opt-level=z"),
+            ("CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS", "-C debug-assertions=no"),
+            ("CARGO_BUILD_RUSTFLAGS", "-C overflow-checks=yes"),
+        ]
+        for key, value in controls:
+            with self.subTest(key=key), patch.dict(os.environ, {
+                "CARGO_HOME": str(private), "CARGO_TARGET_DIR": str(target), key: value,
+            }), patch.object(repo.subprocess, "run") as run, patch.object(
+                Path, "is_file", return_value=True
+            ):
+                for other, _ in controls:
+                    if other != key:
+                        os.environ.pop(other, None)
+                repo.compile_source(PACKAGE)
+                env = run.call_args.kwargs.get("env", {})
+                flags = env.get("CARGO_ENCODED_RUSTFLAGS", "").split("\x1f")
+                expected = value.split("\x1f" if "\x1f" in value else " ")
+                self.assertTrue(flags[:2] == expected)
+                for path in (self.root, private, target):
+                    self.assertTrue(any(f.startswith(f"--remap-path-prefix={path}=") for f in flags))
+
+    def test_local_path_leak_cannot_replace_the_previous_package(self):
+        self.build()
+        original = self.contents()
+        private = self.root.parent / "private cache"
+        target = self.root.parent / "build files"
+        with patch.dict(os.environ, {"CARGO_HOME": str(private), "CARGO_TARGET_DIR": str(target)}):
+            for root in (self.root, private, repo.target_directory()):
+                for raw in {str(root), root.as_posix()}:
+                    self.payload.write_bytes(b"prefix\0" + raw.encode() + b"/source.rs")
+                    with self.assertRaisesRegex(ValueError, "local build path") as error:
+                        self.build(gzip_transfer=True)
+                    self.assertFalse(raw in str(error.exception))
+                    self.assertEqual(self.contents(), original)
+        self.payload.write_bytes(b"clean")
+        self.build()
+        self.assertNotEqual(self.contents(), original)
 
     def test_unknown_output_and_extra_files_are_preserved(self):
         self.out.mkdir()

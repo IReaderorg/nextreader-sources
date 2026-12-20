@@ -92,6 +92,35 @@ def target_directory() -> Path:
     return ROOT / (os.getenv("CARGO_TARGET_DIR") or "target")
 
 
+def build_roots() -> list[tuple[Path, str]]:
+    home = Path.home()
+    cargo = ROOT / (os.getenv("CARGO_HOME") or home / ".cargo")
+    roots = {}
+    for path, label in (
+        (home, "home"), (ROOT, "src"), (cargo, "cargo"), (target_directory(), "target"),
+    ):
+        for prefix in (path, path.resolve()):
+            if prefix.parent != prefix:
+                roots[prefix] = label
+    # rustc applies the last matching prefix. Prefer the most specific one.
+    return sorted(roots.items(), key=lambda item: len(str(item[0])))
+
+
+def compiler_environment() -> dict[str, str]:
+    env = os.environ.copy()
+    existing = env.get("CARGO_ENCODED_RUSTFLAGS")
+    if existing is None:
+        # Preserve Cargo's environment precedence. Use encoded flags so a
+        # workspace or dependency cache containing spaces stays one argument.
+        keys = ("RUSTFLAGS", "CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS", "CARGO_BUILD_RUSTFLAGS")
+        flags = next((env[key] for key in keys if key in env), "")
+        existing = "\x1f".join(flags.split())
+    flags = [existing] if existing else []
+    flags.extend(f"--remap-path-prefix={path}={label}" for path, label in build_roots())
+    env["CARGO_ENCODED_RUSTFLAGS"] = "\x1f".join(flags)
+    return env
+
+
 def compile_source(pkg_name: str, release: bool = True) -> Path:
     cmd = [
         "cargo",
@@ -105,7 +134,7 @@ def compile_source(pkg_name: str, release: bool = True) -> Path:
     if release:
         cmd.append("--release")
     print(f"==> Compiling {pkg_name} ({' '.join(cmd)})")
-    subprocess.run(cmd, cwd=ROOT, check=True)
+    subprocess.run(cmd, cwd=ROOT, check=True, env=compiler_environment())
     profile = "release" if release else "debug"
     wasm_name = f"{pkg_name.replace('-', '_')}.wasm"
     built = target_directory() / "wasm32-unknown-unknown" / profile / wasm_name
@@ -124,12 +153,19 @@ WASM_OPT_FLAGS = [
     "--enable-reference-types",
 ]
 
+# Fold common instruction sequences exposed by -Oz, simplify the result,
+# then assign shorter indices to frequently called functions.
+WASM_FINAL_PASSES = ["--code-folding", "--optimize-instructions", "--reorder-functions"]
+
 
 def optimize_wasm(src: Path, dst: Path) -> None:
     wasm_opt = shutil.which("wasm-opt")
     if wasm_opt:
         print(f"    Optimizing with wasm-opt -Oz -> {dst.name}")
-        subprocess.run([wasm_opt, *WASM_OPT_FLAGS, str(src), "-o", str(dst)], check=True)
+        subprocess.run(
+            [wasm_opt, *WASM_OPT_FLAGS, *WASM_FINAL_PASSES, str(src), "-o", str(dst)],
+            check=True,
+        )
     else:
         shutil.copy2(src, dst)
 
@@ -389,6 +425,12 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
         dest_wasm = wasm_out_dir / wasm_filename
         optimize_wasm(compiled, dest_wasm)
         data = bounded_file(dest_wasm, MAX_WASM_BYTES)
+        # Panic locations can retain workstation paths even in stripped WASM.
+        if any(
+            prefix.encode() in data for path, _ in build_roots()
+            for prefix in (str(path), path.as_posix())
+        ):
+            raise ValueError("Compiled WASM contains a local build path")
         digest = hashlib.sha256(data).hexdigest()
         size = len(data)
         if gzip_transfer:
