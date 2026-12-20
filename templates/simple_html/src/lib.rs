@@ -5,6 +5,12 @@ use nextreader_source_sdk::simple::{
     resolve_relative,
 };
 
+pub mod address;
+pub mod factory;
+
+#[cfg(test)]
+mod tests;
+
 /// Shared declarative-style Rust template for standard HTML novel sites.
 /// Individual sources supply site-specific selectors and URL patterns in ~25 lines
 /// while keeping full Rust flexibility to override any method when a site diverges.

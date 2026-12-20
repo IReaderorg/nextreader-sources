@@ -49,6 +49,34 @@ Check the SDK independently with `cargo test --locked -p nextreader_source_sdk`
 and `cargo check --locked -p nextreader_source_sdk --target wasm32-unknown-unknown`.
 Neither command builds the template or a packaged source.
 
+## Optional factory
+
+For shared defaults, depend on `nextreader_template_simple_html` and
+implement `factory::Site`. Return a `Definition` from `definition()`, then
+export `Factory<YourType>` through the same SDK macro. Start with
+`Definition::custom(manifest)`. Configure only the listings, routes,
+selectors and ordering you use. Call `validate()` in the source's native
+tests. The built-in selectors cover tag names, IDs, classes, descendant
+and child combinations and comma groups.
+
+Override an entire operation (`list`, `search`, `details`, `chapters` or
+`content`) or only the part that differs. To reuse the normal request but
+change the result, override `parse_details` and call
+`def.parse_details(self, key, response)?` before editing the fields.
+Calling the same hook on `self` would recurse. Request construction,
+headers, authorization, transport, settings, pagination, images, chapter
+order, error mapping and extension hooks are independently selectable.
+The host applies the same permissions and resource limits to every path.
+Use the public SDK alone for full control.
+
+`python tools/build_repo.py --gzip` additionally creates smaller
+`.wasm.gz` files when beneficial. Only serve them on the original URL
+with negotiated gzip encoding, `Vary: Accept-Encoding` and a raw fallback.
+Each digest covers the decoded module. Keep optional static PNG icons
+outside the module, at most 128 KiB and 256 pixels per side. The index
+records their digest and size. Choose a fresh output directory or an
+intact previously generated repository.
+
 ## Repository Layout
 
 ```text
