@@ -1,3 +1,6 @@
+pub mod capabilities;
+pub mod content;
+pub mod discovery;
 mod extensions;
 pub mod host;
 pub mod media;
@@ -149,3 +152,7 @@ macro_rules! export_extended_source {
         $crate::export_source!($source_ty, dispatch_extended);
     };
 }
+
+pub mod preferences;
+pub mod templates;
+pub use templates::dispatch_variants;

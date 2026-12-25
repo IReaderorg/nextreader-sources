@@ -28,6 +28,28 @@ mod ffi {
     }
 }
 
+pub mod request;
+pub mod utilities;
+
+fn exchange<T: serde::de::DeserializeOwned>(input: &impl serde::Serialize) -> Result<T, String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let bytes = serde_json::to_vec(input).map_err(|_| "source.invalid_response")?;
+        if bytes.len() > 6 * 1024 * 1024 {
+            return Err("source.limit".into());
+        }
+        let packed = unsafe { ffi::http_request(bytes.as_ptr() as i32, bytes.len() as i32) };
+        let reply = unsafe { ffi::take_guest_bytes(packed) };
+        serde_json::from_slice::<Result<T, String>>(&reply)
+            .map_err(|_| "source.unsupported".to_owned())?
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let _ = input;
+        Err("source.unsupported".into())
+    }
+}
+
 pub mod http {
     use super::*;
 

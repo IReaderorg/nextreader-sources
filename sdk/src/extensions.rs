@@ -1,5 +1,5 @@
 use crate::{
-    Source, dispatch, media, page,
+    Source, capabilities::{Capability, Failure}, content, dispatch, media, page,
     protocol::{BookDetails, ChapterPage, HostHttpResponse, SourceManifest, SourceResponse},
 };
 use serde::{Deserialize, Serialize};
@@ -7,6 +7,30 @@ use serde::{Deserialize, Serialize};
 /// Opt into additional operations with export_extended_source!. All v1 methods
 /// remain available unchanged. Omitted declarations do not enable callbacks.
 pub trait ExtendedSource: Source {
+    /// An absent declaration keeps ordinary ABI 1 dispatch unchanged.
+    fn capabilities(&self) -> Vec<Capability> {
+        Vec::new()
+    }
+
+    /// Requires an explicit source.content declaration. The host can request
+    /// a bounded page, one part, or one deferred asset in that part.
+    fn content(&self, _request: &content::Request) -> Result<content::Page, Failure> {
+        Err(Failure::Unsupported)
+    }
+
+    /// Optional source.discovery schema and explicit interactive requests.
+    fn discovery(
+        &self,
+        _request: &crate::discovery::Request,
+    ) -> Result<crate::discovery::Response, Failure> {
+        Err(Failure::Unsupported)
+    }
+
+    /// Optional versioned controls. Account credentials stay in the host.
+    fn preferences(&self) -> Result<crate::preferences::Schema, Failure> {
+        Err(Failure::Unsupported)
+    }
+
     fn media_advertisement(&self) -> Option<media::Advertisement> {
         None
     }
@@ -51,9 +75,12 @@ fn encode_manifest(
     manifest: SourceManifest,
     media: Option<media::Advertisement>,
     actions: Vec<page::Action>,
+    capabilities: Vec<Capability>,
 ) -> Vec<u8> {
     #[derive(Serialize)]
     struct Extensions {
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        capabilities: Vec<Capability>,
         #[serde(skip_serializing_if = "Option::is_none")]
         media: Option<media::Advertisement>,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -65,7 +92,7 @@ fn encode_manifest(
         manifest: SourceManifest,
         extensions: Extensions,
     }
-    if media.is_none() && actions.is_empty() {
+    if media.is_none() && actions.is_empty() && capabilities.is_empty() {
         return encode(&SourceResponse::Manifest { manifest });
     }
     let page = (!actions.is_empty()).then_some(page::Advertisement {
@@ -75,7 +102,7 @@ fn encode_manifest(
     encode(&Manifest {
         kind: "manifest",
         manifest,
-        extensions: Extensions { media, page },
+        extensions: Extensions { media, page, capabilities },
     })
 }
 
@@ -96,7 +123,63 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
                 source.manifest(),
                 source.media_advertisement(),
                 source.page_actions(),
+                source.capabilities(),
             )
+        }
+        "discovery" => crate::discovery::dispatch::<S>(input)
+            .unwrap_or_else(|issue| error(issue.code())),
+        "preferences" => {
+            use crate::preferences::{ID, VERSION, Schema};
+            #[derive(Deserialize)]
+            struct Input { version: u32 }
+            #[derive(Serialize)]
+            struct Output { kind: &'static str, version: u32, schema: Schema }
+            let source = S::default();
+            if !serde_json::from_slice::<Input>(input).is_ok_and(|c| c.version == VERSION)
+                || !source.capabilities().iter().any(|entry| entry.id == ID && entry.version == VERSION)
+            {
+                return error(Failure::Unsupported.code());
+            }
+            match source.preferences() {
+                Ok(schema) => encode(&Output { kind: "preferences", version: VERSION, schema }),
+                Err(issue) => error(issue.code()),
+            }
+        }
+        "content" => {
+            #[derive(Deserialize)]
+            struct Command {
+                version: u32,
+                #[serde(flatten)]
+                request: content::Request,
+            }
+            #[derive(Serialize)]
+            struct Reply {
+                kind: &'static str,
+                version: u32,
+                work: content::Work,
+                #[serde(skip_serializing_if = "Option::is_none")]
+                next_cursor: Option<String>,
+            }
+            let source = S::default();
+            let Ok(command) = serde_json::from_slice::<Command>(input) else {
+                return error(Failure::InvalidResponse.code());
+            };
+            if command.version != content::VERSION
+                || !source.capabilities().iter().any(|entry| {
+                    entry.id == content::ID && entry.version == content::VERSION
+                })
+            {
+                return error(Failure::Unsupported.code());
+            }
+            match source.content(&command.request) {
+                Ok(page) => encode(&Reply {
+                    kind: "content",
+                    version: content::VERSION,
+                    work: page.work,
+                    next_cursor: page.next_cursor,
+                }),
+                Err(issue) => error(issue.code()),
+            }
         }
         "media" => {
             let source = S::default();

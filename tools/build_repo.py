@@ -333,6 +333,31 @@ def plugin_config(kind: str, config: dict) -> None:
             raise ValueError(invalid)
         if config["provider"] != "ollama" or config["endpoint"] != "http://127.0.0.1:11434":
             validate_origin(config["endpoint"])
+    elif kind == "source":
+        if (set(config) != {"sourceId"} or not isinstance(config["sourceId"], str)
+                or not PLUGIN_ID_RE.fullmatch(config["sourceId"])):
+            raise ValueError(invalid)
+    elif kind in ("dictionary", "textProcessing"):
+        key, fields = (("entries", {"term", "definition"}) if kind == "dictionary"
+                       else ("replacements", {"from", "to"}))
+        if (set(config) != {key} or not isinstance(config[key], list)
+                or not config[key] or any(
+                    not isinstance(row, dict) or set(row) != fields
+                    or any(not isinstance(value, str) for value in row.values())
+                    for row in config[key])):
+            raise ValueError(invalid)
+    elif kind in ("imports", "exports", "subtitles"):
+        formats = ("vtt", "srt", "txt") if kind == "subtitles" else ("txt", "md", "json")
+        if set(config) != {"format"} or config["format"] not in formats:
+            raise ValueError(invalid)
+    elif kind in ("tracking", "metadata", "cloud", "recommendations", "ocr", "imageTranslation", "ai"):
+        if set(config) != {"endpoint"} or not isinstance(config["endpoint"], str):
+            raise ValueError(invalid)
+        url = urlsplit(config["endpoint"])
+        validate_origin(f"{url.scheme}://{url.netloc}")
+        if (url.query or url.fragment or not url.path.startswith("/")
+                or "%" in url.path or len(config["endpoint"].encode()) > 512):
+            raise ValueError(invalid)
     else:
         raise ValueError("Unsupported plugin kind")
 
@@ -351,7 +376,7 @@ def package_plugins(folder: Path, base_url: str, *, destination: Path | None = N
         seen.add(path.stem.lower())
         raw = bounded_file(path, MAX_PLUGIN_BYTES)
         item = json.loads(raw.decode("utf-8"), object_pairs_hook=plugin_fields)
-        if (not isinstance(item, dict) or set(item) != PLUGIN_FIELDS or item["id"] != path.stem
+        if (not isinstance(item, dict) or set(item) - {"dependencies"} != PLUGIN_FIELDS or item["id"] != path.stem
                 or type(item["abi"]) is not int or item["abi"] != 1
                 or type(item["version"]) is not int or not 1 <= item["version"] <= 0x7FFFFFFF):
             raise ValueError(f"Invalid plugin metadata in {path.name}")
@@ -360,6 +385,20 @@ def package_plugins(folder: Path, base_url: str, *, destination: Path | None = N
             if (not isinstance(value, str) or not value.strip() or value != value.strip()
                     or not value.isprintable() or len(value.encode()) > limit):
                 raise ValueError(f"Invalid plugin {key} in {path.name}")
+        # Only the reviewed package carries its optional dependency declaration.
+        # Keep the repository's ABI 1 offer shape readable by earlier clients.
+        dependencies = item.get("dependencies", [])
+        if not isinstance(dependencies, list):
+            raise ValueError("Invalid plugin dependencies")
+        for dep in dependencies:
+            if (not isinstance(dep, dict) or not {"id", "minVersion"} <= dep.keys()
+                    or dep.keys() - {"id", "minVersion", "maxVersion", "sha256"}
+                    or not isinstance(dep["id"], str) or not PLUGIN_ID_RE.fullmatch(dep["id"])
+                    or type(dep["minVersion"]) is not int
+                    or ("maxVersion" in dep and type(dep["maxVersion"]) is not int)
+                    or ("sha256" in dep and (not isinstance(dep["sha256"], str)
+                        or not re.fullmatch(r"[a-f0-9]{64}", dep["sha256"])))):
+                raise ValueError("Invalid plugin dependency fields")
         plugin_config(item["kind"], item["config"])
         body = json.dumps(item, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
         if len(body) > MAX_PLUGIN_BYTES:
@@ -370,6 +409,7 @@ def package_plugins(folder: Path, base_url: str, *, destination: Path | None = N
         elif body != raw:
             raise ValueError("Edited plugin output")
         del item["config"]
+        item.pop("dependencies", None)
         entries.append({
             **item,
             "package_url": f"{base_url}/plugins/{path.name}",
@@ -408,14 +448,27 @@ def check_output(path: Path) -> bool:
     entries = index.get("sources")
     if not isinstance(entries, list) or not entries:
         raise ValueError(refused)
-    modules, icons = set(), set()
+    modules, icons, ids = set(), set(), set()
+    owners = {
+        f"{it.get('id')}.wasm": (it.get("wasm_url"), it.get("sha256"))
+        for it in entries if isinstance(it, dict)
+    }
     for entry in entries:
         sid = entry.get("id") if isinstance(entry, dict) else None
         if not isinstance(sid, str) or not SOURCE_ID_RE.fullmatch(sid):
             raise ValueError(refused)
-        name = f"{sid}.wasm"
+        if sid.lower() in ids:
+            raise ValueError(refused)
+        ids.add(sid.lower())
+        address = entry.get("wasm_url")
+        if not isinstance(address, str) or "/wasm/" not in address:
+            raise ValueError(refused)
+        name = address.rsplit("/wasm/", 1)[1]
+        if (not name.endswith(".wasm") or not SOURCE_ID_RE.fullmatch(name[:-5])
+                or owners.get(name) != (address, entry.get("sha256"))):
+            raise ValueError(refused)
         data = bounded_file(path / "wasm" / name, MAX_WASM_BYTES)
-        if name in modules or hashlib.sha256(data).hexdigest() != entry.get("sha256"):
+        if hashlib.sha256(data).hexdigest() != entry.get("sha256"):
             raise ValueError(refused)
         modules.add(name)
         sidecar = path / "wasm" / f"{name}.gz"
@@ -460,7 +513,110 @@ def rename_package(source: Path, destination: Path) -> None:
             time.sleep(0.025 * (2**attempt))
 
 
-def build_repo(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: bool = False) -> None:
+def apply_release_plan(folder: Path, index: dict, base: str, plan_file: Path) -> None:
+    """Prepare an optional v1 release index. No network, signing or publishing."""
+    plan = tomllib.loads(bounded_file(plan_file, MAX_INDEX_BYTES).decode("utf-8"))
+    if set(plan) - {"sequence", "expires_at", "head", "archive"}:
+        raise ValueError("Unexpected release plan property")
+    location = urlsplit(base)
+    if (location.scheme != "https" or not location.hostname or location.username is not None
+            or location.password is not None or location.query or location.fragment):
+        raise ValueError("Use an HTTPS repository base without credentials, query or fragment")
+    primary = f"{base}/index.json"
+
+    def asset(url: str) -> None:
+        if (not isinstance(url, str) or not url or len(url.encode()) > 2048
+                or "\\" in url or any(c.isspace() or not c.isprintable() for c in url)):
+            raise ValueError("Invalid release asset URL")
+        parsed = urlsplit(url)
+        if (parsed.scheme != "https" or parsed.netloc != location.netloc
+                or parsed.query or parsed.fragment):
+            raise ValueError("Use immutable same-origin release asset URLs")
+
+    asset(primary)
+    if "sequence" in plan or "expires_at" in plan:
+        for key in ("sequence", "expires_at"):
+            if type(plan.get(key)) is not int or not 1 <= plan[key] < 2**63:
+                raise ValueError("Signing needs positive sequence and expires_at integers")
+            index[key] = plan[key]
+        if index["expires_at"] <= int(time.time()):
+            raise ValueError("The chosen release expiry is in the past")
+        index["repository_url"] = primary
+
+    def annotate(row: dict, extra: dict, package: Path) -> None:
+        supported = {"maintenance", "changelog", "dependencies", "replacements", "screenshots"}
+        if not isinstance(extra, dict) or set(extra) - supported:
+            raise ValueError("Use only supported release metadata fields")
+        row.update(extra)
+        asset(row["wasm_url"])
+        if row.get("icon_url"):
+            asset(row["icon_url"])
+        name = row["wasm_url"].rsplit("/", 1)[-1]
+        if not name.endswith(".wasm") or not SOURCE_ID_RE.fullmatch(name[:-5]):
+            raise ValueError("Invalid archived WASM name")
+        payload = bounded_file(package / "wasm" / name, MAX_WASM_BYTES)
+        if hashlib.sha256(payload).hexdigest() != row["sha256"]:
+            raise ValueError("WASM digest differs from its release index")
+        row["size"] = len(payload)
+        if row.get("maintenance", "unknown") not in (
+                "active", "maintenance", "deprecated", "archived", "unknown"):
+            raise ValueError("Invalid maintenance state")
+        changes = row.get("changelog", "")
+        if (not isinstance(changes, str) or len(changes.encode()) > 4096
+                or any(not c.isprintable() and c not in "\r\n\t" for c in changes)):
+            raise ValueError("Invalid release notes")
+        for key in ("dependencies", "replacements"):
+            ids = row.get(key, [])
+            if (not isinstance(ids, list) or len(ids) > 16
+                    or any(not isinstance(i, str) or not SOURCE_ID_RE.fullmatch(i) for i in ids)
+                    or len({row["id"].lower(), *(i.lower() for i in ids)}) != len(ids) + 1):
+                raise ValueError(f"Invalid {key}")
+        pictures = row.get("screenshots", [])
+        if not isinstance(pictures, list) or len(pictures) > 6:
+            raise ValueError("Use up to six screenshots per release")
+        for pic in pictures:
+            if (not isinstance(pic, dict) or set(pic) != {"url", "sha256", "size"}
+                    or not isinstance(pic["sha256"], str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", pic["sha256"])
+                    or type(pic["size"]) is not int or not 1 <= pic["size"] <= 512 * 1024):
+                raise ValueError("Use a pinned screenshot with URL, SHA-256 and size")
+            asset(pic["url"])
+
+    heads = {row["id"]: row for row in index["sources"]}
+    edits = plan.get("head", {})
+    if not isinstance(edits, dict) or not edits.keys() <= heads.keys():
+        raise ValueError("A head must refer to an existing source")
+    for sid, row in heads.items():
+        annotate(row, edits.get(sid, {}), folder)
+    archives = plan.get("archive", [])
+    if not isinstance(archives, list) or len(archives) + len(heads) > 500:
+        raise ValueError("At most 500 total releases are allowed")
+    versions = {(sid, row["version"], "stable") for sid, row in heads.items()}
+    assets = {row["wasm_url"]: row["sha256"] for row in heads.values()}
+    for item in archives:
+        if not isinstance(item, dict) or set(item) - {"id", "folder", "channel", "metadata"}:
+            raise ValueError("Invalid archive entry")
+        sid, channel, path = item.get("id"), item.get("channel"), item.get("folder")
+        if (not isinstance(sid, str) or sid not in heads or channel not in
+                ("stable", "beta", "development") or not isinstance(path, str)):
+            raise ValueError("Choose an existing source, archive directory and release channel")
+        package = Path(os.path.abspath(plan_file.parent / path))
+        if not check_output(package):
+            raise ValueError("Expected a complete local release package")
+        prior = json.loads(bounded_file(package / "index.json", MAX_INDEX_BYTES))
+        row = next((s for s in prior["sources"] if s["id"] == sid), None)
+        if row is None or (sid, row["version"], channel) in versions:
+            raise ValueError("Missing or repeated source version on this channel")
+        versions.add((sid, row["version"], channel))
+        row["channel"] = channel
+        annotate(row, item.get("metadata", {}), package)
+        if assets.setdefault(row["wasm_url"], row["sha256"]) != row["sha256"]:
+            raise ValueError("Give each different WASM payload an immutable URL")
+        index.setdefault("releases", []).append(row)
+
+
+def build_repo(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: bool = False,
+               release_plan: Path | None = None) -> None:
     out_dir = Path(os.path.abspath(out_dir))
     check_output(out_dir)
     if target_directory().resolve().is_relative_to(out_dir):
@@ -471,7 +627,8 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: b
     scratch = Path(tempfile.mkdtemp(prefix=".source-build-", dir=out_dir.parent))
     staged, previous = scratch / "new", scratch / "previous"
     try:
-        count = write_package(staged, base_url, repo_name, gzip_transfer=gzip_transfer)
+        count = write_package(staged, base_url, repo_name, gzip_transfer=gzip_transfer,
+                              **({"release_plan": release_plan} if release_plan else {}))
         check_output(staged)
         if check_output(out_dir):
             rename_package(out_dir, previous)
@@ -490,7 +647,8 @@ def build_repo(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: b
     print(f"\nBuilt {count} source(s) into {out_dir}")
 
 
-def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: bool) -> int:
+def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer: bool,
+                  release_plan: Path | None = None) -> int:
     base_url = base_url.rstrip("/")
     source_dirs = discover_sources()
     if not source_dirs:
@@ -514,33 +672,19 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
         with (src_dir / "source.toml").open("rb") as f:
             meta = tomllib.load(f)
 
-        source_id = meta["id"]
-        if not SOURCE_ID_RE.fullmatch(source_id):
-            raise ValueError(f"Invalid source id {source_id!r} in {src_dir}")
-        if source_id in seen_ids:
-            raise ValueError(f"Duplicate source id {source_id!r}")
-        seen_ids.add(source_id)
-
-        abi = int(meta.get("abi", SUPPORTED_ABI))
-        if abi != SUPPORTED_ABI:
-            raise ValueError(f"{source_id}: unsupported ABI {abi} (expected {SUPPORTED_ABI})")
-
-        origins = meta["origins"]
-        cover_origins = meta.get("cover_origins", [])
-        if not origins:
-            raise ValueError(f"{source_id}: at least one origin is required")
-        for group in (origins, cover_origins):
-            if not isinstance(group, list) or len(group) > 32:
-                raise ValueError(f"{source_id}: expected at most 32 origins per list")
-            for origin in group:
-                validate_origin(origin)
-            if len(set(group)) != len(group):
-                raise ValueError(f"{source_id}: duplicate origin")
-
+        # Additional language / provider entries never inherit the first
+        # manifest's origins, maturity flags or account configuration.
+        extra = meta.pop("variants", [])
+        if (not isinstance(extra, list) or len(extra) > 31
+                or any(not isinstance(it, dict) for it in extra)):
+            raise ValueError("Expected at most 31 additional variant tables")
+        package_id = meta["id"]
+        if not isinstance(package_id, str) or not SOURCE_ID_RE.fullmatch(package_id):
+            raise ValueError("Invalid source package id")
         pkg = cargo_package_name(src_dir)
         compiled = compile_source(pkg, release=True)
 
-        wasm_filename = f"{source_id}.wasm"
+        wasm_filename = f"{package_id}.wasm"
         dest_wasm = wasm_out_dir / wasm_filename
         optimize_wasm(compiled, dest_wasm)
         data = bounded_file(dest_wasm, MAX_WASM_BYTES)
@@ -557,33 +701,57 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
             if len(packed) < size:
                 (wasm_out_dir / f"{wasm_filename}.gz").write_bytes(packed)
 
-        icon_url = None
-        icon_metadata = {}
-        icon_src = src_dir / "icon.png"
-        if os.path.lexists(icon_src):
-            icon_filename = f"{source_id}.png"
-            icon = icon_bytes(icon_src)
-            (icons_out_dir / icon_filename).write_bytes(icon)
-            icon_metadata = {"icon_sha256": hashlib.sha256(icon).hexdigest(), "icon_size": len(icon)}
-            icon_url = f"{base_url}/icons/{icon_filename}"
+        for meta in [meta, *extra]:
+            source_id = meta["id"]
+            if not SOURCE_ID_RE.fullmatch(source_id):
+                raise ValueError(f"Invalid source id {source_id!r} in {src_dir}")
+            if source_id.lower() in seen_ids:
+                raise ValueError(f"Duplicate source id {source_id!r}")
+            seen_ids.add(source_id.lower())
 
-        entry = {
-            "id": source_id,
-            "name": meta["name"],
-            "lang": meta["lang"],
-            "version": int(meta["version"]),
-            "abi": abi,
-            "nsfw": bool(meta.get("nsfw", False)),
-            "origins": origins,
-            "cover_origins": cover_origins,
-            "wasm_url": f"{base_url}/wasm/{wasm_filename}",
-            "sha256": digest,
-            "icon_url": icon_url,
-            **icon_metadata,
-            "description": meta.get("description", ""),
-        }
-        entries.append(entry)
-        print(f"    Packaged {source_id} v{entry['version']} ({size:,} bytes, sha256={digest[:12]}...)")
+            abi = int(meta.get("abi", SUPPORTED_ABI))
+            if abi != SUPPORTED_ABI:
+                raise ValueError(f"{source_id}: unsupported ABI {abi} (expected {SUPPORTED_ABI})")
+
+            origins = meta["origins"]
+            cover_origins = meta.get("cover_origins", [])
+            if not origins:
+                raise ValueError(f"{source_id}: at least one origin is required")
+            for group in (origins, cover_origins):
+                if not isinstance(group, list) or len(group) > 32:
+                    raise ValueError(f"{source_id}: expected at most 32 origins per list")
+                for origin in group:
+                    validate_origin(origin)
+                if len(set(group)) != len(group):
+                    raise ValueError(f"{source_id}: duplicate origin")
+
+            icon_url = None
+            icon_metadata = {}
+            icon_src = src_dir / "icon.png"
+            if os.path.lexists(icon_src):
+                icon_filename = f"{source_id}.png"
+                icon = icon_bytes(icon_src)
+                (icons_out_dir / icon_filename).write_bytes(icon)
+                icon_metadata = {"icon_sha256": hashlib.sha256(icon).hexdigest(), "icon_size": len(icon)}
+                icon_url = f"{base_url}/icons/{icon_filename}"
+
+            entry = {
+                "id": source_id,
+                "name": meta["name"],
+                "lang": meta["lang"],
+                "version": int(meta["version"]),
+                "abi": abi,
+                "nsfw": bool(meta.get("nsfw", False)),
+                "origins": origins,
+                "cover_origins": cover_origins,
+                "wasm_url": f"{base_url}/wasm/{wasm_filename}",
+                "sha256": digest,
+                "icon_url": icon_url,
+                **icon_metadata,
+                "description": meta.get("description", ""),
+            }
+            entries.append(entry)
+            print(f"    Packaged {source_id} v{entry['version']} ({size:,} bytes, sha256={digest[:12]}...)")
 
     index = {
         "repo_version": 1,
@@ -593,6 +761,8 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
     if plugin_entries:
         index["plugins"] = plugin_entries
 
+    if release_plan is not None:
+        apply_release_plan(out_dir, index, base_url, release_plan)
     (out_dir / "index.json").write_text(
         json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
@@ -608,12 +778,14 @@ def main() -> int:
     parser.add_argument("--out-dir", type=Path, default=ROOT / "repo")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--repo-name", default=DEFAULT_REPO_NAME)
+    parser.add_argument("--release-plan", type=Path, help="Local TOML release metadata and archived packages")
     parser.add_argument(
         "--gzip", action="store_true",
         help="Also write smaller .wasm.gz siblings for servers negotiating Content-Encoding gzip",
     )
     args = parser.parse_args()
-    build_repo(args.out_dir, args.base_url, args.repo_name, gzip_transfer=args.gzip)
+    build_repo(args.out_dir, args.base_url, args.repo_name, gzip_transfer=args.gzip,
+               release_plan=args.release_plan)
     return 0
 
 
