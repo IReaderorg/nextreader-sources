@@ -1,0 +1,1 @@
+{"id":"io.github.ireaderorg.plugins.ollama-translate","name":"Ollama Translation","version":3,"abi":1,"kind":"translation","author":"IReader Team","description":"Translate with Mistral on a local Ollama server.","config":{"provider":"ollama","endpoint":"http://127.0.0.1:11434","model":"mistral"}}

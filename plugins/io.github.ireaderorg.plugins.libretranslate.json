@@ -1,0 +1,1 @@
+{"id":"io.github.ireaderorg.plugins.libretranslate","name":"LibreTranslate","version":1,"abi":1,"kind":"translation","author":"IReader Team","description":"Translate with a LibreTranslate server.","config":{"provider":"libreTranslate","endpoint":"https://lt.neat.computer","model":""}}

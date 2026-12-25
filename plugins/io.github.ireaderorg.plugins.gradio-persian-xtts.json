@@ -1,0 +1,1 @@
+{"id":"io.github.ireaderorg.plugins.gradio-persian-xtts","name":"Persian TTS (XTTS v2 - Voice Clone)","version":1,"abi":1,"kind":"tts","author":"IReader Team","description":"Persian speech with Coqui XTTS v2.","config":{"address":"https://coqui-xtts.hf.space","apiName":"predict","parameters":["{text}","{studio.language}"],"speaker":"","language":"fa","outputIndex":0}}

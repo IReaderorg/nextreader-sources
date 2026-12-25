@@ -1,0 +1,1 @@
+{"id":"io.github.ireaderorg.plugins.gradio-bark-tts","name":"Bark TTS (Gradio)","version":1,"abi":1,"kind":"tts","author":"IReader Team","description":"Suno Bark speech with a configurable speaker preset.","config":{"address":"https://suno-bark.hf.space","apiName":"predict","parameters":["{text}","{studio.voice}"],"speaker":"v2/en_speaker_0","language":"","outputIndex":0}}
