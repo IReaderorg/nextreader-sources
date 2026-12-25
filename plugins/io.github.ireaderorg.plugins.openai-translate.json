@@ -1,0 +1,14 @@
+{
+  "id": "io.github.ireaderorg.plugins.openai-translate",
+  "name": "OpenAI Translation",
+  "version": 1,
+  "abi": 1,
+  "kind": "translation",
+  "author": "IReader Team",
+  "description": "Translate with OpenAI using the GPT-3.5 Turbo model by default.",
+  "config": {
+    "provider": "openAi",
+    "endpoint": "https://api.openai.com",
+    "model": "gpt-3.5-turbo"
+  }
+}

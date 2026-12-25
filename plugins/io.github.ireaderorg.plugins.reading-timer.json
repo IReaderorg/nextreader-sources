@@ -1,0 +1,15 @@
+{
+  "id": "io.github.ireaderorg.plugins.reading-timer",
+  "name": "Reading Timer",
+  "version": 1,
+  "abi": 1,
+  "kind": "timer",
+  "author": "IReader Team",
+  "description": "Read for 25 minutes, rest for 5, and take a 15-minute break after every fourth reading session.",
+  "config": {
+    "focusMinutes": 25,
+    "shortBreakMinutes": 5,
+    "longBreakMinutes": 15,
+    "rounds": 4
+  }
+}

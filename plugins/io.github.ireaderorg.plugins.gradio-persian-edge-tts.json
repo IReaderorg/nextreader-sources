@@ -1,0 +1,21 @@
+{
+  "id": "io.github.ireaderorg.plugins.gradio-persian-edge-tts",
+  "name": "Persian TTS (Edge - Premium)",
+  "version": 1,
+  "abi": 1,
+  "kind": "tts",
+  "author": "IReader Team",
+  "description": "Persian speech using Microsoft Edge with the Dilara voice.",
+  "config": {
+    "address": "https://innoai-edge-tts-text-to-speech.hf.space",
+    "apiName": "predict",
+    "parameters": [
+      "{text}",
+      "{studio.voice}",
+      "{studio.speed}"
+    ],
+    "speaker": "fa-IR-DilaraNeural",
+    "language": "",
+    "outputIndex": 0
+  }
+}

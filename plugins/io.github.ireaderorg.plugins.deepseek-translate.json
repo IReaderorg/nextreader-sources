@@ -1,0 +1,14 @@
+{
+  "id": "io.github.ireaderorg.plugins.deepseek-translate",
+  "name": "DeepSeek Translation",
+  "version": 1,
+  "abi": 1,
+  "kind": "translation",
+  "author": "IReader Team",
+  "description": "Translate with DeepSeek Chat.",
+  "config": {
+    "provider": "deepSeek",
+    "endpoint": "https://api.deepseek.com",
+    "model": "deepseek-chat"
+  }
+}

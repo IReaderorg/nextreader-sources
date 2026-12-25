@@ -1,0 +1,21 @@
+{
+  "id": "io.github.ireaderorg.plugins.gradio-edge-tts",
+  "name": "Edge TTS (Gradio)",
+  "version": 1,
+  "abi": 1,
+  "kind": "tts",
+  "author": "IReader Team",
+  "description": "Microsoft Edge speech with adjustable voice and rate.",
+  "config": {
+    "address": "https://innoai-edge-tts-text-to-speech.hf.space",
+    "apiName": "predict",
+    "parameters": [
+      "{text}",
+      "{studio.voice}",
+      "{studio.speed}"
+    ],
+    "speaker": "en-US-AriaNeural",
+    "language": "",
+    "outputIndex": 0
+  }
+}

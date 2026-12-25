@@ -1,0 +1,19 @@
+{
+  "id": "io.github.ireaderorg.plugins.gradio-persian-piper",
+  "name": "Persian TTS (Piper - Basic)",
+  "version": 1,
+  "abi": 1,
+  "kind": "tts",
+  "author": "IReader Team",
+  "description": "Persian speech from a hosted Piper service.",
+  "config": {
+    "address": "https://gyroing-persian-tts-piper.hf.space",
+    "apiName": "synthesize_speech",
+    "parameters": [
+      "{text}"
+    ],
+    "speaker": "",
+    "language": "",
+    "outputIndex": 0
+  }
+}

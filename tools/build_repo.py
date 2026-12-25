@@ -5,6 +5,7 @@ Produces:
   <out-dir>/wasm/<source-id>.wasm
   <out-dir>/wasm/<source-id>.wasm.gz (opt in with --gzip, only when smaller)
   <out-dir>/icons/<source-id>.png   (when icon.png is present)
+  <out-dir>/plugins/<plugin-id>.json (when optional plugin data is present)
   <out-dir>/index.json
   <out-dir>/index.min.json
 
@@ -45,6 +46,18 @@ MAX_INDEX_BYTES = 2 * 1024 * 1024
 MAX_WASM_BYTES = 8 * 1024 * 1024
 MAX_ICON_BYTES = 128 * 1024
 MAX_ICON_SIDE = 256
+MAX_PLUGIN_BYTES = 32 * 1024
+MAX_PLUGINS = 128
+PLUGIN_ID_RE = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}")
+PLUGIN_FIELDS = {"id", "name", "version", "abi", "kind", "author", "description", "config"}
+THEME_FIELDS = {
+    "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
+    "secondary", "onSecondary", "secondaryContainer", "onSecondaryContainer",
+    "tertiary", "onTertiary", "tertiaryContainer", "onTertiaryContainer",
+    "error", "onError", "errorContainer", "onErrorContainer",
+    "background", "onBackground", "surface", "onSurface", "surfaceVariant", "onSurfaceVariant",
+    "outline", "outlineVariant", "scrim", "inverseSurface", "inverseOnSurface", "inversePrimary",
+}
 
 
 def discover_sources() -> list[Path]:
@@ -272,6 +285,100 @@ def icon_bytes(path: Path) -> bytes:
     return data
 
 
+def plugin_fields(pairs):
+    item = dict(pairs)
+    if len(item) != len(pairs):
+        raise ValueError("Duplicate plugin field")
+    return item
+
+
+def plugin_config(kind: str, config: dict) -> None:
+    """Check packaging shape. Runtime validation and permission decisions stay in the app."""
+    invalid = "Invalid plugin configuration"
+    if not isinstance(config, dict):
+        raise ValueError(invalid)
+    if kind == "theme":
+        if set(config) != {"light", "dark"}:
+            raise ValueError(invalid)
+        for scheme in config.values():
+            if (not isinstance(scheme, dict) or set(scheme) != THEME_FIELDS
+                    or any(not isinstance(value, str) or not re.fullmatch(r"#[a-fA-F0-9]{6}", value)
+                           for value in scheme.values())):
+                raise ValueError(invalid)
+    elif kind == "timer":
+        limits = {
+            "focusMinutes": (5, 60), "shortBreakMinutes": (1, 15),
+            "longBreakMinutes": (5, 30), "rounds": (1, 12),
+        }
+        if config.keys() != limits.keys() or any(
+            type(config[key]) is not int or not low <= config[key] <= high
+            for key, (low, high) in limits.items()
+        ) or config["longBreakMinutes"] < config["shortBreakMinutes"]:
+            raise ValueError(invalid)
+    elif kind == "tts":
+        if set(config) != {"address", "apiName", "parameters", "speaker", "language", "outputIndex"}:
+            raise ValueError(invalid)
+        validate_origin(config["address"])
+        params = config["parameters"]
+        if (not all(isinstance(config[k], str) for k in ("apiName", "speaker", "language"))
+                or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", config["apiName"])
+                or type(config["outputIndex"]) is not int or not 0 <= config["outputIndex"] < 32
+                or not isinstance(params, list) or len(params) > 32 or params.count("{text}") != 1
+                or any(isinstance(v, (list, dict)) for v in params)):
+            raise ValueError(invalid)
+    elif kind == "translation":
+        if (set(config) != {"provider", "endpoint", "model"}
+                or not all(isinstance(v, str) for v in config.values())
+                or config["provider"] not in {"openAi", "deepSeek", "libreTranslate", "huggingFace", "ollama"}):
+            raise ValueError(invalid)
+        if config["provider"] != "ollama" or config["endpoint"] != "http://127.0.0.1:11434":
+            validate_origin(config["endpoint"])
+    else:
+        raise ValueError("Unsupported plugin kind")
+
+
+def package_plugins(folder: Path, base_url: str, *, destination: Path | None = None) -> list[dict]:
+    """Build compact data packages, or reconstruct the index for a previous output."""
+    if redirected(folder) or not folder.is_dir():
+        raise ValueError("Expected a plugin directory")
+    entries, seen = [], set()
+    for path in sorted(folder.iterdir(), key=lambda p: p.name):
+        if destination is not None and path.name == "NOTICE.md":
+            continue
+        if (len(entries) == MAX_PLUGINS or not PLUGIN_ID_RE.fullmatch(path.stem)
+                or path.suffix != ".json" or path.stem.lower() in seen):
+            raise ValueError("Invalid or duplicate plugin filename, or too many plugins")
+        seen.add(path.stem.lower())
+        raw = bounded_file(path, MAX_PLUGIN_BYTES)
+        item = json.loads(raw.decode("utf-8"), object_pairs_hook=plugin_fields)
+        if (not isinstance(item, dict) or set(item) != PLUGIN_FIELDS or item["id"] != path.stem
+                or type(item["abi"]) is not int or item["abi"] != 1
+                or type(item["version"]) is not int or not 1 <= item["version"] <= 0x7FFFFFFF):
+            raise ValueError(f"Invalid plugin metadata in {path.name}")
+        for key, limit in (("name", 96), ("author", 96), ("description", 512)):
+            value = item[key]
+            if (not isinstance(value, str) or not value.strip() or value != value.strip()
+                    or not value.isprintable() or len(value.encode()) > limit):
+                raise ValueError(f"Invalid plugin {key} in {path.name}")
+        plugin_config(item["kind"], item["config"])
+        body = json.dumps(item, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+        if len(body) > MAX_PLUGIN_BYTES:
+            raise ValueError("Plugin package too large")
+        if destination is not None:
+            destination.mkdir(exist_ok=True)
+            (destination / path.name).write_bytes(body)
+        elif body != raw:
+            raise ValueError("Edited plugin output")
+        del item["config"]
+        entries.append({
+            **item,
+            "package_url": f"{base_url}/plugins/{path.name}",
+            "sha256": hashlib.sha256(body).hexdigest(),
+            "size": len(body),
+        })
+    return entries
+
+
 def check_output(path: Path) -> bool:
     """Only replace an empty directory or a complete, unedited package."""
     refused = "Choose a fresh output directory or an intact generated repository"
@@ -280,7 +387,7 @@ def check_output(path: Path) -> bool:
     if path == ROOT or path in ROOT.parents or Path.cwd().is_relative_to(path):
         raise ValueError(refused)
     if path.is_relative_to(ROOT) and path.relative_to(ROOT).parts[0] in {
-        ".git", ".github", "sdk", "sources", "templates", "tools",
+        ".git", ".github", "sdk", "sources", "templates", "tools", "plugins",
     }:
         raise ValueError(refused)
     if not path.exists():
@@ -290,7 +397,7 @@ def check_output(path: Path) -> bool:
     names = {p.name for p in path.iterdir()}
     if not names:
         return True
-    if names != {"index.json", "index.min.json", "wasm", "icons"}:
+    if names - {"plugins"} != {"index.json", "index.min.json", "wasm", "icons"}:
         raise ValueError(refused)
     if any(redirected(path / d) or not (path / d).is_dir() for d in ("wasm", "icons")):
         raise ValueError(refused)
@@ -326,6 +433,12 @@ def check_output(path: Path) -> bool:
                     raise ValueError(refused)
             icons.add(filename)
         elif "icon_size" in entry or "icon_sha256" in entry:
+            raise ValueError(refused)
+    if "plugins" in index or "plugins" in names:
+        url = entries[0].get("wasm_url")
+        if not isinstance(url, str) or "/wasm/" not in url or not index.get("plugins"):
+            raise ValueError(refused)
+        if package_plugins(path / "plugins", url.rsplit("/wasm/", 1)[0]) != index["plugins"]:
             raise ValueError(refused)
     for folder, expected in (("wasm", modules), ("icons", icons)):
         if {p.name for p in (path / folder).iterdir()} != expected:
@@ -387,6 +500,12 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
     icons_out_dir = out_dir / "icons"
     wasm_out_dir.mkdir(parents=True, exist_ok=True)
     icons_out_dir.mkdir(parents=True, exist_ok=True)
+
+    plugins = ROOT / "plugins"
+    plugin_entries = (
+        package_plugins(plugins, base_url, destination=out_dir / "plugins")
+        if os.path.lexists(plugins) else []
+    )
 
     seen_ids: set[str] = set()
     entries: list[dict] = []
@@ -471,6 +590,8 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
         "name": repo_name,
         "sources": entries,
     }
+    if plugin_entries:
+        index["plugins"] = plugin_entries
 
     (out_dir / "index.json").write_text(
         json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -483,7 +604,7 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build NextReader Rust WASM source repository.")
+    parser = argparse.ArgumentParser(description="Package NextReader Rust WASM sources and optional plugins.")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "repo")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL)
     parser.add_argument("--repo-name", default=DEFAULT_REPO_NAME)

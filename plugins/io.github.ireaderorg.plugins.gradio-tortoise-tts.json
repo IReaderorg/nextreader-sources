@@ -1,0 +1,21 @@
+{
+  "id": "io.github.ireaderorg.plugins.gradio-tortoise-tts",
+  "name": "Tortoise TTS (Gradio)",
+  "version": 1,
+  "abi": 1,
+  "kind": "tts",
+  "author": "IReader Team",
+  "description": "Tortoise speech with an adjustable voice and the fast preset.",
+  "config": {
+    "address": "https://jbetker-tortoise-tts.hf.space",
+    "apiName": "predict",
+    "parameters": [
+      "{text}",
+      "{studio.voice}",
+      "fast"
+    ],
+    "speaker": "random",
+    "language": "",
+    "outputIndex": 0
+  }
+}

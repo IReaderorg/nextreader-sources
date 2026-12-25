@@ -1,0 +1,22 @@
+{
+  "id": "io.github.ireaderorg.plugins.gradio-style-tts-2",
+  "name": "StyleTTS 2 (Gradio)",
+  "version": 1,
+  "abi": 1,
+  "kind": "tts",
+  "author": "IReader Team",
+  "description": "StyleTTS 2 speech with style and diffusion defaults.",
+  "config": {
+    "address": "https://styletts2-styletts2.hf.space",
+    "apiName": "predict",
+    "parameters": [
+      "{text}",
+      0.3,
+      0.7,
+      5.0
+    ],
+    "speaker": "",
+    "language": "",
+    "outputIndex": 0
+  }
+}

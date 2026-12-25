@@ -91,6 +91,135 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(pretty["repo_version"], 1)
         return pretty["sources"][0]
 
+    def add_plugin(self, **changes):
+        item = {
+            "id": "test.aurora", "name": "Aurora é", "version": 1, "abi": 1,
+            "author": "Fixture", "description": "A voice preset", "kind": "tts",
+            "config": {
+                "address": BASE, "apiName": "speak", "parameters": ["{text}"],
+                "speaker": "", "language": "", "outputIndex": 0,
+            },
+            **changes,
+        }
+        directory = self.root / "plugins"
+        directory.mkdir(exist_ok=True)
+        path = directory / (item["id"] + ".json")
+        path.write_text(json.dumps(item, indent=2), encoding="utf-8")
+        return path, item
+
+    def test_optional_plugin_can_be_added_updated_and_removed_independently(self):
+        self.build()
+        original = self.contents()
+        source = self.entry()
+        self.assertNotIn("plugins", json.loads(original[Path("index.json")]))
+        for version in (1, 2):
+            path, item = self.add_plugin(version=version)
+            self.build()
+            self.assertEqual(self.entry(), source)
+            index = json.loads((self.out / "index.min.json").read_bytes())
+            payload = (self.out / "plugins" / path.name).read_bytes()
+            self.assertEqual(json.loads(payload), item)
+            self.assertEqual(payload, json.dumps(item, ensure_ascii=False, separators=(",", ":")).encode())
+            self.assertEqual(index["plugins"], [{
+                **{k: v for k, v in item.items() if k != "config"},
+                "package_url": f"{BASE}/plugins/{path.name}",
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "size": len(payload),
+            }])
+        path.unlink()
+        self.build()
+        self.assertEqual(self.contents(), original)
+
+    def test_invalid_plugin_cannot_replace_the_previous_package(self):
+        self.build()
+        original = self.contents()
+        path, item = self.add_plugin()
+        for changes in (
+            {"name": ""}, {"abi": 2}, {"kind": "code"}, {"version": True},
+            {"version": 0}, {"config": {}}, {"description": "é" * 257},
+            {"id": "../escape"}, {"id": "other.plugin"}, {"script": "unsupported"},
+            {"config": {**item["config"], "address": "http://bad.invalid"}},
+            {"config": {**item["config"], "parameters": ["{text}", {}]}},
+            {"config": {**item["config"], "apiKey": "fixture"}},
+            {"config": {**item["config"], "parameters": ["{text}", "{text}"]}},
+        ):
+            with self.subTest(fields=list(changes)):
+                path.write_text(json.dumps({**item, **changes}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    self.build()
+                self.assertEqual(self.contents(), original)
+        for payload in [b"{}", b" " * (32 * 1024) + json.dumps(item).encode(),
+                        b'{"version":2,' + json.dumps(item).encode()[1:]]:
+            path.write_bytes(payload)
+            with self.assertRaises(ValueError):
+                self.build()
+            self.assertEqual(self.contents(), original)
+
+    def test_reject_edited_or_unlisted_plugin_output_and_preserve_inputs(self):
+        path, _ = self.add_plugin()
+        for name in (path.name, "extra.json"):
+            self.out = self.root / ("test-" + name)
+            self.build()
+            (self.out / "plugins" / name).write_bytes(b"edited")
+            previous = self.contents()
+            with self.assertRaises(ValueError):
+                self.build()
+            self.assertEqual(self.contents(), previous)
+        self.out = path.parent / "output"
+        with self.assertRaises(ValueError):
+            self.build()
+
+    def test_plugin_limits_and_linked_data_fail_before_compilation(self):
+        path, _ = self.add_plugin()
+        redirected = repo.redirected
+        with patch.object(repo, "compile_source") as compile_source:
+            for link in (path.parent, path):
+                with self.subTest(link=link.name), patch.object(
+                    repo, "redirected", lambda p: p == link or redirected(p)
+                ), self.assertRaises(ValueError):
+                    repo.build_repo(self.out, BASE, "Test")
+            self.add_plugin(id="test.second")
+            with patch.object(repo, "MAX_PLUGINS", 1), self.assertRaises(ValueError):
+                repo.build_repo(self.out, BASE, "Test")
+            for kind, config in (
+                ("theme", {"light": {}, "dark": {}}),
+                ("timer", {"focusMinutes": 25, "shortBreakMinutes": 5, "longBreakMinutes": 15, "rounds": 0}),
+                ("timer", {"focusMinutes": 25, "shortBreakMinutes": 9, "longBreakMinutes": 7, "rounds": 4}),
+                ("timer", {"focusMinutes": 25, "shortBreakMinutes": True, "longBreakMinutes": 15, "rounds": 4}),
+                ("translation", {"provider": "ollama", "endpoint": "http://host.invalid", "model": ""}),
+                ("translation", {"provider": "custom", "endpoint": BASE, "model": "demo"}),
+            ):
+                with self.subTest(kind=kind), self.assertRaises(ValueError):
+                    self.add_plugin(kind=kind, config=config)
+                    repo.build_repo(self.out, BASE, "Test")
+            compile_source.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_shipped_plugin_data_builds_offline(self):
+        shutil.copytree(Path(__file__).resolve().parents[1] / "plugins", self.root / "plugins")
+        self.build()
+        first = self.contents()
+        plugins = json.loads(first[Path("index.json")])["plugins"]
+        self.assertEqual({row["kind"] for row in plugins}, {"theme", "tts", "translation", "timer"})
+        self.assertEqual(len({row["id"] for row in plugins}), len(plugins))
+        by_id = {}
+        for row in plugins:
+            body = first[Path("plugins", row["id"] + ".json")]
+            self.assertEqual(row["size"], len(body))
+            self.assertLessEqual(len(body), 32 * 1024)
+            self.assertEqual(row["sha256"], hashlib.sha256(body).hexdigest())
+            by_id[row["id"]] = json.loads(body)["config"]
+        prefix = "io.github.ireaderorg.plugins."
+        self.assertEqual(by_id[prefix + "ocean-theme"]["dark"]["primary"], "#82B1FF")
+        self.assertEqual(by_id[prefix + "gradio-edge-tts"]["parameters"],
+                         ["{text}", "{studio.voice}", "{studio.speed}"])
+        self.assertEqual(by_id[prefix + "ollama-translate"]["model"], "mistral")
+        self.assertEqual(by_id[prefix + "reading-timer"], {
+            "focusMinutes": 25, "shortBreakMinutes": 5, "longBreakMinutes": 15, "rounds": 4,
+        })
+        self.build()
+        self.assertEqual(self.contents(), first)
+
     def test_origins_are_checked_before_a_build(self):
         for invalid in (
             "https://usr@fixture.invalid", "https://fixture.invalid/path",

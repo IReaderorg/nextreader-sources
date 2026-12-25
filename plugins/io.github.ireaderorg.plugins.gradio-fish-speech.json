@@ -1,0 +1,20 @@
+{
+  "id": "io.github.ireaderorg.plugins.gradio-fish-speech",
+  "name": "Fish Speech (Gradio)",
+  "version": 1,
+  "abi": 1,
+  "kind": "tts",
+  "author": "IReader Team",
+  "description": "Multilingual speech with a language setting.",
+  "config": {
+    "address": "https://fishaudio-fish-speech-1.hf.space",
+    "apiName": "predict",
+    "parameters": [
+      "{text}",
+      "{studio.language}"
+    ],
+    "speaker": "",
+    "language": "en",
+    "outputIndex": 0
+  }
+}

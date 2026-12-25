@@ -1,6 +1,6 @@
 # NextReader Sources
 
-External Rust WebAssembly (`.wasm`) sources for **NextReader**.
+External Rust WebAssembly (`.wasm`) sources and optional JSON plugins for **NextReader**.
 
 Every source in this repository compiles once to `wasm32-unknown-unknown` (ABI v1) and runs identically on **Android, iOS, Windows, macOS, and Linux** inside NextReader's pure-Rust `wasmi` sandbox.
 
@@ -13,6 +13,26 @@ https://raw.githubusercontent.com/IReaderorg/nextreader-sources/repo/index.min.j
 ```
 
 NextReader downloads `index.min.json`, verifies ABI v1 and exact SHA-256 digests, and prompts you to approve each source's website origins before installing.
+
+## Optional plugins
+
+On a NextReader version that supports plugins, open **More → Plugins → Browse repository**
+and use the same `index.min.json` URL as above. Pick a theme, reading timer,
+speech preset or translation provider to install. **More → Plugins → Install from file** also
+accepts one plugin JSON file. Adding a source never installs a plugin.
+
+[Plugin data](plugins/) includes 12 light/dark theme pairs, 13 Gradio speech presets,
+5 translation presets, and a Pomodoro reading timer adapted from [IReader Plugins](plugins/NOTICE.md).
+They configure existing reader capabilities. Installing one does not authorize
+a provider request. Keep credentials in the reader. A remote provider may require
+an account or a working server. New protocols and native features need reader support.
+
+To update a plugin, edit its `plugins/<id>.json` file, keep its ID and kind stable,
+and increase the integer `version`. Run `python tools/build_repo.py` and
+`python -B -m unittest discover -s tools -p test_build_repo.py`. The builder
+writes compact UTF-8 files of up to 32 KiB each and puts their URLs, sizes and
+SHA-256 digests in the optional `plugins` array of both indexes. It supports
+up to 128 ABI 1 packages. Readers that only support sources ignore that array.
 
 ## Public SDK and ABI 1
 
@@ -80,6 +100,7 @@ intact previously generated repository.
 ## Repository Layout
 
 ```text
+plugins/                   # Optional themes, timer, speech and translation data (plugin ABI 1)
 sdk/                       # NextReader Source SDK (ABI v1)
 templates/
   simple_html/             # Reusable CSS-selector template for standard HTML sites
@@ -117,6 +138,7 @@ python tools/build_repo.py
 This compiles every crate under `sources/*/*` to `wasm32-unknown-unknown --release`, optimizes with `wasm-opt -Oz` (if installed), computes SHA-256 digests, and writes:
 
 - `repo/wasm/<id>.wasm`
+- `repo/plugins/<id>.json`
 - `repo/icons/<id>.png`
 - `repo/index.json` and `repo/index.min.json`
 

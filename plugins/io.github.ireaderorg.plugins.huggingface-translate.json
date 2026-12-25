@@ -1,0 +1,14 @@
+{
+  "id": "io.github.ireaderorg.plugins.huggingface-translate",
+  "name": "Hugging Face Translation",
+  "version": 2,
+  "abi": 1,
+  "kind": "translation",
+  "author": "IReader Team",
+  "description": "Translate between selected languages using Helsinki-NLP models.",
+  "config": {
+    "provider": "huggingFace",
+    "endpoint": "https://api-inference.huggingface.co",
+    "model": ""
+  }
+}

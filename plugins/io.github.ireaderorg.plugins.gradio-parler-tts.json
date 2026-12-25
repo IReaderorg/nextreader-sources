@@ -1,0 +1,20 @@
+{
+  "id": "io.github.ireaderorg.plugins.gradio-parler-tts",
+  "name": "Parler TTS (Gradio)",
+  "version": 1,
+  "abi": 1,
+  "kind": "tts",
+  "author": "IReader Team",
+  "description": "Describe the voice style you want using natural language.",
+  "config": {
+    "address": "https://parler-tts-parler-tts-mini.hf.space",
+    "apiName": "predict",
+    "parameters": [
+      "{text}",
+      "{studio.instruction}"
+    ],
+    "speaker": "A female speaker with a clear and pleasant voice",
+    "language": "",
+    "outputIndex": 0
+  }
+}
