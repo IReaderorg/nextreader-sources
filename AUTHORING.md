@@ -94,6 +94,8 @@ nextreader-source test target/wasm32-unknown-unknown/release/source_en_testsourc
 nextreader-source build source_en_freewebnovel --cases tools/cases/freewebnovel.json --case details --trace
 ```
 
+For a resolver case use `{"op":"resolve","version":1,"work_key":"example"}` with the same optional fields as `content`. Expect `{"kind":"content"}`. Only that case’s synthetic response origins and optional `grants` array of canonical HTTPS origins are eligible. Every origin must appear in the selected manifest. Grants can describe a returned asset without contacting it. Each actual request still needs an exact ordered fixture response.
+
 ## Create and iterate later
 
 The current project keeps only Test Source and FreeWebNovel. For future authorized work, the scaffold syntax is `nextreader-source new LANG SLUG NAME ORIGIN --template direct` or `--template simple_html`. The legacy Python entry point `python tools/new_source.py` accepts the same arguments. No existing directory is replaced. A newly added local workspace member needs one intentional lock update. Use `cargo metadata --offline --format-version 1` and review only the expected local package changes before returning to locked builds. Never refresh dependencies as part of routine source edits.
@@ -111,12 +113,21 @@ Use `ExtendedSource` and `export_extended_source!` for negotiated operations. Ke
 | Legacy host HTTP, HTML, settings and filters | 1 | Existing ABI 1 operations. Legacy media and supplied-page actions retain their own advertisements and callbacks. |
 | `host.http` | 2 | Declare `HTTP_V2`. Use [Request](sdk/src/host/request.rs). A v2 source must use the scoped envelope. The factory can override `scoped_request`. Cookies and bearer are off by default. |
 | `host.http.write`, `host.http.cookies`, `host.http.bearer` | 1 | Each needs HTTP v2 and independent permission. Credentials stay in the host. A rejected request must never retry with greater authority. |
+| `source.accounts` | 1 | Optional public device-code clients from [accounts](sdk/src/accounts.rs). Declare `HTTP_V2` and `BEARER` too. `accounts()` stays offline. A website must support public clients and [device authorization](https://www.rfc-editor.org/rfc/rfc8628.html) on the same approved HTTPS origin. Ask for the minimum scopes, use no client secret and provide a signed-out path. Only the reader can initiate sign-in, finish, renew and disconnect. Credentials never enter the guest. |
+| `host.http.sse` | 1 | Requires HTTP v2 and a separate foreground grant. Use `host::request::Events::new(url).read()` for one anonymous HTTPS window, up to 16 events, 64 KiB and five seconds. No automatic reconnect. WebSocket support is unavailable. |
 | `host.utilities` | 1 | Pure, bounded [host helpers](sdk/src/host/utilities.rs). Check support or provide a legacy parser. |
 | `source.content` | 1 | Use [content](sdk/src/content.rs) or factory `work_page`. Work, part and asset keys remain separate from temporary fetch URLs. Use `..Default::default()` for additive models. |
 | `source.metadata`, `source.extractor`, `source.broadcast` | 1 | Require content v1. Extractors have independent grants. A programme must require both content and broadcast, with explicit live, replay and seek rights. |
+| `source.resolve` | 1 | Declare `CONTENT` and `RESOLVE`. Keep `content` or factory `work_page` offline. Override `resolve` only for an explicitly selected asset or installed extractor. Use the same keys, kinds, edition and language when returning a fresh URL. The reader uses an anonymous context for each lookup, with up to four requests, two MiB per response and a 12-second deadline. |
+| `source.storyboard` | 1 | Requires content v1. Use [Storyboard](sdk/src/storyboard.rs) for optional same-origin preview sheets. Give each a stable segment-local ID, independent preview permission and an expiry where applicable. Unsupported readers omit previews. |
+| `source.updates` | 1 | Optional chapter deltas. A missing cursor seeds a watermark before a full refresh. Later pages may upsert stable chapter keys. Omission never deletes a chapter. A stale or unsupported cursor falls back to the full catalog. |
 | `source.preferences` | 1 | Offline [schema](sdk/src/preferences.rs) or `preference_schema`. Increment the schema version on changes, give renamed fields aliases, and never put secrets in saved preferences. |
 | `source.discovery` | 1 | [Schema and typed actions](sdk/src/discovery.rs) or factory `discover`. Schema requests are offline. Use explicit actions, stable item keys and reliable mappings. |
 | Multiple source identities | 1 | `templates::Variants` plus `export_source!(Package, dispatch_variants)`. Each `[[variants]]` metadata row has a distinct ID. Older readers cannot select an identity and must not install a default variant. |
+
+For a deferred item, keep the work, part, segment and track keys stable. The ordinary asset request identifies the part and track. An extractor receives only a private opaque work key and its own cursor. A resolver returns the same `content::Page` shape as the offline operation. Never use a temporary URL as a key. An older host can still read direct eligible entries. If a capability is essential for correctness, require it along with its prerequisites.
+
+The CLI version report lists `hostContracts`, the ID and version pairs understood by its embedded host. An older protocol 1 report may lack this field. Use the reviewed CLI release and its digest, never infer feature support from the ABI or assume the CLI can run every app operation.
 
 Use [named feature constants](sdk/src/capabilities.rs) such as `CONTENT.optional()` and `PREFERENCES.required()` in `capabilities()`. The guest may probe `Feature::supported()` without requesting an origin. Feature support never grants access. Unsupported optional contracts are skipped. Unknown required versions stop activation. Updated extended exports with required declarations refuse hosts that lack negotiation. Earlier guests without that guard still need an explicit compatible host before distribution. Keep the last working package for rollback. There is no verified minimum app release for these drafts.
 
@@ -124,7 +135,17 @@ Use the SDK [template helpers](sdk/src/templates.rs) independently for HTML, RES
 
 ## Package and migrate
 
-`nextreader-source package MODULE.wasm --out FILE` and `nextreader-source validate MODULE.wasm` operate on a local artifact. Use `python tools/build_repo.py --out-dir FOLDER --gzip` for an entire local repository. Validate the final optimized module against the generated index with `nextreader-source validate MODULE.wasm --index INDEX.json --repo-url HTTPS_URL`. Repeat by ID for every variant. Compare decoded bytes, metadata, size, permissions and stable results. Repository signing and release are separate, explicit operations.
+Compare a saved module with a proposed local build before replacing any installed source.
+
+```sh
+python tools/source.py compare testsource PREVIOUS.wasm
+nextreader-source compare PREVIOUS.wasm PROPOSED.wasm
+nextreader-source compare PREVIOUS.wasm PROPOSED.wasm --source ID --previous-source OLD_ID
+```
+
+Keep the previous module outside the build output. The helper builds only the proposed package. The direct command reads two compiled files and matches bundle variants by ID. Use `--source ID` for one selection and `--previous-source OLD_ID` only for an intentional identity comparison. A changed ID still needs explicit migration. The offline JSON describes host acceptance, skipped optional features, origin and size changes, setting keys, missing aliases and rollback risks. A zero exit means both contracts were accepted by this host. It cannot certify saved data, release signatures, granted access or behavior on older hosts.
+
+`nextreader-source package MODULE.wasm --out FILE` and `nextreader-source validate MODULE.wasm` operate on a local artifact. Use `python tools/build_repo.py --out-dir FOLDER --gzip` for an entire local repository. Validate the final optimized module against the generated index with `nextreader-source validate MODULE.wasm --index INDEX.json --repo-url HTTPS_URL`. For a signed index add `--public-key KEY --signature FILE` and supply the trusted public key and detached signature separately. A local signature check has no installed profile's replay history. Repeat by ID for every variant. Compare decoded bytes, metadata, size, permissions and stable results. Repository signing and release are separate, explicit operations.
 
 To prepare a signed index **without signing or publishing**, pass `--release-plan PLAN.toml` to the Python builder. The plan may set a strictly increasing positive `sequence` and future UTC Unix `expires_at` together. The canonical primary is `BASE_URL/index.json`. A `[head."SOURCE_ID"]` table can add `changelog`, `maintenance`, `dependencies`, `replacements` and up to six same-origin screenshot records with `url`, `sha256` and `size`. Under `[[archive]]`, provide an existing `id`, a local package `folder` relative to the plan, and a `channel` of `stable`, `beta` or `development`. Retain the immutable historical URLs separately. The builder reads metadata and leaves historical files in their original locations.
 

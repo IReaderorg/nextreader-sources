@@ -47,14 +47,19 @@ impl Feature {
     }
 }
 
+pub const UPDATES: Feature = Feature::new(crate::updates::ID, crate::updates::VERSION);
+pub const RESOLVE: Feature = Feature::new(crate::content::RESOLVE_ID, crate::content::VERSION);
+pub const STORYBOARD: Feature = Feature::new("source.storyboard", 1);
 pub const CONTENT: Feature = Feature::new(crate::content::ID, crate::content::VERSION);
 pub const BROADCAST: Feature = Feature::new(crate::broadcast::ID, crate::broadcast::VERSION);
-pub const METADATA: Feature = Feature::new("source.metadata", 1);
-pub const EXTRACTOR: Feature = Feature::new("source.extractor", 1);
+pub const METADATA: Feature = Feature::new(crate::content::METADATA_ID, crate::content::VERSION);
+pub const EXTRACTOR: Feature = Feature::new(crate::content::EXTRACTOR_ID, crate::content::VERSION);
 pub const DISCOVERY: Feature = Feature::new(crate::discovery::ID, crate::discovery::VERSION);
 pub const PREFERENCES: Feature = Feature::new(crate::preferences::ID, crate::preferences::VERSION);
 pub const UTILITIES: Feature = Feature::new("host.utilities", 1);
 pub const HTTP_V2: Feature = Feature::new("host.http", 2);
+pub const ACCOUNTS: Feature = Feature::new(crate::accounts::ID, crate::accounts::VERSION);
+pub const EVENTS: Feature = Feature::new("host.http.sse", 1);
 pub const WRITES: Feature = Feature::new("host.http.write", 1);
 pub const COOKIES: Feature = Feature::new("host.http.cookies", 1);
 pub const BEARER: Feature = Feature::new("host.http.bearer", 1);

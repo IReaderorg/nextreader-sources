@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub const ID: &str = "source.content";
+pub const RESOLVE_ID: &str = "source.resolve";
 pub const VERSION: u32 = 1;
 
 /// A separately installed extension may implement content() for these opaque keys.

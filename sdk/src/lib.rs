@@ -1,13 +1,16 @@
 pub mod broadcast;
 pub mod capabilities;
 pub mod content;
+pub mod accounts;
 pub mod discovery;
+pub mod updates;
 mod extensions;
 pub mod host;
 pub mod media;
 pub mod page;
 pub mod protocol;
 pub mod simple;
+pub mod storyboard;
 
 pub use extensions::{ExtendedSource, dispatch_extended};
 

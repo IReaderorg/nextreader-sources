@@ -248,10 +248,21 @@ pub trait Site: Sized {
     fn capabilities(&self) -> Vec<Capability> {
         Vec::new()
     }
+    fn updates(
+        &self, _request: &nextreader_source_sdk::updates::Request,
+    ) -> Result<nextreader_source_sdk::updates::Response, Failure> {
+        Err(Failure::Unsupported)
+    }
     fn work_page(&self, _request: &content::Request) -> Result<content::Page, Failure> {
         Err(Failure::Unsupported)
     }
+    fn resolve(&self, request: &content::Request) -> Result<content::Page, Failure> {
+        self.work_page(request)
+    }
     fn discover(&self, _request: &discovery::Request) -> Result<discovery::Response, Failure> {
+        Err(Failure::Unsupported)
+    }
+    fn accounts(&self) -> Result<Vec<nextreader_source_sdk::accounts::DeviceAccount>, Failure> {
         Err(Failure::Unsupported)
     }
     fn preference_schema(&self) -> Result<preferences::Schema, Failure> {
@@ -373,11 +384,22 @@ impl<S: Site + Default> ExtendedSource for Factory<S> {
     fn capabilities(&self) -> Vec<Capability> {
         self.0.capabilities()
     }
+    fn updates(
+        &self, request: &nextreader_source_sdk::updates::Request,
+    ) -> Result<nextreader_source_sdk::updates::Response, Failure> {
+        self.0.updates(request)
+    }
     fn content(&self, request: &content::Request) -> Result<content::Page, Failure> {
         self.0.work_page(request)
     }
+    fn resolve(&self, request: &content::Request) -> Result<content::Page, Failure> {
+        self.0.resolve(request)
+    }
     fn discovery(&self, request: &discovery::Request) -> Result<discovery::Response, Failure> {
         self.0.discover(request)
+    }
+    fn accounts(&self) -> Result<Vec<nextreader_source_sdk::accounts::DeviceAccount>, Failure> {
+        self.0.accounts()
     }
     fn preferences(&self) -> Result<preferences::Schema, Failure> {
         self.0.preference_schema()

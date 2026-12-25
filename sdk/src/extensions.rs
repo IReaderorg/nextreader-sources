@@ -18,11 +18,30 @@ pub trait ExtendedSource: Source {
         Err(Failure::Unsupported)
     }
 
+    /// Called only on selection when source.resolve and source.content are
+    /// negotiated. Use the same keys and descriptor types as offline content.
+    fn resolve(&self, request: &content::Request) -> Result<content::Page, Failure> {
+        self.content(request)
+    }
+
+    /// Optional chapter upserts, negotiated separately from ordinary listings.
+    fn updates(
+        &self,
+        _request: &crate::updates::Request,
+    ) -> Result<crate::updates::Response, Failure> {
+        Err(Failure::Unsupported)
+    }
+
     /// Optional source.discovery schema and explicit interactive requests.
     fn discovery(
         &self,
         _request: &crate::discovery::Request,
     ) -> Result<crate::discovery::Response, Failure> {
+        Err(Failure::Unsupported)
+    }
+
+    /// Optional public device clients. The host never supplies account data.
+    fn accounts(&self) -> Result<Vec<crate::accounts::DeviceAccount>, Failure> {
         Err(Failure::Unsupported)
     }
 
@@ -133,7 +152,11 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
                 source.capabilities(),
             )
         }
+        "updates" => crate::updates::dispatch::<S>(input)
+            .unwrap_or_else(|issue| error(issue.code())),
         "discovery" => crate::discovery::dispatch::<S>(input)
+            .unwrap_or_else(|issue| error(issue.code())),
+        "accounts" => crate::accounts::dispatch::<S>(input)
             .unwrap_or_else(|issue| error(issue.code())),
         "preferences" => {
             use crate::preferences::{ID, VERSION, Schema};
@@ -152,7 +175,7 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
                 Err(issue) => error(issue.code()),
             }
         }
-        "content" => {
+        "content" | "resolve" => {
             #[derive(Deserialize)]
             struct Command {
                 version: u32,
@@ -171,14 +194,23 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
             let Ok(command) = serde_json::from_slice::<Command>(input) else {
                 return error(Failure::InvalidResponse.code());
             };
-            if command.version != content::VERSION
-                || !source.capabilities().iter().any(|entry| {
-                    entry.id == content::ID && entry.version == content::VERSION
-                })
+            let resolving = header.op == "resolve";
+            let capabilities = source.capabilities();
+            let declares = |id: &str| capabilities.iter().any(|entry| {
+                entry.id == id && entry.version == content::VERSION
+            });
+            if command.version != content::VERSION || !declares(content::ID)
+                || (resolving && (!declares(content::RESOLVE_ID)
+                    || (command.request.asset_key.is_none() && !declares(content::EXTRACTOR_ID))))
             {
                 return error(Failure::Unsupported.code());
             }
-            match source.content(&command.request) {
+            let page = if resolving {
+                source.resolve(&command.request)
+            } else {
+                source.content(&command.request)
+            };
+            match page {
                 Ok(page) => encode(&Reply {
                     kind: "content",
                     version: content::VERSION,

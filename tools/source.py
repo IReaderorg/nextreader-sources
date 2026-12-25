@@ -30,6 +30,7 @@ USAGE = """Run from the nextreader-sources root.
   python tools/source.py test SOURCE [--cases FILE] [--case NAME] [--trace]
   python tools/source.py run SOURCE [--cases FILE] [--case NAME] [--trace]
   python tools/source.py inspect|docs SOURCE
+  python tools/source.py compare SOURCE PREVIOUS.wasm [--previous-source OLD_ID]
   python tools/source.py package SOURCE --out FILE
   python tools/source.py validate SOURCE [--index FILE --repo-url HTTPS_URL]
   python tools/source.py selector PAGE.html [CSS] [--attr NAME]
@@ -125,7 +126,7 @@ def run(args: list[str]) -> int:
             print(f"{label}\t{package}\t{source}")
         return 0
     if operation not in {"version", "new", "selector", "build", "watch", "inspect",
-                         "test", "run", "package", "validate", "docs"}:
+                         "test", "run", "package", "validate", "docs", "compare"}:
         raise ValueError(USAGE)
     cli, info = resolve_cli()
     if operation == "version":
@@ -158,6 +159,19 @@ def run(args: list[str]) -> int:
         if "--cases" not in args:
             raise ValueError("Provide --cases FILE for watch or use build SOURCE --watch.")
         return invoke("build", package, "--watch", *args, "--source", source)
+    previous = None
+    if operation == "compare":
+        if "compare" not in info["commands"]:
+            raise ValueError("Install a pinned CLI that supports offline comparison.")
+        if len(args) not in (1, 3) or (len(args) == 3 and args[1] != "--previous-source"):
+            raise ValueError(USAGE)
+        baseline = ROOT / args.pop(0)
+        if redirected(baseline) or not baseline.is_file():
+            raise ValueError("Provide a regular, archived previous WASM module.")
+        previous = baseline.resolve(strict=True)
+        proposed = output / "wasm32-unknown-unknown" / "release" / (package.replace("-", "_") + ".wasm")
+        if previous == proposed.resolve() or (proposed.exists() and previous.samefile(proposed)):
+            raise ValueError("Save the previous module outside the build output before comparing.")
     code = invoke("build", package)
     if code:
         return code
@@ -165,6 +179,8 @@ def run(args: list[str]) -> int:
     module = output / "wasm32-unknown-unknown" / "release" / filename
     if redirected(module) or not module.is_file():
         raise ValueError("Cargo did not produce the expected cdylib WASM artifact.")
+    if previous is not None:
+        return invoke("compare", str(previous), str(module), "--source", source, *args)
     return invoke(operation, str(module), *args, "--source", source)
 
 

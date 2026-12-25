@@ -119,3 +119,43 @@ impl Request {
         super::exchange(&Envelope { op: "request", version: 2, request: self })
     }
 }
+
+/// A complete server-sent event. Incomplete frames at EOF are never emitted.
+/// The last event ID is data only. It never schedules a reconnection.
+#[derive(Deserialize)]
+pub struct Event {
+    pub event: String,
+    pub data: String,
+    pub id: Option<String>,
+}
+
+/// One anonymous HTTPS event window in a foreground source call. Declare
+/// host.http v2 and host.http.sse v1. The reader separately approves the
+/// specific origin. No redirects, cookies, credentials or automatic retries.
+#[derive(Serialize)]
+pub struct Events {
+    pub url: String,
+    /// 250 through 5000 ms, limited further by the host call deadline.
+    pub timeout_ms: u32,
+    /// 1 through 16 complete events, with a 64 KiB window limit.
+    pub max_events: u8,
+}
+
+impl Events {
+    pub fn new(url: impl Into<String>) -> Self {
+        Self { url: url.into(), timeout_ms: 3000, max_events: 1 }
+    }
+
+    pub fn read(&self) -> Result<Vec<Event>, String> {
+        if !(250..=5000).contains(&self.timeout_ms) || !(1..=16).contains(&self.max_events) {
+            return Err("source.limit".into());
+        }
+        #[derive(Serialize)]
+        struct Envelope<'a> {
+            op: &'static str,
+            version: u32,
+            request: &'a Events,
+        }
+        super::exchange(&Envelope { op: "events", version: 1, request: self })
+    }
+}
