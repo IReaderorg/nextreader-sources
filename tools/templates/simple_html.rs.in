@@ -1,0 +1,78 @@
+//! Optional HTML factory. Configure a definition and override only what differs.
+//! Keep the manifest and source.toml aligned, including version and origins.
+use nextreader_source_sdk::{export_source, protocol::SourceManifest};
+use nextreader_template_simple_html::factory::{
+    Cards, Chapters, Content, Definition, Details, Factory, ListingRoute,
+    Media, Order, Route, Rows, Site,
+};
+
+const ORIGIN: &str = @ORIGIN@;
+
+fn metadata() -> SourceManifest {
+    SourceManifest {
+        id: @ID@.into(),
+        name: @NAME@.into(),
+        lang: @LANG@.into(),
+        version: 1,
+        nsfw: @NSFW@,
+        base_urls: vec![ORIGIN.into()],
+        supports_latest: true,
+        description: String::new(),
+    }
+}
+
+const LISTINGS: &[ListingRoute<'static>] = &[
+    ListingRoute {
+        id: "popular",
+        label: "Popular",
+        route: Route { pattern: "/popular?page={page}", next: Some("a.next") },
+    },
+    ListingRoute {
+        id: "latest",
+        label: "Latest",
+        route: Route { pattern: "/latest?page={page}", next: Some("a.next") },
+    },
+];
+
+#[derive(Default)]
+pub struct SiteConfig;
+
+impl Site for SiteConfig {
+    fn definition(&self) -> Definition<'_> {
+        Definition {
+            manifest: metadata(),
+            cover_origins: &[],
+            listings: LISTINGS,
+            search: Some(Route {
+                pattern: "/search?q={query}&page={page}",
+                next: Some("a.next"),
+            }),
+            cards: Some(Cards {
+                rows: Rows {
+                    row: "article.book",
+                    title: Some("a.title"),
+                    link: Some("a.title"),
+                },
+                author: Some(".author"),
+                cover: Some("img.cover"),
+            }),
+            details: Some(Details {
+                title: "h1",
+                author: Some(".author"),
+                summary: Some(".summary"),
+                cover: Some("img.cover"),
+            }),
+            chapters: Some(Chapters {
+                rows: Rows { row: ".chapters li a", title: None, link: None },
+                paging: None,
+                order: Order::Document,
+            }),
+            content: Some(Content {
+                selector: ".chapter-content p",
+                media: Media::Prose,
+            }),
+        }
+    }
+}
+
+export_source!(Factory<SiteConfig>);

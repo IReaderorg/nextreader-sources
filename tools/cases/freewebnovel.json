@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.freewebnovel",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op": "manifest"},
+      "expect": {"kind": "manifest", "manifest": {"id": "org.nextreader.en.freewebnovel", "lang": "en", "nsfw": false, "supports_latest": true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op": "listings"},
+      "expect": {"kind": "listings", "listings": [{"id": "popular"}, {"id": "latest"}, {"id": "new_novels"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op": "filters"},
+      "expect": {"kind": "filters", "filters": [{"kind": "select", "id": "region", "options": ["All", "Chinese", "Japanese", "Korean", "English"]}]}
+    },
+    {
+      "name": "latest-korean-1",
+      "request": {"op": "book_list", "listing_id": "latest", "page": 1, "filters": [{"id": "region", "value": "Korean"}]},
+      "responses": [{
+        "url": "https://freewebnovel.com/sort/latest-release/korean-novel",
+        "body": "<div class='ul-list1'><div class='li-row'><div class='txt'><a href='/novel/7'>چراغ</a></div></div></div><a href='/sort/latest-release/korean-novel/2'>Next</a>"
+      }],
+      "expect": {"kind": "book_page", "page": {"books": [{"key": "https://freewebnovel.com/novel/7", "title": "چراغ"}], "has_next_page": true}}
+    },
+    {
+      "name": "latest-korean-2",
+      "request": {"op": "book_list", "listing_id": "latest", "page": 2, "filters": [{"id": "region", "value": "Korean"}]},
+      "responses": [{
+        "url": "https://freewebnovel.com/sort/latest-release/korean-novel/2",
+        "body": "<div class='ul-list1'><div class='li-row'><div class='txt'><a href='/novel/8' title='Other'>Open</a></div></div></div>"
+      }],
+      "expect": {"kind": "book_page", "page": {"books": [{"key": "https://freewebnovel.com/novel/8", "title": "Other"}], "has_next_page": false}}
+    },
+    {
+      "name": "search-rtl",
+      "request": {"op": "search", "query": "شب & روز", "page": 1, "filters": [{"id": "region", "value": "Korean"}]},
+      "responses": [{
+        "method": "GET",
+        "url": "https://freewebnovel.com/search?keyword=%D8%B4%D8%A8%20%26%20%D8%B1%D9%88%D8%B2&page=1",
+        "body": "<div class='ul-list1'><div class='li-row'><div class='txt'><a href='/novel/8'>Other</a></div></div><div class='li-row'><div class='txt'><a href='/novel/7'>چراغ</a></div><a href='/sort/latest-release/korean-novel'>K</a></div></div><a href='?keyword=x&amp;page=2'>Next</a>"
+      }],
+      "expect": {"kind": "book_page", "page": {"books": [{"key": "https://freewebnovel.com/novel/7", "title": "چراغ"}], "has_next_page": true}}
+    },
+    {
+      "name": "details",
+      "request": {"op": "book_details", "book_key": "https://freewebnovel.com/novel/7"},
+      "responses": [{
+        "url": "https://freewebnovel.com/novel/7",
+        "body": "<div class='m-desc'><h1 class='tit'>چراغ</h1></div><div class='inner'><p dir='rtl'>سطر اول</p><p>سطر دوم</p></div><div class='right'><a class='a1'>ندى</a></div>"
+      }],
+      "expect": {"kind": "book_details", "details": {
+        "key": "https://freewebnovel.com/novel/7", "title": "چراغ", "author": "ندى",
+        "description": "سطر اول\nسطر دوم"
+      }}
+    },
+    {
+      "name": "chapters-1",
+      "request": {"op": "chapters", "book_key": "https://freewebnovel.com/novel/7", "page": 1},
+      "responses": [{
+        "url": "https://freewebnovel.com/novel/7?ajax=chapters&page=1&pageSize=200",
+        "contentType": "application/json",
+        "body": "{\"totalPage\":2,\"html\":\"<li><a href='/chapter/1'>بداية</a></li>\"}"
+      }],
+      "expect": {"kind": "chapter_page", "page": {"chapters": [{"key": "https://freewebnovel.com/chapter/1", "title": "بداية"}], "has_next_page": true}}
+    },
+    {
+      "name": "chapters-2",
+      "request": {"op": "chapters", "book_key": "https://freewebnovel.com/novel/7", "page": 2},
+      "responses": [{
+        "url": "https://freewebnovel.com/novel/7?ajax=chapters&page=2&pageSize=200",
+        "contentType": "application/json",
+        "body": "{\"totalPage\":2,\"html\":\"<li><a href='/chapter/2'>نهاية</a></li>\"}"
+      }],
+      "expect": {"kind": "chapter_page", "page": {"chapters": [{"key": "https://freewebnovel.com/chapter/2", "title": "نهاية"}], "has_next_page": false}}
+    },
+    {
+      "name": "read-rtl",
+      "request": {"op": "chapter_content", "chapter_key": "https://freewebnovel.com/chapter/2"},
+      "responses": [{
+        "url": "https://freewebnovel.com/chapter/2",
+        "body": "<div class='txt'><div id='article'><p dir='rtl'>أهلا بالعالم</p></div></div>"
+      }],
+      "expect": {"kind": "chapter_content", "pages": [{"kind": "text", "text": "أهلا بالعالم"}]}
+    },
+    {
+      "name": "missing-title",
+      "request": {"op": "book_details", "book_key": "https://freewebnovel.com/novel/7"},
+      "responses": [{
+        "url": "https://freewebnovel.com/novel/7",
+        "status": 200,
+        "body": "<div class='m-desc'><p>Missing title</p></div>"
+      }],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

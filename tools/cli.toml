@@ -1,0 +1,9 @@
+# Protocol compatibility is independent of the WASM ABI. Keep empty until
+# verified standalone binaries and their reviewed digests are available.
+version = "0.1.0"
+protocol = 1
+abi = 1
+
+# Keys are windows-x86_64, linux-x86_64, macos-aarch64, etc.
+# Values are the lowercase SHA-256 of the extracted nextreader-source executable.
+[sha256]

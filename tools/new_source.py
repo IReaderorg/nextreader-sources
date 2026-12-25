@@ -1,159 +1,75 @@
 #!/usr/bin/env python3
-"""Scaffold a new Rust WASM source under sources/<lang>/<slug>/."""
-
+"""Legacy Python entry point for the same unregistered ABI 1 templates."""
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
-from pathlib import Path
+import unicodedata
 
-ROOT = Path(__file__).resolve().parent.parent
+from build_repo import ROOT, bounded_file, redirected, validate_origin
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Create a new NextReader Rust WASM source.")
-    parser.add_argument("lang", help="ISO language code (e.g. en, fr, jp, zh)")
-    parser.add_argument("slug", help="Lowercase slug (e.g. mysite)")
-    parser.add_argument("name", help="Display name (e.g. 'My Site')")
-    parser.add_argument("origin", help="Canonical HTTPS origin (e.g. https://mysite.example)")
-    parser.add_argument("--nsfw", action="store_true", help="Mark as 18+ source")
+    parser = argparse.ArgumentParser(description="Scaffold a NextReader source without publishing it.")
+    parser.add_argument("lang")
+    parser.add_argument("slug")
+    parser.add_argument("name")
+    parser.add_argument("origin")
+    parser.add_argument("--nsfw", action="store_true")
+    parser.add_argument("--template", choices=("simple_html", "direct"), default="simple_html")
     args = parser.parse_args()
+    lang, slug, name = args.lang.lower(), args.slug.lower(), args.name
+    reserved = re.compile(r"(?:con|aux|nul|prn|com[0-9]|lpt[0-9])")
+    if (not re.fullmatch(r"[a-z]{2,3}", lang) or reserved.fullmatch(lang)
+            or not re.fullmatch(r"[a-z][a-z0-9_]{1,40}", slug) or reserved.fullmatch(slug)):
+        parser.error("Use a language code and a lowercase source slug starting with a letter.")
+    if (not name or name.strip() != name or len(name.encode()) > 120
+            or any(unicodedata.category(c) in {"Cc", "Zp", "Zl"}
+                   or c in "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"
+                   for c in name)):
+        parser.error("Use a display name up to 120 bytes without control characters.")
+    try:
+        validate_origin(args.origin)
+    except ValueError as error:
+        parser.error(str(error))
 
-    slug = args.slug.lower()
-    lang = args.lang.lower()
-    if not re.match(r"^[a-z][a-z0-9_]{1,40}$", slug):
-        raise SystemExit("slug must match ^[a-z][a-z0-9_]{1,40}$")
-    if not args.origin.startswith("https://") or args.origin.endswith("/"):
-        raise SystemExit("origin must be canonical https://host[:port] without trailing slash")
-
-    source_dir = ROOT / "sources" / lang / slug
-    if source_dir.exists():
-        raise SystemExit(f"Source already exists: {source_dir}")
-
-    source_id = f"org.nextreader.{lang}.{slug}"
-    pkg_name = f"source_{lang}_{slug}"
-    struct_name = "".join(p.capitalize() for p in slug.split("_"))
-
-    (source_dir / "src").mkdir(parents=True)
-
-    (source_dir / "source.toml").write_text(
-        f'id = "{source_id}"\n'
-        f'name = "{args.name}"\n'
-        f'lang = "{lang}"\n'
-        f"version = 1\n"
-        f"abi = 1\n"
-        f'nsfw = {"true" if args.nsfw else "false"}\n'
-        f'origins = ["{args.origin}"]\n'
-        f"cover_origins = []\n"
-        f'description = "Reads novels from {args.name}."\n',
-        encoding="utf-8",
+    source = ROOT / "sources" / lang / slug
+    templates = ROOT / "tools" / "templates"
+    if any(redirected(p) for p in (source, source.parent, source.parent.parent,
+                                    templates, templates.parent)):
+        parser.error("Choose source and template directories in this checkout.")
+    metadata = {
+        "id": f"org.nextreader.{lang}.{slug}", "name": name, "lang": lang, "version": 1,
+        "abi": 1, "nsfw": args.nsfw, "origins": [args.origin], "cover_origins": [],
+        "description": "",
+    }
+    manifest = "".join(f"{key} = {json.dumps(value, ensure_ascii=False)}\n"
+                       for key, value in metadata.items())
+    template = bounded_file(templates / f"{args.template}.rs.in", 128 * 1024).decode("utf-8")
+    fields = {**metadata, "origin": args.origin}
+    code = re.sub(r"@(ID|NAME|LANG|NSFW|ORIGIN)@",
+                  lambda m: json.dumps(fields[m[1].lower()], ensure_ascii=False), template)
+    package = f"source_{lang}_{slug}"
+    cargo = (
+        f'[package]\nname = "{package}"\nversion = "1.0.0"\n'
+        'edition.workspace = true\nlicense.workspace = true\npublish = false\n\n'
+        '[lib]\ncrate-type = ["cdylib"]\n\n[dependencies]\nnextreader_source_sdk.workspace = true\n'
     )
-
-    (source_dir / "Cargo.toml").write_text(
-        f"[package]\n"
-        f'name = "{pkg_name}"\n'
-        f'version = "1.0.0"\n'
-        f"edition.workspace = true\n"
-        f"license.workspace = true\n"
-        f"publish = false\n\n"
-        f"[lib]\n"
-        f'crate-type = ["cdylib"]\n\n'
-        f"[dependencies]\n"
-        f"nextreader_source_sdk.workspace = true\n"
-        f'nextreader_template_simple_html = {{ path = "../../../templates/simple_html" }}\n\n'
-        f"[lints]\n"
-        f"workspace = true\n",
-        encoding="utf-8",
-    )
-
-    (source_dir / "src" / "lib.rs").write_text(
-        f"""use nextreader_source_sdk::protocol::{{
-    BookDetails, BookPage, ChapterPage, ChapterPageContent, FilterValue, SourceManifest,
-}};
-use nextreader_source_sdk::{{Source, export_source}};
-use nextreader_template_simple_html::HtmlSiteTemplate;
-
-const ORIGIN: &str = "{args.origin}";
-
-const SITE: HtmlSiteTemplate<'static> = HtmlSiteTemplate {{
-    base_url: ORIGIN,
-    popular_path: "/popular?page={{page}}",
-    latest_path: "/latest?page={{page}}",
-    search_path: "/search?q={{query}}&page={{page}}",
-    item_selector: "article.novel",
-    title_selector: "h2",
-    link_selector: "a",
-    author_selector: Some(".author"),
-    cover_selector: Some("img"),
-    next_page_selector: Some("a.next"),
-    detail_title_selector: "h1",
-    detail_author_selector: Some(".author"),
-    detail_summary_selector: Some(".summary"),
-    detail_cover_selector: Some("img.cover"),
-    chapter_selector: "ul.chapters li a",
-    chapter_next_selector: None,
-    reverse_chapters: false,
-    paragraph_selector: ".chapter-content p",
-}};
-
-#[derive(Default)]
-pub struct {struct_name};
-
-impl Source for {struct_name} {{
-    fn manifest(&self) -> SourceManifest {{
-        SourceManifest {{
-            id: "{source_id}".into(),
-            name: "{args.name}".into(),
-            lang: "{lang}".into(),
-            version: 1,
-            nsfw: {"true" if args.nsfw else "false"},
-            base_urls: vec![ORIGIN.into()],
-            supports_latest: true,
-            description: "Reads novels from {args.name}.".into(),
-        }}
-    }}
-
-    fn get_book_list(
-        &self,
-        listing_id: &str,
-        page: u32,
-        _filters: &[FilterValue],
-    ) -> Result<BookPage, String> {{
-        SITE.list(listing_id, page)
-    }}
-
-    fn search(
-        &self,
-        query: &str,
-        page: u32,
-        _filters: &[FilterValue],
-    ) -> Result<BookPage, String> {{
-        SITE.search(query, page)
-    }}
-
-    fn get_book_details(&self, book_key: &str) -> Result<BookDetails, String> {{
-        SITE.details(book_key)
-    }}
-
-    fn get_chapters(&self, book_key: &str, _page: Option<u32>) -> Result<ChapterPage, String> {{
-        SITE.chapters(book_key)
-    }}
-
-    fn get_chapter_content(&self, chapter_key: &str) -> Result<Vec<ChapterPageContent>, String> {{
-        SITE.content(chapter_key)
-    }}
-}}
-
-export_source!({struct_name});
-""",
-        encoding="utf-8",
-    )
-
-    print(f"Created new source scaffold at {source_dir}")
-    print("Next steps:")
-    print(f"  1. Edit {source_dir / 'src' / 'lib.rs'} selectors/logic")
-    print("  2. Run: python tools/build_repo.py")
+    if args.template == "simple_html":
+        cargo += 'nextreader_template_simple_html = { path = "../../../templates/simple_html" }\n'
+    cargo += "\n[lints]\nworkspace = true\n"
+    try:
+        source.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        parser.error("Source already exists. Choose a different ID.")
+    (source / "src").mkdir()
+    for path, data in (("source.toml", manifest), ("src/lib.rs", code), ("Cargo.toml", cargo)):
+        with (source / path).open("x", encoding="utf-8", newline="\n") as f:
+            f.write(data)
+    print(f"Created {metadata['id']} in sources/{lang}/{slug}. Customize the routes and selectors.")
+    print("Record the new local workspace member with cargo metadata --offline --format-version 1")
     return 0
 
 

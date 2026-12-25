@@ -92,6 +92,13 @@ fn encode_manifest(
         manifest: SourceManifest,
         extensions: Extensions,
     }
+    // Older ABI 1 readers ignore unknown manifest fields. Refuse to
+    // advertise a required feature when they cannot enforce negotiation.
+    // A guest with only optional features retains normal legacy dispatch.
+    #[cfg(target_arch = "wasm32")]
+    if capabilities.iter().any(|entry| entry.required) && !crate::host::contract(None, None) {
+        return error("source.incompatible");
+    }
     if media.is_none() && actions.is_empty() && capabilities.is_empty() {
         return encode(&SourceResponse::Manifest { manifest });
     }

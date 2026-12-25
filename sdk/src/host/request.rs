@@ -87,6 +87,28 @@ impl Request {
         Ok(self.header("range", format!("bytes={start}-{end}")))
     }
 
+    /// Reuse a text request prepared for ABI 1 without implicitly transferring
+    /// its ambient cookie behavior. Cookies, bearer and writes each require
+    /// their own declaration, explicit request intent and reader permission.
+    pub fn from_text(request: &crate::protocol::HostHttpRequest) -> Self {
+        let mut next = Self::new(&request.method, request.url.clone());
+        next.headers.clone_from(&request.headers);
+        next.body = request.body.clone().map(|text| Body::Text { text });
+        next.allow_redirects = request.allow_redirects;
+        next
+    }
+
+    pub fn send_text(&self) -> Result<crate::protocol::HostHttpResponse, String> {
+        if self.bytes { return Err("source.unsupported".into()); }
+        let response = self.send()?;
+        Ok(crate::protocol::HostHttpResponse {
+            status: response.status,
+            final_url: response.final_url,
+            headers: response.headers,
+            body: response.body,
+        })
+    }
+
     pub fn send(&self) -> Result<Response, String> {
         #[derive(Serialize)]
         struct Envelope<'a> {

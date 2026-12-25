@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "source": "org.nextreader.testsource",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op": "manifest"},
+      "expect": {"kind": "manifest", "manifest": {"id": "org.nextreader.testsource", "lang": "en", "nsfw": false, "supports_latest": true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op": "listings"},
+      "expect": {"kind": "listings", "listings": [{"id": "popular"}, {"id": "latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op": "filters"},
+      "expect": {"kind": "filters", "filters": [{"kind": "select", "id": "genre", "options": ["All", "Fantasy", "Sci-Fi", "Mystery", "Historical"]}]}
+    },
+    {
+      "name": "popular-1",
+      "request": {"op": "book_list", "listing_id": "popular", "page": 1},
+      "expect": {"kind": "book_page", "page": {
+        "books": [
+          {"key": "https://testsource.nextreader.dev/book/lanterns-of-the-salt-sea", "title": "Lanterns of the Salt Sea"},
+          {"key": "https://testsource.nextreader.dev/book/clockwork-orchard", "title": "The Clockwork Orchard"}
+        ],
+        "has_next_page": true
+      }}
+    },
+    {
+      "name": "popular-2",
+      "request": {"op": "book_list", "listing_id": "popular", "page": 2},
+      "expect": {"kind": "book_page", "page": {
+        "books": [
+          {"key": "https://testsource.nextreader.dev/book/chronicles-of-ash-and-ink", "title": "Chronicles of Ash and Ink"},
+          {"key": "https://testsource.nextreader.dev/book/orbit-station-nine", "title": "Orbit Station Nine"}
+        ],
+        "has_next_page": false
+      }}
+    },
+    {
+      "name": "historical",
+      "request": {"op": "book_list", "listing_id": "popular", "page": 1, "filters": [{"id": "genre", "value": "Historical"}]},
+      "expect": {"kind": "book_page", "page": {"books": [{"title": "Chronicles of Ash and Ink"}], "has_next_page": false}}
+    },
+    {
+      "name": "search",
+      "request": {"op": "search", "query": "clockwork", "page": 1},
+      "expect": {"kind": "book_page", "page": {"books": [{"title": "The Clockwork Orchard", "author": "Kenji Sato"}], "has_next_page": false}}
+    },
+    {
+      "name": "search-end",
+      "request": {"op": "search", "query": "clockwork", "page": 2},
+      "expect": {"kind": "book_page", "page": {"books": [], "has_next_page": false}}
+    },
+    {
+      "name": "details",
+      "request": {"op": "book_details", "book_key": "https://testsource.nextreader.dev/book/lanterns-of-the-salt-sea"},
+      "expect": {"kind": "book_details", "details": {
+        "key": "https://testsource.nextreader.dev/book/lanterns-of-the-salt-sea",
+        "title": "Lanterns of the Salt Sea", "author": "Elena Vance", "status": "Ongoing",
+        "genres": ["Fantasy", "Adventure", "Mystery"]
+      }}
+    },
+    {
+      "name": "chapters-1",
+      "request": {"op": "chapters", "book_key": "https://testsource.nextreader.dev/book/lanterns-of-the-salt-sea"},
+      "expect": {"kind": "chapter_page", "page": {
+        "chapters": [
+          {"key": "https://testsource.nextreader.dev/chapter/lanterns-of-the-salt-sea/1", "title": "Chapter 1: The Glass Compass", "number": 1, "date_upload": 1734480000000},
+          {"title": "Chapter 2: Harbor of Quiet Bells", "number": 2},
+          {"title": "Chapter 3: The Sunken Archive", "number": 3}
+        ],
+        "has_next_page": true
+      }}
+    },
+    {
+      "name": "chapters-2",
+      "request": {"op": "chapters", "book_key": "https://testsource.nextreader.dev/book/lanterns-of-the-salt-sea", "page": 2},
+      "expect": {"kind": "chapter_page", "page": {
+        "chapters": [
+          {"title": "Chapter 4: Salt and Starlight", "number": 4},
+          {"key": "https://testsource.nextreader.dev/chapter/lanterns-of-the-salt-sea/5", "title": "Chapter 5: The Seventh Beacon", "number": 5}
+        ],
+        "has_next_page": false
+      }}
+    },
+    {
+      "name": "read",
+      "request": {"op": "chapter_content", "chapter_key": "https://testsource.nextreader.dev/chapter/lanterns-of-the-salt-sea/5"},
+      "expect": {"kind": "chapter_content", "pages": [
+        {"kind": "text", "text": "Far beyond the reef, a pale green light blinked twice and held steady."},
+        {"kind": "text", "text": "Mara smiled, steadied the tiller, and turned the prow toward an island that appeared on no living captain's chart."}
+      ]}
+    },
+    {
+      "name": "missing-book",
+      "request": {"op": "book_details", "book_key": "https://testsource.nextreader.dev/book/not-in-catalog"},
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

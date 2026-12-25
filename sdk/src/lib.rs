@@ -1,3 +1,4 @@
+pub mod broadcast;
 pub mod capabilities;
 pub mod content;
 pub mod discovery;

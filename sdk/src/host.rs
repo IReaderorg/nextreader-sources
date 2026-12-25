@@ -50,6 +50,20 @@ fn exchange<T: serde::de::DeserializeOwned>(input: &impl serde::Serialize) -> Re
     }
 }
 
+
+pub(crate) fn contract(id: Option<&str>, revision: Option<u32>) -> bool {
+    #[derive(serde::Serialize)]
+    struct Probe<'a> {
+        op: &'static str,
+        version: u32,
+        id: Option<&'a str>,
+        revision: Option<u32>,
+    }
+    // A legacy host will reject this envelope before attempting a request.
+    // The operation has no URL, headers or body.
+    exchange::<bool>(&Probe { op: "contract", version: 1, id, revision }).unwrap_or(false)
+}
+
 pub mod http {
     use super::*;
 

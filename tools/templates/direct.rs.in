@@ -1,0 +1,103 @@
+//! Direct ABI 1 implementation. Customize the routes and selectors below.
+//! Keep canonical item and chapter keys stable across updates.
+use nextreader_source_sdk::{
+    Source, export_source,
+    host::{html::Node, http},
+    protocol::{
+        BookDetails, BookPage, ChapterPage, ChapterPageContent, FilterValue, SourceManifest,
+    },
+    simple::{SimpleHtmlSite, encode_query_component, extract_chapters, extract_details, extract_paragraphs},
+};
+
+const ORIGIN: &str = @ORIGIN@;
+
+fn metadata() -> SourceManifest {
+    SourceManifest {
+        id: @ID@.into(),
+        name: @NAME@.into(),
+        lang: @LANG@.into(),
+        version: 1,
+        nsfw: @NSFW@,
+        base_urls: vec![ORIGIN.into()],
+        supports_latest: true,
+        description: String::new(),
+    }
+}
+
+const CARDS: SimpleHtmlSite<'static> = SimpleHtmlSite {
+    base_url: ORIGIN,
+    item_selector: "article.book",
+    title_selector: "a.title",
+    link_selector: "a.title",
+    author_selector: Some(".author"),
+    cover_selector: Some("img.cover"),
+    next_page_selector: Some("a.next"),
+};
+
+fn document(key: &str) -> Result<Node, String> {
+    if !key.strip_prefix(ORIGIN).is_some_and(|path| path.starts_with('/')) {
+        return Err("source.permission".into());
+    }
+    let response = http::get(key)?;
+    match response.status {
+        200 => Node::parse(&response.body),
+        401 => Err("source.authentication".into()),
+        404 | 410 => Err("source.removed".into()),
+        429 => Err("source.rate_limited".into()),
+        _ => Err("source.unavailable".into()),
+    }
+}
+
+#[derive(Default)]
+pub struct SiteConfig;
+
+impl Source for SiteConfig {
+    fn manifest(&self) -> SourceManifest {
+        metadata()
+    }
+
+    fn get_book_list(
+        &self, id: &str, page: u32, _filters: &[FilterValue],
+    ) -> Result<BookPage, String> {
+        if page == 0 || !matches!(id, "popular" | "latest") {
+            return Err("source.unsupported".into());
+        }
+        CARDS.fetch_book_page(&format!("{ORIGIN}/{id}?page={page}"))
+    }
+
+    fn search(
+        &self, query: &str, page: u32, _filters: &[FilterValue],
+    ) -> Result<BookPage, String> {
+        let query = encode_query_component(query.trim());
+        CARDS.fetch_book_page(&format!("{ORIGIN}/search?q={query}&page={page}"))
+    }
+
+    fn get_book_details(&self, key: &str) -> Result<BookDetails, String> {
+        extract_details(
+            &document(key)?, ORIGIN, key, "h1",
+            Some(".author"), Some(".summary"), Some("img.cover"),
+        )
+    }
+
+    fn get_chapters(&self, key: &str, page: Option<u32>) -> Result<ChapterPage, String> {
+        if page.is_some_and(|p| p != 1) {
+            return Err("source.unsupported".into());
+        }
+        let doc = document(key)?;
+        // This definition expects the complete chapter list on the detail page.
+        if doc.select_first(".chapters a.next")?.is_some() {
+            return Err("source.invalid_response".into());
+        }
+        extract_chapters(&doc, ORIGIN, ".chapters li a", None, false)
+    }
+
+    fn get_chapter_content(&self, key: &str) -> Result<Vec<ChapterPageContent>, String> {
+        let pages = extract_paragraphs(&document(key)?, ".chapter-content p")?;
+        if pages.is_empty() {
+            return Err("source.invalid_response".into());
+        }
+        Ok(pages)
+    }
+}
+
+export_source!(SiteConfig);

@@ -19,6 +19,46 @@ impl Capability {
     }
 }
 
+/// A named operation at one exact protocol version. Keep the name and
+/// version together when declaring a requirement or checking for a fallback.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Feature {
+    pub id: &'static str,
+    pub version: u32,
+}
+
+impl Feature {
+    pub const fn new(id: &'static str, version: u32) -> Self {
+        Self { id, version }
+    }
+
+    pub fn optional(self) -> Capability { Capability::optional(self.id, self.version) }
+
+    pub fn required(self) -> Capability { Capability::required(self.id, self.version) }
+
+    /// Does this host understand the feature? Actual permissions are checked
+    /// on each operation. In particular this is never consent for a request.
+    pub fn supported(self) -> bool {
+        crate::host::contract(Some(self.id), Some(self.version))
+    }
+
+    pub fn matches(self, declaration: &Capability) -> bool {
+        self.id == declaration.id && self.version == declaration.version
+    }
+}
+
+pub const CONTENT: Feature = Feature::new(crate::content::ID, crate::content::VERSION);
+pub const BROADCAST: Feature = Feature::new(crate::broadcast::ID, crate::broadcast::VERSION);
+pub const METADATA: Feature = Feature::new("source.metadata", 1);
+pub const EXTRACTOR: Feature = Feature::new("source.extractor", 1);
+pub const DISCOVERY: Feature = Feature::new(crate::discovery::ID, crate::discovery::VERSION);
+pub const PREFERENCES: Feature = Feature::new(crate::preferences::ID, crate::preferences::VERSION);
+pub const UTILITIES: Feature = Feature::new("host.utilities", 1);
+pub const HTTP_V2: Feature = Feature::new("host.http", 2);
+pub const WRITES: Feature = Feature::new("host.http.write", 1);
+pub const COOKIES: Feature = Feature::new("host.http.cookies", 1);
+pub const BEARER: Feature = Feature::new("host.http.bearer", 1);
+
 /// Return stable codes without a URL, response body or account information.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Failure {

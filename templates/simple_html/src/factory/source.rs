@@ -5,7 +5,10 @@ use nextreader_source_sdk::protocol::{
     BookDetails, BookPage, ChapterPage, ChapterPageContent, FilterDef, FilterValue,
     HostHttpRequest, HostHttpResponse, Listing, SourceManifest,
 };
-use nextreader_source_sdk::{ExtendedSource, Source, media, page};
+use nextreader_source_sdk::{
+    ExtendedSource, Source, capabilities::{Capability, Failure}, content, discovery, media, page,
+    preferences,
+};
 use std::collections::BTreeMap;
 
 /// Borrowed local context for the existing v1 actions. Never serialized.
@@ -179,7 +182,28 @@ pub trait Site: Sized {
         Ok(())
     }
     fn send(&self, request: &HostHttpRequest) -> Result<HostHttpResponse, String> {
+        use nextreader_source_sdk::capabilities::HTTP_V2;
+        let capabilities = self.capabilities();
+        if let Some(transport) = capabilities.iter().find(|c| HTTP_V2.matches(c)) {
+            if transport.required || HTTP_V2.supported() {
+                return self.scoped_request(request)?.send_text();
+            }
+            // An optional v2 fallback may issue only an anonymous read.
+            if !matches!(request.method.as_str(), "GET" | "HEAD") || request.body.is_some() {
+                return Err("source.unsupported".into());
+            }
+            let mut plain = request.clone();
+            plain.use_cookies = false;
+            return http::request(&plain);
+        }
         http::request(request)
+    }
+
+    /// Keep the built-in parsers while customizing one approved v2 request.
+    fn scoped_request(
+        &self, request: &HostHttpRequest,
+    ) -> Result<nextreader_source_sdk::host::request::Request, String> {
+        Ok(nextreader_source_sdk::host::request::Request::from_text(request))
     }
 
     /// Parse only the supplied response. A JSON or hybrid site can replace
@@ -219,6 +243,21 @@ pub trait Site: Sized {
     ) -> Result<Vec<ChapterPageContent>, String> {
         def.parse_content(self, key, response)
     }
+    /// Optional contracts are independent of HTML parsing and of each other.
+    /// Use export_extended_source!(Factory<YourSite>) to expose these hooks.
+    fn capabilities(&self) -> Vec<Capability> {
+        Vec::new()
+    }
+    fn work_page(&self, _request: &content::Request) -> Result<content::Page, Failure> {
+        Err(Failure::Unsupported)
+    }
+    fn discover(&self, _request: &discovery::Request) -> Result<discovery::Response, Failure> {
+        Err(Failure::Unsupported)
+    }
+    fn preference_schema(&self) -> Result<preferences::Schema, Failure> {
+        Err(Failure::Unsupported)
+    }
+
     /// No extension is advertised until the source explicitly opts in.
     fn media_advertisement(&self) -> Option<media::Advertisement> {
         None
@@ -331,6 +370,18 @@ fn complete_chapters(result: ChapterPage) -> Result<ChapterPage, String> {
 // Only the optional extended dispatch exposes these callbacks. Its SDK gate
 // checks advertisements and version. The host checks approval and disables IO.
 impl<S: Site + Default> ExtendedSource for Factory<S> {
+    fn capabilities(&self) -> Vec<Capability> {
+        self.0.capabilities()
+    }
+    fn content(&self, request: &content::Request) -> Result<content::Page, Failure> {
+        self.0.work_page(request)
+    }
+    fn discovery(&self, request: &discovery::Request) -> Result<discovery::Response, Failure> {
+        self.0.discover(request)
+    }
+    fn preferences(&self) -> Result<preferences::Schema, Failure> {
+        self.0.preference_schema()
+    }
     fn media_advertisement(&self) -> Option<media::Advertisement> {
         self.0.media_advertisement()
     }

@@ -2,7 +2,7 @@
 
 External Rust WebAssembly (`.wasm`) sources and optional JSON plugins for **NextReader**.
 
-Every source in this repository compiles once to `wasm32-unknown-unknown` (ABI v1) and runs identically on **Android, iOS, Windows, macOS, and Linux** inside NextReader's pure-Rust `wasmi` sandbox.
+Sources target `wasm32-unknown-unknown` and ABI 1. NextReader runs them inside its Rust `wasmi` sandbox. Availability of reader features depends on the host version and platform.
 
 ## Add This Repository in NextReader
 
@@ -112,45 +112,21 @@ sources/
       src/lib.rs
 tools/
   build_repo.py            # Compiles all sources, runs wasm-opt -Oz, writes repo/
-  new_source.py            # Scaffolds a new source in one command
+  new_source.py            # Python scaffold with direct and factory templates
+  source.py                # Optional pinned CLI selector
+  cases/                   # Synthetic offline replays of the existing pair
 .github/workflows/
   build-and-publish.yml    # Verifies PRs & pushes, and publishes repo/ to the `repo` branch on main
 ```
 
 ## Quick Start for Contributors
 
-Only **Rust** (`rustup` automatically installs `1.98.1` + `wasm32-unknown-unknown`) and **Python 3.11+** are required.
+Start with [the author guide](AUTHORING.md). Use this checkout alone with its pinned Rust toolchain, the WASM target and locked dependencies. The independent [SDK template](tools/templates/direct.rs.in) and [optional factory template](tools/templates/simple_html.rs.in) do not register sources. Use the existing Test Source and FreeWebNovel as examples.
 
-### 1. Scaffold a new source
-
-```sh
-python tools/new_source.py en mysite "My Site" https://mysite.example
-```
-
-Edit `sources/en/mysite/src/lib.rs` and `sources/en/mysite/source.toml` (and optionally add `icon.png`).
-
-### 2. Build the repository locally into `repo/`
+The new standalone `nextreader-source` workflow is provisional. No verified prebuilt release or per-platform digest has been published. The optional helper requires a trusted digest and compatible executable before launching it. The SDK and local packaging scripts remain usable independently.
 
 ```sh
-python tools/build_repo.py
+python tools/source.py list
 ```
 
-This compiles every crate under `sources/*/*` to `wasm32-unknown-unknown --release`, optimizes with `wasm-opt -Oz` (if installed), computes SHA-256 digests, and writes:
-
-- `repo/wasm/<id>.wasm`
-- `repo/plugins/<id>.json`
-- `repo/icons/<id>.png`
-- `repo/index.json` and `repo/index.min.json`
-
-### 3. Test a compiled `.wasm` source locally using NextReader's CLI
-
-From a sibling `NextReader` checkout:
-
-```sh
-cargo run --manifest-path ../NextReader/engine/source_cli/Cargo.toml -- inspect repo/wasm/org.nextreader.testsource.wasm
-cargo run --manifest-path ../NextReader/engine/source_cli/Cargo.toml -- popular repo/wasm/org.nextreader.testsource.wasm https://testsource.nextreader.dev 1
-cargo run --manifest-path ../NextReader/engine/source_cli/Cargo.toml -- search repo/wasm/org.nextreader.testsource.wasm https://testsource.nextreader.dev lantern 1
-cargo run --manifest-path ../NextReader/engine/source_cli/Cargo.toml -- details repo/wasm/org.nextreader.testsource.wasm https://testsource.nextreader.dev https://testsource.nextreader.dev/book/lanterns-of-the-salt-sea
-cargo run --manifest-path ../NextReader/engine/source_cli/Cargo.toml -- chapters repo/wasm/org.nextreader.testsource.wasm https://testsource.nextreader.dev https://testsource.nextreader.dev/book/lanterns-of-the-salt-sea 1
-cargo run --manifest-path ../NextReader/engine/source_cli/Cargo.toml -- chapter repo/wasm/org.nextreader.testsource.wasm https://testsource.nextreader.dev https://testsource.nextreader.dev/chapter/lanterns-of-the-salt-sea/1
-```
+See [the setup and compatibility notes](AUTHORING.md#use-a-compatible-standalone-cli-when-available) for exact commands, offline cases, changes in optional contracts, migration and release gates.
