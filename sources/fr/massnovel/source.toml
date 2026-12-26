@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8287940850852350427"]
+id = "org.nextreader.fr.massnovel"
+name = "MassNovel"
+lang = "fr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://massnovel.fr"]
+cover_origins = []
+description = "Read novels from MassNovel."

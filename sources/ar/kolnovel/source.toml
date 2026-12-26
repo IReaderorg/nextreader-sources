@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["1070515268391361388"]
+id = "org.nextreader.ar.kolnovel"
+name = "KolNovel"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://kolnovel.com"]
+cover_origins = []
+description = "ملوك الروايات"

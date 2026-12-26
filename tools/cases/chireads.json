@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "org.nextreader.fr.chireads",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.fr.chireads","name":"Chireads","lang":"fr","version":1,"base_urls":["https://chireads.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://chireads.com/category/translatedtales/page/1/","body":"<div id='content'><ul><li><div class='news-list-tit'><h5><a href='/port/' title='Le port'>Le port</a></h5></div><img src='/port.jpg'></li></ul></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://chireads.com/port/","title":"Le port","cover_url":"https://chireads.com/port.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://chireads.com/search?x=0&y=0&name=Moon%20%26%20Sky","body":"<div id='content'><ul><li><div class='news-list-tit'><h5><a href='/port/' title='Le port'>Le port</a></h5></div><img src='/port.jpg'></li></ul></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://chireads.com/port/","title":"Le port","cover_url":"https://chireads.com/port.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://chireads.com/port/"},
+      "responses": [{"url":"https://chireads.com/port/","body":"<h1 class='inform-title'>Le port</h1><div class='inform-product'><img src='/port.jpg'></div><div class='inform-inform-txt'>Aube</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://chireads.com/port/","title":"Le port","cover_url":"https://chireads.com/port.jpg","description":"Aube"}}
+    },
+    {
+      "name": "oldest-first",
+      "request": {"op":"chapters","book_key":"https://chireads.com/port/","page":1},
+      "responses": [{"url":"https://chireads.com/port/","body":"<div class='chapitre-table'><a href='https://chireads.com/port/2/' title='II'>II</a><a href='https://chireads.com/port/1/' title='I'>I</a><a href='https://chireads.com/port/1/' title='I'>I</a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://chireads.com/port/1/","title":"I"},{"key":"https://chireads.com/port/2/","title":"II"}],"has_next_page":false}}
+    },
+    {
+      "name": "mixed-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://chireads.com/port/1/"},
+      "responses": [{"url":"https://chireads.com/port/1/","body":"<div id='content'><p>Aube</p><img src='/map.jpg'><div class='ads'><p>Ad</p></div><p>Le port</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Aube"},{"kind":"image_url","url":"https://chireads.com/map.jpg"},{"kind":"text","text":"Le port"}]}
+    },
+    {
+      "name": "missing-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://chireads.com/port/1/"},
+      "responses": [{"url":"https://chireads.com/port/1/","body":"<div>Empty</div>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

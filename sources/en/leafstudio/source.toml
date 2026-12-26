@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["83"]
+id = "org.nextreader.en.leafstudio"
+name = "LeafStudio"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://leafstudio.site"]
+cover_origins = []
+description = "Read novels from LeafStudio."

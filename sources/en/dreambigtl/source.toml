@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["90"]
+id = "org.nextreader.en.dreambigtl"
+name = "Dream Big Translations"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.dreambigtl.com"]
+cover_origins = ["https://blogger.googleusercontent.com"]
+description = "Read novels from Dream Big Translations."

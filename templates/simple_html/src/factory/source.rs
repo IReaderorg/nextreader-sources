@@ -262,6 +262,9 @@ pub trait Site: Sized {
     fn discover(&self, _request: &discovery::Request) -> Result<discovery::Response, Failure> {
         Err(Failure::Unsupported)
     }
+    fn dependencies(&self) -> Result<Vec<nextreader_source_sdk::dependencies::Requirement>, Failure> {
+        Err(Failure::Unsupported)
+    }
     fn accounts(&self) -> Result<Vec<nextreader_source_sdk::accounts::DeviceAccount>, Failure> {
         Err(Failure::Unsupported)
     }
@@ -397,6 +400,9 @@ impl<S: Site + Default> ExtendedSource for Factory<S> {
     }
     fn discovery(&self, request: &discovery::Request) -> Result<discovery::Response, Failure> {
         self.0.discover(request)
+    }
+    fn dependencies(&self) -> Result<Vec<nextreader_source_sdk::dependencies::Requirement>, Failure> {
+        self.0.dependencies()
     }
     fn accounts(&self) -> Result<Vec<nextreader_source_sdk::accounts::DeviceAccount>, Failure> {
         self.0.accounts()

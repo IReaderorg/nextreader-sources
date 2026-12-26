@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["6724672701508730673"]
+id = "org.nextreader.mul.foxaholic"
+name = "Foxaholic"
+lang = "mul"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://foxaholic.com"]
+cover_origins = []
+description = "Read novels from Foxaholic."

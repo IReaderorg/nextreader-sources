@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["71"]
+id = "org.nextreader.en.mysticalseries"
+name = "MysticalSeries"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://mysticalseries.com"]
+cover_origins = []
+description = "Read novels from MysticalSeries."

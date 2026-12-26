@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.standardebooks",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.standardebooks","name":"Standard Ebooks","lang":"en","version":1,"base_urls":["https://standardebooks.org"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://standardebooks.org/ebooks?page=1&per-page=24","body":"<ol><li class='ebook'><a href='/ebooks/r-hill/tide'><img srcset='/tide.jpg 1x, /large.jpg 2x'></a><p property='schema:name'>Tide</p><p>R. Hill</p></li></ol><a rel='next'>Next</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://standardebooks.org/ebooks/r-hill/tide","title":"Tide","cover_url":"https://standardebooks.org/tide.jpg","author":"R. Hill"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://standardebooks.org/ebooks?query=Moon+%26+Sky&page=1&per-page=24","body":"<ol><li class='ebook'><a href='/ebooks/r-hill/tide'><img srcset='/tide.jpg 1x, /large.jpg 2x'></a><p property='schema:name'>Tide</p><p>R. Hill</p></li></ol>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://standardebooks.org/ebooks/r-hill/tide","title":"Tide","cover_url":"https://standardebooks.org/tide.jpg","author":"R. Hill"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://standardebooks.org/ebooks/r-hill/tide"},
+      "responses": [{"url":"https://standardebooks.org/ebooks/r-hill/tide","body":"<h1>Tide</h1><div class='author'><a>R. Hill</a></div><img class='cover' src='/tide.jpg'><section id='tags'><a>Sea</a></section>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://standardebooks.org/ebooks/r-hill/tide","title":"Tide","cover_url":"https://standardebooks.org/tide.jpg","author":"R. Hill","status":"Completed","genres":["Sea"]}}
+    },
+    {
+      "name": "chapter-index",
+      "request": {"op":"chapters","book_key":"https://standardebooks.org/ebooks/r-hill/tide","page":1},
+      "responses": [{"url":"https://standardebooks.org/ebooks/r-hill/tide/text/single-page","body":"<main><section epub:type='frontmatter chapter'><p>Intro</p></section><section epub:type='bodymatter chapter'><h2>Dawn</h2><p>Sun.</p><img src='/tide.jpg'></section><section epub:type='backmatter chapter'><p>End</p></section></main>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://standardebooks.org/ebooks/r-hill/tide?section=0","title":"Dawn"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapter-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://standardebooks.org/ebooks/r-hill/tide?section=0"},
+      "responses": [{"url":"https://standardebooks.org/ebooks/r-hill/tide/text/single-page","body":"<main><section epub:type='frontmatter chapter'><p>Intro</p></section><section epub:type='bodymatter chapter'><h2>Dawn</h2><p>Sun.</p><img src='/tide.jpg'></section><section epub:type='backmatter chapter'><p>End</p></section></main>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Dawn"},{"kind":"text","text":"Sun."},{"kind":"image_url","url":"https://standardebooks.org/tide.jpg"}]}
+    },
+    {
+      "name": "short-story",
+      "request": {"op":"chapters","book_key":"https://standardebooks.org/ebooks/r-hill/tide","page":1},
+      "responses": [{"url":"https://standardebooks.org/ebooks/r-hill/tide/text/single-page","body":"<main><p>Sun.</p></main>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://standardebooks.org/ebooks/r-hill/tide?section=-1","title":"Full text"}],"has_next_page":false}}
+    },
+    {
+      "name": "short-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://standardebooks.org/ebooks/r-hill/tide?section=-1"},
+      "responses": [{"url":"https://standardebooks.org/ebooks/r-hill/tide/text/single-page","body":"<main><p>Sun.</p></main>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Sun."}]}
+    },
+    {
+      "name": "stale-section",
+      "request": {"op":"chapter_content","chapter_key":"https://standardebooks.org/ebooks/r-hill/tide?section=2"},
+      "responses": [{"url":"https://standardebooks.org/ebooks/r-hill/tide/text/single-page","body":"<main><section epub:type='frontmatter chapter'><p>Intro</p></section><section epub:type='bodymatter chapter'><h2>Dawn</h2><p>Sun.</p><img src='/tide.jpg'></section><section epub:type='backmatter chapter'><p>End</p></section></main>"}],
+      "expectError": "source.removed"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.fictionzone",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.fictionzone",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://fictionzone.net"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "bookmarks",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://fictionzone.net/api/__api_party/fictionzone",
+          "body": "{\"data\":{\"novels\":[{\"title\":\"Stars\",\"slug\":\"stars\",\"id\":9}]}}",
+          "contentType": "application/json",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://fictionzone.net/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://fictionzone.net/api/__api_party/fictionzone",
+          "body": "{\"data\":{\"novels\":[{\"title\":\"Stars\",\"slug\":\"stars\",\"id\":9}]}}",
+          "contentType": "application/json",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://fictionzone.net/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://fictionzone.net/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://fictionzone.net/api/__api_party/fictionzone",
+          "body": "{\"data\":{\"title\":\"Stars\",\"slug\":\"stars\",\"id\":9}}",
+          "contentType": "application/json",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://fictionzone.net/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://fictionzone.net/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://fictionzone.net/api/__api_party/fictionzone",
+          "body": "{\"data\":{\"title\":\"Stars\",\"slug\":\"stars\",\"id\":9}}",
+          "contentType": "application/json",
+          "method": "POST"
+        },
+        {
+          "url": "https://fictionzone.net/api/__api_party/fictionzone",
+          "body": "{\"data\":{\"chapters\":[{\"title\":\"First\",\"chapter_id\":2,\"chapter_number\":1}]}}",
+          "contentType": "application/json",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://fictionzone.net/novel/stars/2",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://fictionzone.net/novel/stars/2"
+      },
+      "responses": [
+        {
+          "url": "https://fictionzone.net/api/__api_party/fictionzone",
+          "body": "{\"data\":{\"title\":\"Stars\",\"slug\":\"stars\",\"id\":9}}",
+          "contentType": "application/json",
+          "method": "POST"
+        },
+        {
+          "url": "https://fictionzone.net/api/__api_party/fictionzone",
+          "body": "{\"data\":{\"content\":\"Morning\\nLater\"}}",
+          "contentType": "application/json",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

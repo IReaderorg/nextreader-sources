@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["88"]
+id = "org.nextreader.uk.uaranobeclub"
+name = "UA Ranobe Club"
+lang = "uk"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://uaranobe.club"]
+cover_origins = []
+description = "UA Ranobe Club"

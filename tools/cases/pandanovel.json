@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.pandanovel",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.pandanovel",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://www.panda-novel.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "all",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://www.panda-novel.com/browsenovel/all/all/all/all/all/1",
+          "body": "<ul class=\"novel-ul\"><li class=\"novel-li\"><a href=\"/novel/stars\"><i title=\"Stars\" data-src=\"/cover.png\"></i></a></li></ul>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://www.panda-novel.com/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://www.panda-novel.com/browsenovel/all/all/all/all/all/1",
+          "body": "<ul class=\"novel-ul\"><li class=\"novel-li\"><a href=\"/novel/stars\"><i title=\"Stars\" data-src=\"/cover.png\"></i></a></li></ul>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://www.panda-novel.com/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://www.panda-novel.com/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://www.panda-novel.com/novel/stars",
+          "body": "<div class=\"novel-desc\"><h1>Stars</h1></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://www.panda-novel.com/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://www.panda-novel.com/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://www.panda-novel.com/novel/stars/chapters",
+          "body": "<div class=\"chapter-list\"><ul><li><a href=\"/novel/stars/1\"><span>First</span></a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://www.panda-novel.com/novel/stars/1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://www.panda-novel.com/novel/stars/1"
+      },
+      "responses": [
+        {
+          "url": "https://www.panda-novel.com/novel/stars/1",
+          "body": "<article id=\"novelArticle2\"><p>Morning</p></article>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "confirmation",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://www.panda-novel.com/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://www.panda-novel.com/novel/stars",
+          "body": "<form id=\"challenge-form\"></form>"
+        }
+      ],
+      "expectError": "source.verification"
+    }
+  ]
+}

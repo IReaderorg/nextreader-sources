@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.novelbuddy",
+  "cases": [
+    {
+      "name": "latest",
+      "request": {
+        "op": "book_list",
+        "listing_id": "latest",
+        "page": 1,
+        "filters": []
+      },
+      "responses": [
+        {
+          "url": "https://novelbuddy.me/latest?page=1",
+          "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\":{\"pageProps\":{\"items\":[{\"name\":\"Reflection\",\"url\":\"/titles/m748-sample\",\"cover\":\"//rs.novelbuddy.me/cover.jpg\",\"authors\":[{\"name\":\"Sample\"}],\"genres\":[{\"name\":\"Drama\"}]},{\"name\":\"Reflection\",\"url\":\"/titles/m748-sample\",\"cover\":\"//rs.novelbuddy.me/cover.jpg\",\"authors\":[{\"name\":\"Sample\"}],\"genres\":[{\"name\":\"Drama\"}]}],\"pagination\":{\"has_next\":true}}}}</script></body></html>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "title": "Reflection",
+              "key": "https://novelbuddy.me/titles/m748-sample",
+              "author": "Sample",
+              "cover_url": "https://rs.novelbuddy.me/cover.jpg"
+            }
+          ],
+          "has_next_page": true
+        }
+      }
+    },
+    {
+      "name": "filtered",
+      "request": {
+        "op": "search",
+        "query": "Mirror",
+        "page": 2,
+        "filters": [
+          {
+            "id": "sort",
+            "value": "Added"
+          },
+          {
+            "id": "status",
+            "value": "Hiatus"
+          }
+        ]
+      },
+      "responses": [
+        {
+          "url": "https://novelbuddy.me/search?q=Mirror&page=2&sort=newest&status=hiatus",
+          "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\":{\"pageProps\":{\"ssrItems\":[{\"name\":\"Reflection\",\"url\":\"/titles/m748-sample\",\"cover\":\"//rs.novelbuddy.me/cover.jpg\",\"authors\":[{\"name\":\"Sample\"}],\"genres\":[{\"name\":\"Drama\"}]}],\"ssrPagination\":{\"has_next\":true}}}}</script></body></html>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "title": "Reflection",
+              "key": "https://novelbuddy.me/titles/m748-sample",
+              "author": "Sample",
+              "cover_url": "https://rs.novelbuddy.me/cover.jpg"
+            }
+          ],
+          "has_next_page": true
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://novelbuddy.me/titles/m748-sample"
+      },
+      "responses": [
+        {
+          "url": "https://novelbuddy.me/titles/m748-sample",
+          "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\":{\"pageProps\":{\"initialManga\":{\"name\":\"Reflection\",\"url\":\"/titles/m748-sample\",\"cover\":\"//rs.novelbuddy.me/cover.jpg\",\"authors\":[{\"name\":\"Sample\"}],\"genres\":[{\"name\":\"Drama\"}],\"summary\":\"Light &amp; day\"}}}}</script></body></html>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "title": "Reflection",
+          "key": "https://novelbuddy.me/titles/m748-sample",
+          "author": "Sample",
+          "cover_url": "https://rs.novelbuddy.me/cover.jpg",
+          "description": "Light & day",
+          "genres": [
+            "Drama"
+          ]
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://novelbuddy.me/titles/m748-sample",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://api.novelbuddy.me/titles/m748/chapters",
+          "body": "{\"data\":{\"chapters\":[{\"name\":\"Dawn\",\"url\":\"/titles/m748-sample/c02\",\"number\":2,\"updated_at\":\"2025-01-01T00:00:00Z\"},{\"name\":\"Intro\",\"url\":\"/titles/m748-sample/c01\",\"number\":1}]}}"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://novelbuddy.me/titles/m748-sample/c01",
+              "title": "Intro"
+            },
+            {
+              "key": "https://novelbuddy.me/titles/m748-sample/c02",
+              "title": "Dawn",
+              "date_upload": 1735689600000
+            }
+          ],
+          "has_next_page": false
+        }
+      }
+    },
+    {
+      "name": "inline-image",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://novelbuddy.me/titles/m748-sample/c02"
+      },
+      "responses": [
+        {
+          "url": "https://novelbuddy.me/titles/m748-sample/c02",
+          "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\":{\"pageProps\":{\"initialChapter\":{\"content\":\"<div>A <em>warm</em> sky<br><img src=\\\"/a.png\\\" alt=\\\"Sky\\\">Beyond</div>\"}}}}</script></body></html>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "A warm sky"
+          },
+          {
+            "kind": "image_url",
+            "url": "https://novelbuddy.me/a.png",
+            "alt": "Sky"
+          },
+          {
+            "kind": "text",
+            "text": "Beyond"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locked",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://novelbuddy.me/titles/m748-sample/c02"
+      },
+      "responses": [
+        {
+          "url": "https://novelbuddy.me/titles/m748-sample/c02",
+          "body": "<html><body><script id=\"__NEXT_DATA__\" type=\"application/json\">{\"props\":{\"pageProps\":{\"initialChapter\":{\"isLocked\":true}}}}</script></body></html>"
+        }
+      ],
+      "expectError": "source.subscription"
+    }
+  ]
+}

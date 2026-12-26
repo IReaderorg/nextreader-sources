@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.tr.novelgecesi",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.tr.novelgecesi","name":"Novel Gecesi","lang":"tr","version":1,"base_urls":["https://www.novelgecesi.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"},{"id":"rating"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://www.novelgecesi.com/seriler?sort=newest&page=1","body":"<div class='series-card'><div class='series-image'><a href='/kum'><img src='/kum.jpg'></a></div><h3 class='series-title'><a>Kum</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.novelgecesi.com/kum","title":"Kum","cover_url":"https://www.novelgecesi.com/kum.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "oldest",
+      "request": {"op":"book_list","listing_id":"popular","page":3,"filters":[{"id":"sort","value":"En Eski"}]},
+      "responses": [{"url":"https://www.novelgecesi.com/seriler?sort=oldest&page=3","body":"<div class='series-card'><div class='series-image'><a href='/kum'><img src='/kum.jpg'></a></div><h3 class='series-title'><a>Kum</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.novelgecesi.com/kum","title":"Kum","cover_url":"https://www.novelgecesi.com/kum.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://www.novelgecesi.com/?q=Moon%20%26%20Sky","body":"<div class='series-card'><div class='series-image'><a href='/kum'><img src='/kum.jpg'></a></div><h3 class='series-title'><a>Kum</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.novelgecesi.com/kum","title":"Kum","cover_url":"https://www.novelgecesi.com/kum.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://www.novelgecesi.com/kum"},
+      "responses": [{"url":"https://www.novelgecesi.com/kum","body":"<div class='series-cover'><img src='/kum.jpg'></div><h1 class='series-title'>Kum</h1><span class='series-status'>Askıda</span>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://www.novelgecesi.com/kum","title":"Kum","cover_url":"https://www.novelgecesi.com/kum.jpg","status":"Hiatus"}}
+    },
+    {
+      "name": "full-index",
+      "request": {"op":"chapters","book_key":"https://www.novelgecesi.com/kum","page":1},
+      "responses": [{"url":"https://www.novelgecesi.com/kum","body":"<a href='/kum?chaptersPage=1'>Tümü</a><a href='/kum/preview'>Bölüm 8</a>"},{"url":"https://www.novelgecesi.com/kum?chaptersPage=1","body":"<a href='https://www.novelgecesi.com/kum/bolum-1'><span class='episode-title'>Bölüm 1</span></a><a href='?chaptersPage=2'>2</a>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.novelgecesi.com/kum/bolum-1","title":"Bölüm 1"}],"has_next_page":true}}
+    },
+    {
+      "name": "chapter-last",
+      "request": {"op":"chapters","book_key":"https://www.novelgecesi.com/kum","page":2},
+      "responses": [{"url":"https://www.novelgecesi.com/kum?chaptersPage=2","body":"<a href='https://www.novelgecesi.com/kum/bolum-2'><span class='episode-title'>Bölüm 2</span></a>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.novelgecesi.com/kum/bolum-2","title":"Bölüm 2"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://www.novelgecesi.com/kum/bolum-1"},
+      "responses": [{"url":"https://www.novelgecesi.com/kum/bolum-1","body":"<div id='novel-content'><div class='content-text'>Deniz. Güneş!</div></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Deniz."},{"kind":"text","text":"Güneş!"}]}
+    }
+  ]
+}

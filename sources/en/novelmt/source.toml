@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["61"]
+id = "org.nextreader.en.novelmt"
+name = "Novelmt"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.novelmt.com"]
+cover_origins = []
+description = "Reads English web novels from Novelmt."

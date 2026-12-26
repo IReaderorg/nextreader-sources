@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["869193328628467512"]
+id = "org.nextreader.en.mixednovelnet"
+name = "MixedNovelNet"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://mixednovel.net"]
+cover_origins = []
+description = "Read novels from MixedNovelNet."

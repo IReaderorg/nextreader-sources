@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.fanmtl",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.fanmtl","name":"Fans MTL","lang":"en","nsfw":false,"version":1,"base_urls":["https://www.fanmtl.com"],"supports_latest":false}}
+    },
+    {
+      "name": "trending",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://www.fanmtl.com/list/all/all-onclick-1.html","body":"<ul><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.fanmtl.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.fanmtl.com/covers/lantern.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "no-title-hits",
+      "request": {"op":"search","query":"A & B","page":1},
+      "responses": [{"method":"POST","url":"https://www.fanmtl.com/e/search/index.php","expectRequest":{"body":"show=title&tempid=1&tbname=news&keyboard=A+%26+B","headers":{"content-type":"application/x-www-form-urlencoded"},"cookie":false,"credential":"none"},"body":"<p>No hits</p>"}],
+      "expect": {"kind":"book_page","page":{"books":[],"has_next_page":false}}
+    },
+    {
+      "name": "no-cross-site-books",
+      "request": {"op":"search","query":"A & B","page":1},
+      "responses": [{"method":"POST","url":"https://www.fanmtl.com/e/search/index.php","expectRequest":{"body":"show=title&tempid=1&tbname=news&keyboard=A+%26+B","headers":{"content-type":"application/x-www-form-urlencoded"},"cookie":false,"credential":"none"},"body":"<ul><li class='novel-item'><a href='https://other.example/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.fanmtl.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.fanmtl.com/covers/lantern.jpg"}],"has_next_page":false}}
+    }
+  ]
+}

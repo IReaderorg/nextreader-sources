@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["25"]
+id = "org.nextreader.en.novelupdates"
+name = "NovelUpdates"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.novelupdates.com"]
+cover_origins = []
+description = "Read novels from NovelUpdates."

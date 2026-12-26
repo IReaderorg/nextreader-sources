@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["85"]
+id = "org.nextreader.en.pawread"
+name = "Pawread"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://m.pawread.com"]
+cover_origins = []
+description = "Read novels from Pawread."

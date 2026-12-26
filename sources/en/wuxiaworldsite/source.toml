@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["17"]
+id = "org.nextreader.en.wuxiaworldsite"
+name = "WuxiaWorld.site"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://wuxiaworld.site"]
+cover_origins = []
+description = "WuxiaWorld.site"

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["63"]
+id = "org.nextreader.en.fanmtl"
+name = "Fans MTL"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.fanmtl.com"]
+cover_origins = []
+description = "Reads English web novels from Fans MTL."

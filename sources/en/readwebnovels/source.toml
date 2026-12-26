@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["69"]
+id = "org.nextreader.en.readwebnovels"
+name = "ReadWebNovels"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://readwebnovels.net"]
+cover_origins = []
+description = "Read novels from ReadWebNovels."

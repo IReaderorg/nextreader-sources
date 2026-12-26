@@ -40,6 +40,12 @@ pub trait ExtendedSource: Source {
         Err(Failure::Unsupported)
     }
 
+    /// One to sixteen distinct offline requirements, only for sources
+    /// declaring capabilities::DEPENDENCIES.required().
+    fn dependencies(&self) -> Result<Vec<crate::dependencies::Requirement>, Failure> {
+        Err(Failure::Unsupported)
+    }
+
     /// Optional public device clients. The host never supplies account data.
     fn accounts(&self) -> Result<Vec<crate::accounts::DeviceAccount>, Failure> {
         Err(Failure::Unsupported)
@@ -111,6 +117,9 @@ fn encode_manifest(
         manifest: SourceManifest,
         extensions: Extensions,
     }
+    if capabilities.iter().any(|entry| entry.id == crate::dependencies::ID && !entry.required) {
+        return error("source.incompatible");
+    }
     // Older ABI 1 readers ignore unknown manifest fields. Refuse to
     // advertise a required feature when they cannot enforce negotiation.
     // A guest with only optional features retains normal legacy dispatch.
@@ -132,9 +141,53 @@ fn encode_manifest(
     })
 }
 
+/// IReader IDs are lookup hints only. These values never identify a chapter,
+/// authorize an origin or imply consent to a migration.
+fn aliases(input: &[u8], ids: &[i64]) -> Option<Vec<u8>> {
+    #[derive(Deserialize)]
+    struct Request<'a> {
+        op: &'a str,
+        version: Option<u32>,
+    }
+    #[derive(Serialize)]
+    struct Reply<'a> {
+        kind: &'static str,
+        version: u32,
+        ids: &'a [i64],
+    }
+    let req: Request<'_> = serde_json::from_slice(input).ok()?;
+    if req.op != "ireader" { return None; }
+    Some(if req.version == Some(1) {
+        encode(&Reply { kind: "ireader", version: 1, ids })
+    } else {
+        error("source.unsupported")
+    })
+}
+
+#[doc(hidden)]
+pub fn dispatch_ireader<S: Source>(input: &[u8], ids: &[i64]) -> Vec<u8> {
+    if let Some(reply) = aliases(input, ids) { return reply; }
+    if matches!(serde_json::from_slice(input), Ok(crate::protocol::SourceRequest::Manifest)) {
+        return encode_manifest(
+            S::default().manifest(), None, Vec::new(), vec![crate::capabilities::IREADER.optional()],
+        );
+    }
+    dispatch::<S>(input)
+}
+
+#[doc(hidden)]
+pub fn dispatch_extended_ireader<S: ExtendedSource>(input: &[u8], ids: &[i64]) -> Vec<u8> {
+    if let Some(reply) = aliases(input, ids) { return reply; }
+    dispatch_with::<S>(input, true)
+}
+
 /// Negotiated extensions share ABI 1. The host is the authority for grants,
 /// input/output bounds, cancellation and validation of returned descriptors.
 pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
+    dispatch_with::<S>(input, false)
+}
+
+fn dispatch_with<S: ExtendedSource>(input: &[u8], ireader: bool) -> Vec<u8> {
     #[derive(Deserialize)]
     struct Header<'a> {
         op: &'a str,
@@ -145,16 +198,20 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
     match header.op {
         "manifest" => {
             let source = S::default();
+            let mut capabilities = source.capabilities();
+            if ireader { capabilities.push(crate::capabilities::IREADER.optional()); }
             encode_manifest(
                 source.manifest(),
                 source.media_advertisement(),
                 source.page_actions(),
-                source.capabilities(),
+                capabilities,
             )
         }
         "updates" => crate::updates::dispatch::<S>(input)
             .unwrap_or_else(|issue| error(issue.code())),
         "discovery" => crate::discovery::dispatch::<S>(input)
+            .unwrap_or_else(|issue| error(issue.code())),
+        "dependencies" => crate::dependencies::dispatch::<S>(input)
             .unwrap_or_else(|issue| error(issue.code())),
         "accounts" => crate::accounts::dispatch::<S>(input)
             .unwrap_or_else(|issue| error(issue.code())),
@@ -201,7 +258,9 @@ pub fn dispatch_extended<S: ExtendedSource>(input: &[u8]) -> Vec<u8> {
             });
             if command.version != content::VERSION || !declares(content::ID)
                 || (resolving && (!declares(content::RESOLVE_ID)
-                    || (command.request.asset_key.is_none() && !declares(content::EXTRACTOR_ID))))
+                    || (command.request.asset_key.is_none()
+                        && !declares(content::EXTRACTOR_ID)
+                        && !declares(content::ILLUSTRATED_ID))))
             {
                 return error(Failure::Unsupported.code());
             }

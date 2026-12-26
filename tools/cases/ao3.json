@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.ao3",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.ao3",
+          "lang": "en",
+          "version": 1,
+          "nsfw": true,
+          "base_urls": [
+            "https://archiveofourown.org"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/search?page=1&work_search%5Blanguage_id%5D=en&work_search%5Bsort_column%5D=hits&work_search%5Bsort_direction%5D=desc",
+          "body": "<ol><li class=\"work\"><h4 class=\"heading\"><a href=\"/works/42\">Stars</a></h4></li></ol>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://archiveofourown.org/works/42",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/search?page=1&work_search%5Blanguage_id%5D=en&work_search%5Bsort_column%5D=_score&work_search%5Bsort_direction%5D=desc&work_search%5Bquery%5D=Stars",
+          "body": "<ol><li class=\"work\"><h4 class=\"heading\"><a href=\"/works/42\">Stars</a></h4></li></ol>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://archiveofourown.org/works/42",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://archiveofourown.org/works/42"
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/42",
+          "body": "<h2 class=\"title heading\">Stars</h2><a rel=\"author\">Writer</a><dd class=\"freeform tags\"><li><a class=\"tag\">Sky</a></li></dd><div id=\"chapter_index\"><select><option value=\"12\">First</option></select></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://archiveofourown.org/works/42",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://archiveofourown.org/works/42",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/42",
+          "body": "<h2 class=\"title heading\">Stars</h2><a rel=\"author\">Writer</a><dd class=\"freeform tags\"><li><a class=\"tag\">Sky</a></li></dd><div id=\"chapter_index\"><select><option value=\"12\">First</option></select></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://archiveofourown.org/works/42/chapters/12",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://archiveofourown.org/works/42/chapters/12"
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/42/chapters/12",
+          "body": "<div id=\"chapters\"><div class=\"userstuff module\"><p>Morning</p></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "filtered",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1,
+        "filters": [
+          {
+            "id": "creators",
+            "value": "A Writer"
+          },
+          {
+            "id": "complete",
+            "value": "Complete only"
+          },
+          {
+            "id": "categories_1",
+            "value": "F/F + Gen"
+          }
+        ]
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/search?page=1&work_search%5Blanguage_id%5D=en&work_search%5Bsort_column%5D=hits&work_search%5Bsort_direction%5D=desc&work_search%5Bcreators%5D=A%20Writer&work_search%5Bcomplete%5D=T&work_search%5Bcategory_ids%5D%5B%5D=116&work_search%5Bcategory_ids%5D%5B%5D=21",
+          "body": "<ol><li class=\"work\"><h4 class=\"heading\"><a href=\"/works/42\">Stars</a></h4></li></ol>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://archiveofourown.org/works/42",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "single",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://archiveofourown.org/works/42",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/42",
+          "body": "<h2 class=\"title heading\">Stars</h2>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://archiveofourown.org/works/42",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "restricted",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://archiveofourown.org/works/42/chapters/12"
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/42/chapters/12",
+          "body": "<div id=\"main\"><div class=\"caution notice\">Confirmation required</div></div>"
+        }
+      ],
+      "expectError": "source.verification"
+    },
+    {
+      "name": "private",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://archiveofourown.org/works/42/chapters/12"
+      },
+      "responses": [
+        {
+          "url": "https://archiveofourown.org/works/42/chapters/12",
+          "body": "<div id=\"main\"><form id=\"new_user\"></form></div>"
+        }
+      ],
+      "expectError": "source.authentication"
+    }
+  ]
+}

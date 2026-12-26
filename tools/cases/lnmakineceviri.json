@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "source": "org.nextreader.tr.lnmakineceviri",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.tr.lnmakineceviri","version":1,"lang":"tr","base_urls":["https://lnmakineceviri.blogspot.com","https://www.blogger.com"],"nsfw":true,"supports_latest":false}}
+    },
+    {
+      "name": "series",
+      "request": {"op":"book_list","listing_id":"series","page":1},
+      "responses": [{"url":"https://www.blogger.com/feeds/1120180805788899618/posts/default/-/Seri?alt=json&max-results=150&start-index=1","contentType":"application/json","body":"{\"feed\":{\"openSearch$totalResults\":{\"$t\":\"1\"},\"openSearch$startIndex\":{\"$t\":\"1\"},\"entry\":[{\"title\":{\"$t\":\"Kayıp Yıldız - Tanıtım\"},\"link\":[{\"rel\":\"alternate\",\"href\":\"http://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html\"}],\"category\":[{\"term\":\"Kayıp Yıldız\"},{\"term\":\"Seri\"},{\"term\":\"Fantastik\"},{\"term\":\"Devam Ediyor\"}],\"content\":{\"$t\":\"<img src=\\\"https://blogger.googleusercontent.com/cover.jpg\\\"/><p id=\\\"tauther\\\">Mira</p><p id=\\\"syn_bod\\\">Öykü</p>\"}}]}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html","title":"Kayıp Yıldız","cover_url":"https://blogger.googleusercontent.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"kayıp yıldız","page":1},
+      "responses": [{"url":"https://www.blogger.com/feeds/1120180805788899618/posts/default/-/Seri?alt=json&max-results=150&start-index=1","contentType":"application/json","body":"{\"feed\":{\"openSearch$totalResults\":{\"$t\":\"1\"},\"openSearch$startIndex\":{\"$t\":\"1\"},\"entry\":[{\"title\":{\"$t\":\"Kayıp Yıldız - Tanıtım\"},\"link\":[{\"rel\":\"alternate\",\"href\":\"http://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html\"}],\"category\":[{\"term\":\"Kayıp Yıldız\"},{\"term\":\"Seri\"},{\"term\":\"Fantastik\"},{\"term\":\"Devam Ediyor\"}],\"content\":{\"$t\":\"<img src=\\\"https://blogger.googleusercontent.com/cover.jpg\\\"/><p id=\\\"tauther\\\">Mira</p><p id=\\\"syn_bod\\\">Öykü</p>\"}}]}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html","title":"Kayıp Yıldız","cover_url":"https://blogger.googleusercontent.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "description",
+      "request": {"op":"book_details","book_key":"https://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html"},
+      "responses": [{"url":"https://www.blogger.com/feeds/1120180805788899618/posts/default/-/Seri?alt=json&max-results=150&start-index=1","contentType":"application/json","body":"{\"feed\":{\"openSearch$totalResults\":{\"$t\":\"1\"},\"openSearch$startIndex\":{\"$t\":\"1\"},\"entry\":[{\"title\":{\"$t\":\"Kayıp Yıldız - Tanıtım\"},\"link\":[{\"rel\":\"alternate\",\"href\":\"http://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html\"}],\"category\":[{\"term\":\"Kayıp Yıldız\"},{\"term\":\"Seri\"},{\"term\":\"Fantastik\"},{\"term\":\"Devam Ediyor\"}],\"content\":{\"$t\":\"<img src=\\\"https://blogger.googleusercontent.com/cover.jpg\\\"/><p id=\\\"tauther\\\">Mira</p><p id=\\\"syn_bod\\\">Öykü</p>\"}}]}}"}],
+      "expect": {"kind":"book_details","details":{"key":"https://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html","title":"Kayıp Yıldız","cover_url":"https://blogger.googleusercontent.com/cover.jpg","author":"Mira","description":"Öykü","status":"Ongoing","genres":["Fantastik"]}}
+    },
+    {
+      "name": "short-feed-page",
+      "request": {"op":"chapters","book_key":"https://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html","page":1},
+      "responses": [{"url":"https://www.blogger.com/feeds/1120180805788899618/posts/default/-/Seri?alt=json&max-results=150&start-index=1","contentType":"application/json","body":"{\"feed\":{\"openSearch$totalResults\":{\"$t\":\"1\"},\"openSearch$startIndex\":{\"$t\":\"1\"},\"entry\":[{\"title\":{\"$t\":\"Kayıp Yıldız - Tanıtım\"},\"link\":[{\"rel\":\"alternate\",\"href\":\"http://lnmakineceviri.blogspot.com/2023/11/serinin-adi.html\"}],\"category\":[{\"term\":\"Kayıp Yıldız\"},{\"term\":\"Seri\"},{\"term\":\"Fantastik\"},{\"term\":\"Devam Ediyor\"}],\"content\":{\"$t\":\"<img src=\\\"https://blogger.googleusercontent.com/cover.jpg\\\"/><p id=\\\"tauther\\\">Mira</p><p id=\\\"syn_bod\\\">Öykü</p>\"}}]}}"},{"url":"https://www.blogger.com/feeds/1120180805788899618/posts/summary/-/Kay%C4%B1p%20Y%C4%B1ld%C4%B1z/B%C3%B6l%C3%BCm?alt=json&orderby=published&max-results=150&start-index=1","contentType":"application/json","body":"{\"feed\":{\"openSearch$totalResults\":{\"$t\":\"2\"},\"openSearch$startIndex\":{\"$t\":\"1\"},\"entry\":[{\"title\":{\"$t\":\"Bölüm 1,5\"},\"link\":[{\"rel\":\"alternate\",\"href\":\"https://lnmakineceviri.blogspot.com/2023/11/bolum-1.html\"}]}]}}"},{"url":"https://www.blogger.com/feeds/1120180805788899618/posts/summary/-/Kay%C4%B1p%20Y%C4%B1ld%C4%B1z/B%C3%B6l%C3%BCm?alt=json&orderby=published&max-results=150&start-index=2","contentType":"application/json","body":"{\"feed\":{\"openSearch$totalResults\":{\"$t\":\"2\"},\"openSearch$startIndex\":{\"$t\":\"2\"},\"entry\":[{\"title\":{\"$t\":\"Bölüm 2\"},\"link\":[{\"rel\":\"alternate\",\"href\":\"https://lnmakineceviri.blogspot.com/2023/11/bolum-2.html\"}]}]}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://lnmakineceviri.blogspot.com/2023/11/bolum-1.html","title":"Bölüm 1,5","number":1.5},{"key":"https://lnmakineceviri.blogspot.com/2023/11/bolum-2.html","title":"Bölüm 2","number":2}],"has_next_page":false}}
+    },
+    {
+      "name": "full-article",
+      "request": {"op":"chapter_content","chapter_key":"https://lnmakineceviri.blogspot.com/2023/11/bolum-1.html"},
+      "responses": [{"url":"https://lnmakineceviri.blogspot.com/2023/11/bolum-1.html","body":"<div id=\"ceviri\"><p>Güneş</p><ins>Skip</ins><p>Deniz</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Güneş"},{"kind":"text","text":"Deniz"}]}
+    },
+    {
+      "name": "broken-feed",
+      "request": {"op":"book_list","listing_id":"series","page":1},
+      "responses": [{"url":"https://www.blogger.com/feeds/1120180805788899618/posts/default/-/Seri?alt=json&max-results=150&start-index=1","contentType":"application/json","body":"{\"feed\":{\"openSearch$totalResults\":{\"$t\":\"1\"},\"openSearch$startIndex\":{\"$t\":\"1\"},\"entry\":[]}}"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

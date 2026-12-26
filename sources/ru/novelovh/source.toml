@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["82"]
+id = "org.nextreader.ru.novelovh"
+name = "НовелОВХ"
+lang = "ru"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novel.ovh","https://api.novel.ovh"]
+cover_origins = []
+description = "НовелОВХ"

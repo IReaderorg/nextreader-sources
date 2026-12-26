@@ -1,0 +1,12 @@
+# IReader source ID: 1876355330276701201
+draft = true
+ireader_ids = ["1876355330276701201"]
+id = "org.nextreader.en.novelbin"
+name = "NovelBin"
+lang = "en"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://novelbin.com"]
+cover_origins = []
+description = "English web novels from NovelBin. The source includes adult titles."

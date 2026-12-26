@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.rainofsnow",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.rainofsnow",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://rainofsnow.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "latest",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://rainofsnow.com/novels/page/1/",
+          "body": "<div class=\"minbox\"><h3><a href=\"/novel/stars/\">Stars</a></h3></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://rainofsnow.com/novel/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://rainofsnow.com/?s=Stars",
+          "body": "<div class=\"minbox\"><h3><a href=\"/novel/stars/\">Stars</a></h3></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://rainofsnow.com/novel/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://rainofsnow.com/novel/stars/"
+      },
+      "responses": [
+        {
+          "url": "https://rainofsnow.com/novel/stars/",
+          "body": "<div class=\"text\"><h2>Stars</h2><span>Author</span><a>Writer</a></div><div id=\"chapter\"><div class=\"march1\"><ul><li><a href=\"/chapter/1/\"><span class=\"chapter\">First</span></a></li></ul></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://rainofsnow.com/novel/stars/",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://rainofsnow.com/novel/stars/",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://rainofsnow.com/novel/stars/",
+          "body": "<div class=\"text\"><h2>Stars</h2><span>Author</span><a>Writer</a></div><div id=\"chapter\"><div class=\"march1\"><ul><li><a href=\"/chapter/1/\"><span class=\"chapter\">First</span></a></li></ul></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://rainofsnow.com/chapter/1/",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://rainofsnow.com/chapter/1/"
+      },
+      "responses": [
+        {
+          "url": "https://rainofsnow.com/chapter/1/",
+          "body": "<div class=\"content\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "genre",
+      "request": {
+        "op": "book_list",
+        "listing_id": "latest",
+        "page": 1,
+        "filters": [
+          {
+            "id": "genre",
+            "value": "Fantasy"
+          }
+        ]
+      },
+      "responses": [
+        {
+          "url": "https://rainofsnow.com/novels/page/1/?n_orderby=7",
+          "body": "<div class=\"minbox\"><h3><a href=\"/novel/stars/\">Stars</a></h3></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://rainofsnow.com/novel/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

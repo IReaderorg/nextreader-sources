@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "org.nextreader.uk.uaranobeclub",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.uk.uaranobeclub","name":"UA Ranobe Club","lang":"uk","version":1,"base_urls":["https://uaranobe.club"],"nsfw":false,"supports_latest":false}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"method":"POST","url":"https://uaranobe.club/graphql","contentType":"application/json","body":"{\"data\":{\"writingsCount\":1,\"writings\":[{\"title\":\"Море\",\"slug\":\"more\",\"image\":\"/more.jpg\"}]}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://uaranobe.club/graphql?writingSlug=more","title":"Море","cover_url":"https://uaranobe.club/more.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"method":"POST","url":"https://uaranobe.club/graphql","contentType":"application/json","body":"{\"data\":{\"writingsCount\":22,\"writings\":[{\"title\":\"Море\",\"slug\":\"more\",\"image\":\"/more.jpg\"}]}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://uaranobe.club/graphql?writingSlug=more","title":"Море","cover_url":"https://uaranobe.club/more.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://uaranobe.club/graphql?writingSlug=more"},
+      "responses": [{"method":"POST","url":"https://uaranobe.club/graphql","contentType":"application/json","body":"{\"data\":{\"writingBySlug\":{\"title\":\"Море\",\"slug\":\"more\",\"image\":\"/more.jpg\",\"genres\":[{\"genre\":{\"name\":\"Пригоди\"}}]}}}"}],
+      "expect": {"kind":"book_details","details":{"key":"https://uaranobe.club/graphql?writingSlug=more","title":"Море","cover_url":"https://uaranobe.club/more.jpg","genres":["Пригоди"]}}
+    },
+    {
+      "name": "edition-order",
+      "request": {"op":"chapters","book_key":"https://uaranobe.club/graphql?writingSlug=more","page":1},
+      "responses": [{"method":"POST","url":"https://uaranobe.club/graphql","contentType":"application/json","body":"{\"data\":{\"writingBySlug\":{\"slug\":\"more\",\"scanlators\":[{\"scanlator\":{\"episodes\":[{\"slug\":\"late\",\"title\":\"Вечір\",\"subId\":2},{\"slug\":\"ray\",\"title\":\"Ранок\",\"seqTitle\":\"I\",\"subId\":1}]}},{\"scanlator\":{\"episodes\":[{\"slug\":\"other\",\"title\":\"Інше\"}]}}]}}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://uaranobe.club/graphql?writingSlug=more&slug=ray","title":"I. Ранок"},{"key":"https://uaranobe.club/graphql?writingSlug=more&slug=late","title":"Вечір"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://uaranobe.club/graphql?writingSlug=more&slug=ray"},
+      "responses": [{"method":"POST","url":"https://uaranobe.club/graphql","contentType":"application/json","body":"{\"data\":{\"episodeBySlug\":{\"text\":\"<p>Море.</p><img src='/more.jpg'><p>Берег.</p>\"}}}"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Море."},{"kind":"image_url","url":"https://uaranobe.club/more.jpg"},{"kind":"text","text":"Берег."}]}
+    },
+    {
+      "name": "partial-response",
+      "request": {"op":"chapter_content","chapter_key":"https://uaranobe.club/graphql?writingSlug=more&slug=ray"},
+      "responses": [{"method":"POST","url":"https://uaranobe.club/graphql","contentType":"application/json","body":"{\"data\":{\"episodeBySlug\":{\"text\":\"Partial\"}},\"errors\":[{\"message\":\"Partial\"}]}"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

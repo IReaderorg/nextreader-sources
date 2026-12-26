@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "source": "org.nextreader.fr.mtlnovelfr",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.fr.mtlnovelfr","version":1,"lang":"fr","base_urls":["https://fr.mtlnovel.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1},
+      "responses": [{"url":"https://fr.mtlnovel.com/novel-list/?orderby=date&order=desc&status=all&pg=1","body":"<div class='box'><a class='list-title' href='/book/stars/' aria-label='Stars'>Read</a><amp-img class='list-img' src='https://www.mtlnovel.net/cover.jpg'></amp-img></div><div id=\"pagination\"><a href=\"/novel-list/?orderby=date&order=desc&status=all&pg=2\">2</a></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://fr.mtlnovel.com/book/stars/","title":"Stars","cover_url":"https://www.mtlnovels.com/wp-content/uploads/cover.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "rank",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://fr.mtlnovel.com/monthly-rank/page/1/","body":"<div class='box'><a class='list-title' href='/book/stars/' aria-label='Stars'>Read</a><amp-img class='list-img' src='https://www.mtlnovel.net/cover.jpg'></amp-img></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://fr.mtlnovel.com/book/stars/","title":"Stars","cover_url":"https://www.mtlnovels.com/wp-content/uploads/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "autosuggest",
+      "request": {"op":"search","query":"Sky & sea","page":1},
+      "responses": [{"url":"https://fr.mtlnovel.com/wp-admin/admin-ajax.php?action=autosuggest&q=Sky%20%26%20sea&__amp_source_origin=https%3A%2F%2Fwww.mtlnovels.com","contentType":"application/json","body":"{\"items\":[{\"results\":[{\"permalink\":\"https://fr.mtlnovel.com/book/stars/\",\"title\":\"<em>Stars</em>\",\"cn\":\"Mira\",\"thumbnail\":\"https://www.mtlnovels.com/wp-content/uploads/cover.jpg\"}]}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://fr.mtlnovel.com/book/stars/","title":"Stars","cover_url":"https://www.mtlnovels.com/wp-content/uploads/cover.jpg","author":"Mira"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://fr.mtlnovel.com/book/stars/"},
+      "responses": [{"url":"https://fr.mtlnovel.com/book/stars/","body":"<h1 class='entry-title'>Stars</h1><div id='author'><a>Mira</a></div><div class='desc'><p>East</p><p>West</p></div><div id='currentgen'><a>Fantasy</a></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://fr.mtlnovel.com/book/stars/","title":"Stars","author":"Mira","description":"East\nWest","genres":["Fantasy"]}}
+    },
+    {
+      "name": "oldest-first",
+      "request": {"op":"chapters","book_key":"https://fr.mtlnovel.com/book/stars/","page":1},
+      "responses": [{"url":"https://fr.mtlnovel.com/book/stars/chapter-list/","body":"<div class='ch-list'><p><a href='/book/stars/2/'>Second</a></p><p><a href='/book/stars/1/'>First</a></p></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://fr.mtlnovel.com/book/stars/1/","title":"First"},{"key":"https://fr.mtlnovel.com/book/stars/2/","title":"Second"}],"has_next_page":false}}
+    },
+    {
+      "name": "prose",
+      "request": {"op":"chapter_content","chapter_key":"https://fr.mtlnovel.com/book/stars/1/"},
+      "responses": [{"url":"https://fr.mtlnovel.com/book/stars/1/","body":"<h1 class='main-title'>First</h1><div class='par'><p>Clouds</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"First"},{"kind":"text","text":"Clouds"}]}
+    }
+  ]
+}

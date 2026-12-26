@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["89"]
+id = "org.nextreader.pt.novelmania"
+name = "Novel Mania"
+lang = "pt"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novelmania.com.br"]
+cover_origins = []
+description = "Novel Mania"

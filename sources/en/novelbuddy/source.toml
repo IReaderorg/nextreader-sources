@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["1002","34"]
+id = "org.nextreader.en.novelbuddy"
+name = "NovelBuddy"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novelbuddy.me","https://api.novelbuddy.me"]
+cover_origins = ["https://rs.novelbuddy.me"]
+description = "Read novels from NovelBuddy."

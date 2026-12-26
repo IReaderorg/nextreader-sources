@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.arabnovels",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.arabnovels","name":"ArabNovels","version":1,"lang":"ar","nsfw":false,"base_urls":["https://arabnovels.com"]}}
+    },
+    {
+      "name": "all",
+      "request": {"op":"book_list","listing_id":"all","page":1,"filters":[]},
+      "responses": [{"url":"https://arabnovels.com/novels","body":"<article class='group'><a href='/novels/port/'><h3>المرفأ</h3></a></article>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://arabnovels.com/novels/port/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://arabnovels.com/novels/port/","page":1},
+      "responses": [{"url":"https://arabnovels.com/read/port/1/","body":"<script>self.__next_f.push([1,\"[{\\\"number\\\":2},{\\\"number\\\":1}]\"])</script>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://arabnovels.com/read/port/1.0/","title":"الفصل 1"},{"key":"https://arabnovels.com/read/port/2.0/","title":"الفصل 2"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://arabnovels.com/read/port/1.0/","version":1},
+      "responses": [{"url":"https://arabnovels.com/read/port/1.0/","body":"<div id='chapter-body'><p>مساء ربيعي</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"مساء ربيعي","images":[]}
+    }
+  ]
+}

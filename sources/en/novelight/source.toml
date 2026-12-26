@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["80"]
+id = "org.nextreader.en.novelight"
+name = "Novelight"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novelight.net"]
+cover_origins = []
+description = "Read novels from Novelight."

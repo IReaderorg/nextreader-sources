@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ru.novelovh",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ru.novelovh","name":"НовелОВХ","lang":"ru","version":1,"base_urls":["https://novel.ovh","https://api.novel.ovh"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "rating",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://api.novel.ovh/v2/books?page=0&sort=averageRating,desc","contentType":"application/json","body":"[{\"name\":{\"ru\":\"Волна\"},\"slug\":\"volna\",\"poster\":\"/vod.jpg\"}]"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novel.ovh/content/volna","title":"Волна","cover_url":"https://novel.ovh/vod.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "bookmarks",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"sort","value":"Закладки"}]},
+      "responses": [{"url":"https://api.novel.ovh/v2/books?page=1&sort=bookmarksCount,desc","contentType":"application/json","body":"[{\"name\":{\"ru\":\"Волна\"},\"slug\":\"volna\",\"poster\":\"/vod.jpg\"}]"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novel.ovh/content/volna","title":"Волна","cover_url":"https://novel.ovh/vod.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://api.novel.ovh/v2/books?type=NOVEL&search=Moon+%26+Sky","contentType":"application/json","body":"[{\"name\":{\"ru\":\"Волна\"},\"slug\":\"volna\",\"poster\":\"/vod.jpg\"}]"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novel.ovh/content/volna","title":"Волна","cover_url":"https://novel.ovh/vod.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://novel.ovh/content/volna"},
+      "responses": [{"url":"https://novel.ovh/content/volna?_data=routes/reader/book/$slug/index","contentType":"application/json","body":"{\"book\":{\"name\":{\"ru\":\"Волна\"},\"slug\":\"volna\",\"poster\":\"/vod.jpg\",\"status\":\"ONGOING\",\"relations\":[{\"type\":\"AUTHOR\",\"publisher\":{\"name\":\"Инна\"}}],\"labels\":[{\"name\":\"Проза\"}]}}"}],
+      "expect": {"kind":"book_details","details":{"key":"https://novel.ovh/content/volna","title":"Волна","cover_url":"https://novel.ovh/vod.jpg","status":"Ongoing","genres":["Проза"],"author":"Инна"}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://novel.ovh/content/volna","page":1},
+      "responses": [{"url":"https://novel.ovh/content/volna?_data=routes/reader/book/$slug/index","contentType":"application/json","body":"{\"chapters\":[{\"id\":24,\"title\":\"Луна\"},{\"id\":23,\"volume\":1,\"number\":1}]}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novel.ovh/content/volna/23","title":"Том 1 Глава 1"},{"key":"https://novel.ovh/content/volna/24","title":"Луна"}],"has_next_page":false}}
+    },
+    {
+      "name": "rich-text-images",
+      "request": {"op":"chapter_content","chapter_key":"https://novel.ovh/content/volna/23"},
+      "responses": [{"url":"https://api.novel.ovh/v2/chapters/23","contentType":"application/json","body":"{\"id\":23,\"pages\":[{\"id\":9,\"image\":\"/vod.jpg\"}],\"content\":{\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Синее \"},{\"type\":\"italic\",\"content\":[{\"type\":\"text\",\"text\":\"море.\"}]}]},{\"type\":\"image\",\"attrs\":{\"pages\":[9]}},{\"type\":\"heading\",\"content\":[{\"type\":\"text\",\"text\":\"Небо.\"}]}]}}"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Синее море."},{"kind":"image_url","url":"https://novel.ovh/vod.jpg"},{"kind":"text","text":"Небо."}]}
+    },
+    {
+      "name": "locked",
+      "request": {"op":"chapter_content","chapter_key":"https://novel.ovh/content/volna/23"},
+      "responses": [{"url":"https://api.novel.ovh/v2/chapters/23","contentType":"application/json","body":"{\"locked\":true}"}],
+      "expectError": "source.subscription"
+    }
+  ]
+}

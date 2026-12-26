@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.kdtnovels",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.kdtnovels",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://kdtnovels.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "views",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://kdtnovels.com/page/1/?s&post_type=wp-manga&m_orderby=views",
+          "body": "<div class='c-tabs-item__content'><div class='post-title'><h3><a href='/novel/stars/'>Stars</a></h3></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://kdtnovels.com/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://kdtnovels.com/page/1/?s=Stars&post_type=wp-manga",
+          "body": "<div class='c-tabs-item__content'><div class='post-title'><h3><a href='/novel/stars/'>Stars</a></h3></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://kdtnovels.com/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://kdtnovels.com/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://kdtnovels.com/novel/stars",
+          "body": "<h1 class='manga-title'>Stars</h1>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://kdtnovels.com/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://kdtnovels.com/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://kdtnovels.com/novel/stars/ajax/chapters/",
+          "body": "<ul><li class='locked'><a href='/premium/'>Paid</a></li><li class='free-chap'><a href='/novel/stars/1/'>First</a><span class='chapter-release-date'>2024-01-03</span></li></ul>",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://kdtnovels.com/novel/stars/1/",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://kdtnovels.com/novel/stars/1/"
+      },
+      "responses": [
+        {
+          "url": "https://kdtnovels.com/novel/stars/1/",
+          "body": "<div class='reading-content'><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

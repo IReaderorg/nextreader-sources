@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["84"]
+id = "org.nextreader.tr.epiknovel"
+name = "EpikNovel"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.epiknovel.com"]
+cover_origins = []
+description = "EpikNovel"

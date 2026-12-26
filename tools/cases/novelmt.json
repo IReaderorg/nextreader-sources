@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.novelmt",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.novelmt","name":"Novelmt","lang":"en","nsfw":false,"version":1,"base_urls":["https://www.novelmt.com"],"supports_latest":false}}
+    },
+    {
+      "name": "trending",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://www.novelmt.com/list/all/all-onclick-1.html","body":"<ul><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.novelmt.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.novelmt.com/covers/lantern.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "approved-details",
+      "request": {"op":"page","version":1,"action":"book_details","book_key":"https://www.novelmt.com/novel/test-lantern.html","url":"https://www.novelmt.com/novel/test-lantern.html","html":"<h1 class='novel-title'>Lantern</h1><figure class='cover'><img data-src='/covers/lantern.jpg'></figure><span itemprop='author'>Mira</span><div class='summary'>Lights on a pier.</div><div class='categories'><ul><li>Mystery</li><li>Adventure</li></ul></div><div class='header-stats'><span><strong>2</strong> Chapters</span><span>Ongoing</span></div>"},
+      "expect": {"kind":"book_details","details":{"key":"https://www.novelmt.com/novel/test-lantern.html","title":"Lantern","author":"Mira","description":"Lights on a pier.","genres":["Mystery","Adventure"],"cover_url":"https://www.novelmt.com/covers/lantern.jpg","status":"Ongoing"}}
+    },
+    {
+      "name": "approved-chapter-count",
+      "request": {"op":"page","version":1,"action":"chapters","book_key":"https://www.novelmt.com/novel/test-lantern.html","url":"https://www.novelmt.com/novel/test-lantern.html","html":"<h1 class='novel-title'>Lantern</h1><figure class='cover'><img data-src='/covers/lantern.jpg'></figure><span itemprop='author'>Mira</span><div class='summary'>Lights on a pier.</div><div class='categories'><ul><li>Mystery</li><li>Adventure</li></ul></div><div class='header-stats'><span><strong>2</strong> Chapters</span><span>Ongoing</span></div>"},
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.novelmt.com/novel/test-lantern_1.html","title":"Chapter 1","number":1},{"key":"https://www.novelmt.com/novel/test-lantern_2.html","title":"Chapter 2","number":2}],"has_next_page":false}}
+    },
+    {
+      "name": "reader-catalog",
+      "request": {"op":"reader_catalog","version":1,"book_key":"https://www.novelmt.com/novel/test-lantern.html"},
+      "responses": [{"url":"https://www.novelmt.com/novel/test-lantern.html","body":"<h1 class='novel-title'>Lantern</h1><figure class='cover'><img data-src='/covers/lantern.jpg'></figure><span itemprop='author'>Mira</span><div class='summary'>Lights on a pier.</div><div class='categories'><ul><li>Mystery</li><li>Adventure</li></ul></div><div class='header-stats'><span><strong>2</strong> Chapters</span><span>Ongoing</span></div>"},{"url":"https://www.novelmt.com/novel/test-lantern.html","body":"<h1 class='novel-title'>Lantern</h1><figure class='cover'><img data-src='/covers/lantern.jpg'></figure><span itemprop='author'>Mira</span><div class='summary'>Lights on a pier.</div><div class='categories'><ul><li>Mystery</li><li>Adventure</li></ul></div><div class='header-stats'><span><strong>2</strong> Chapters</span><span>Ongoing</span></div>"}],
+      "expect": {"kind":"reader_catalog","chapterCount":2,"pageCount":1,"publicationStatus":1,"chapters":[{"url":"https://www.novelmt.com/novel/test-lantern_1.html","title":"Chapter 1"},{"url":"https://www.novelmt.com/novel/test-lantern_2.html","title":"Chapter 2"}]}
+    }
+  ]
+}

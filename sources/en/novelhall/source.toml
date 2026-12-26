@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["87"]
+id = "org.nextreader.en.novelhall"
+name = "Novel Hall"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novelhall.com"]
+cover_origins = []
+description = "Read novels from Novel Hall."

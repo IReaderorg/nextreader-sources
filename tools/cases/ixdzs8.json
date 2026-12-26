@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.zh.ixdzs8",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.zh.ixdzs8","name":"爱下电子书","version":1,"lang":"zh","nsfw":false,"base_urls":["https://ixdzs8.com"]}}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://ixdzs8.com/hot/?page=1","body":"<ul class=\"u-list\"><li class=\"burl\"><div class=\"l-info\"><h3><a href=\"/novel/7/\" title=\"星港\">星港</a></h3></div></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ixdzs8.com/novel/7/","title":"星港"}]}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"harbor","page":1,"filters":[]},
+      "responses": [{"url":"https://ixdzs8.com/bsearch?q=harbor","body":"<ul class=\"u-list\"><li class=\"burl\" data-url=\"/novel/7/\"><h3 class=\"bname\"><a>星港</a></h3></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ixdzs8.com/novel/7/","title":"星港"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://ixdzs8.com/novel/7/","page":1},
+      "responses": [{"url":"https://ixdzs8.com/novel/7/","body":"<input id='bid' value='7'>"},{"url":"https://ixdzs8.com/novel/clist/","body":"{\"rs\":200,\"data\":[{\"ctype\":1,\"title\":\"卷一\"},{\"ctype\":0,\"title\":\"第一章\",\"ordernum\":1}]}","method":"POST","expectRequest":{"body":"bid=7"}}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://ixdzs8.com/read/7/p1.html","title":"第一章"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://ixdzs8.com/read/7/p1.html","version":1},
+      "responses": [{"url":"https://ixdzs8.com/read/7/p1.html","body":"<article><section><p>海面很平静。</p><p>推薦本書</p></section></article>"}],
+      "expect": {"kind":"reader_chapter","text":"海面很平静。","images":[]}
+    }
+  ]
+}

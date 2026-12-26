@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.zh.novel543",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.zh.novel543","name":"Novel543","version":1,"lang":"zh","nsfw":false,"base_urls":["https://www.novel543.com"]}}
+    },
+    {
+      "name": "home",
+      "request": {"op":"book_list","listing_id":"home","page":1,"filters":[]},
+      "responses": [{"url":"https://www.novel543.com/","body":"<ul class=\"list\"><li class=\"media\"><div class=\"media-content\"><h3><a href=\"/17/\">星港</a></h3></div></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.novel543.com/17/","title":"星港"}]}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"17","page":1,"filters":[]},
+      "responses": [{"url":"https://www.novel543.com/17/","body":"<section id=\"detail\"><div class=\"media-content info\"><h1 class=\"title\">星港</h1></div></section>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.novel543.com/17/","title":"星港"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://www.novel543.com/17/","page":1},
+      "responses": [{"url":"https://www.novel543.com/17/","body":"<div class=\"mod\"><p class=\"action buttons\"><a class=\"button is-info\" href=\"/17/dir\">目錄</a></p></div>"},{"url":"https://www.novel543.com/17/dir","body":"<div class=\"chaplist\"><div class=\"header\"><button class=\"reverse\"><span>倒序</span></button></div><ul class=\"all\"><li><a href=\"/17/2002.html\">第二章</a></li><li><a href=\"/17/2001.html\">第一章</a></li></ul></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.novel543.com/17/2001.html","title":"第一章"},{"key":"https://www.novel543.com/17/2002.html","title":"第二章"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://www.novel543.com/17/2001.html","version":1},
+      "responses": [{"url":"https://www.novel543.com/17/2001.html","body":"<div class=\"content py-5\"><p>海面很平靜。</p><p>手機版閱讀網址</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"海面很平靜。","images":[]}
+    }
+  ]
+}

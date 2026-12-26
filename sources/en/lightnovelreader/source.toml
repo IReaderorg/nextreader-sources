@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["21"]
+id = "org.nextreader.en.lightnovelreader"
+name = "LightNovelReader"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://lightnovelreader.org"]
+cover_origins = []
+description = "Read novels from LightNovelReader."

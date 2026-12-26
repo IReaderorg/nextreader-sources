@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["2333798197559718091"]
+id = "org.nextreader.en.bonnovel"
+name = "BonNovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://bonnovel.com"]
+cover_origins = []
+description = "Read novels from BonNovel."

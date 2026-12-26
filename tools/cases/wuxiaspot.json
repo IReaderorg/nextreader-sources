@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.wuxiaspot",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.wuxiaspot","name":"Wuxia Space","lang":"en","nsfw":false,"version":1,"base_urls":["https://www.wuxiaspot.com"],"supports_latest":false}}
+    },
+    {
+      "name": "trending",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://www.wuxiaspot.com/list/all/all-onclick-1.html","body":"<ul><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.wuxiaspot.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.wuxiaspot.com/covers/lantern.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "count-limit",
+      "request": {"op":"chapters","book_key":"https://www.wuxiaspot.com/novel/test-lantern.html"},
+      "responses": [{"url":"https://www.wuxiaspot.com/novel/test-lantern.html","body":"<h1 class='novel-title'>Lantern</h1><figure class='cover'><img data-src='/covers/lantern.jpg'></figure><span itemprop='author'>Mira</span><div class='summary'>Lights on a pier.</div><div class='categories'><ul><li>Mystery</li><li>Adventure</li></ul></div><div class='header-stats'><span><strong>10001</strong> Chapters</span><span>Ongoing</span></div>"}],
+      "expectError": "source.limit"
+    },
+    {
+      "name": "missing-count",
+      "request": {"op":"chapters","book_key":"https://www.wuxiaspot.com/novel/test-lantern.html"},
+      "responses": [{"url":"https://www.wuxiaspot.com/novel/test-lantern.html","body":"<h1 class='novel-title'>Lantern</h1>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

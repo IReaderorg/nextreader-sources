@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["1971001510155696709","84"]
+id = "org.nextreader.en.fenrir"
+name = "Fenrir Realm"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://fenrirealm.com"]
+cover_origins = []
+description = "Read novels from Fenrir Realm."

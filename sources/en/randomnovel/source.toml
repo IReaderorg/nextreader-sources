@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8863216505293688826"]
+id = "org.nextreader.en.randomnovel"
+name = "RandomNovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://randomnovel.com"]
+cover_origins = []
+description = "Read novels from RandomNovel."

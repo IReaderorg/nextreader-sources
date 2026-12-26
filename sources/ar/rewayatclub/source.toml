@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["43"]
+id = "org.nextreader.ar.rewayatclub"
+name = "Rewayat Club"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://rewayat.club","https://api.rewayat.club"]
+cover_origins = []
+description = "نادي الروايات"

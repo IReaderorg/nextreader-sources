@@ -1,0 +1,16 @@
+[package]
+name = "source_ar_rewayatfans"
+version = "1.0.0"
+edition.workspace = true
+license = "MPL-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nextreader_source_sdk.workspace = true
+nextreader_template_novel_profiles = { path = "../../../templates/novel_profiles" }
+
+[lints]
+workspace = true

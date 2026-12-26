@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.gutenberg",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.gutenberg",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://www.gutenberg.org",
+            "https://gutendex.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://gutendex.com/books/?languages=en&sort=popular&page=1",
+          "body": "{\"results\":[{\"id\":123,\"title\":\"Stars\",\"authors\":[{\"name\":\"Mira\"}],\"copyright\":false}]}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://www.gutenberg.org/ebooks/123",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://gutendex.com/books/?languages=en&search=Stars&page=1",
+          "body": "{\"results\":[{\"id\":123,\"title\":\"Stars\",\"authors\":[{\"name\":\"Mira\"}],\"copyright\":false}]}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://www.gutenberg.org/ebooks/123",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://www.gutenberg.org/ebooks/123"
+      },
+      "responses": [
+        {
+          "url": "https://gutendex.com/books/123/",
+          "body": "{\"id\":123,\"title\":\"Stars\",\"authors\":[{\"name\":\"Mira\"}],\"copyright\":false}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://www.gutenberg.org/ebooks/123",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://www.gutenberg.org/ebooks/123",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/123/pg123-images.html",
+          "body": "<body><h2>Contents</h2><h2>First</h2><p>Morning</p><h2>Second</h2><p>Later</p></body>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://www.gutenberg.org/ebooks/123?nr_chapter=h2-1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://www.gutenberg.org/ebooks/123?nr_chapter=h2-1"
+      },
+      "responses": [
+        {
+          "url": "https://www.gutenberg.org/cache/epub/123/pg123-images.html",
+          "body": "<body><h2>Contents</h2><h2>First</h2><p>Morning</p><h2>Second</h2><p>Later</p></body>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "First"
+          }
+        ]
+      }
+    }
+  ]
+}

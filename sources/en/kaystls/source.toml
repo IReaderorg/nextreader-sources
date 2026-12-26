@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["6907172317408571137"]
+id = "org.nextreader.en.kaystls"
+name = "Kay's Translations"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://kaystls.site"]
+cover_origins = []
+description = "Read novels from Kay's Translations."

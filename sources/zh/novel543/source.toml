@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["85"]
+id = "org.nextreader.zh.novel543"
+name = "Novel543"
+lang = "zh"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.novel543.com"]
+cover_origins = []
+description = "Novel543 中文小說"

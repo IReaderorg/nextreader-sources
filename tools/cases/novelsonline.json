@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.novelsonline",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.novelsonline",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://novelsonline.org"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelsonline.org/top-novel/1",
+          "body": "<div class=\"top-novel-block\"><h2><a href=\"/stars\">Stars</a></h2><div class=\"top-novel-cover\"><img src=\"/stars.jpg\"></div><a href=\"/genres/action\">Action</a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novelsonline.org/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelsonline.org/detailed-search",
+          "body": "<div class=\"top-novel-block\"><h2><a href=\"/stars\">Stars</a></h2><div class=\"top-novel-cover\"><img src=\"/stars.jpg\"></div><a href=\"/genres/action\">Action</a></div>",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novelsonline.org/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://novelsonline.org/stars"
+      },
+      "responses": [
+        {
+          "url": "https://novelsonline.org/stars",
+          "body": "<h1>Stars</h1><div class=\"novel-detail-item\"><h6>Author(s)</h6><div class=\"novel-detail-body\"><ul><li>Writer</li></ul></div></div><ul class=\"chapter-chs\"><li><a href=\"/stars/c1\">First</a></li></ul>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://novelsonline.org/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://novelsonline.org/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelsonline.org/stars",
+          "body": "<h1>Stars</h1><div class=\"novel-detail-item\"><h6>Author(s)</h6><div class=\"novel-detail-body\"><ul><li>Writer</li></ul></div></div><ul class=\"chapter-chs\"><li><a href=\"/stars/c1\">First</a></li></ul>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://novelsonline.org/stars/c1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://novelsonline.org/stars/c1"
+      },
+      "responses": [
+        {
+          "url": "https://novelsonline.org/stars/c1",
+          "body": "<div id=\"contentall\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

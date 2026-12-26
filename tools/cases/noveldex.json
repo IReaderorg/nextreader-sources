@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.noveldex",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.noveldex","name":"NovelDex","lang":"en","version":1,"base_urls":["https://noveldex.io"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"},{"id":"updated"},{"id":"trending"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"},{"kind":"select","id":"status"},{"kind":"select","id":"origin"},{"kind":"select","id":"genre"},{"kind":"select","id":"genre2"},{"kind":"select","id":"genre3"},{"kind":"select","id":"exgenre"},{"kind":"select","id":"tag"},{"kind":"select","id":"tag2"},{"kind":"select","id":"tag3"},{"kind":"select","id":"extag"},{"kind":"select","id":"ch_min"},{"kind":"select","id":"sale"}]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://noveldex.io/api/ai/series?page=1&limit=20&sort=latest&nsfw=exclude&type=novel","contentType":"application/json","body":"{\"data\":[{\"slug\":\"frost\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]},{\"slug\":\"frost\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]},{\"slug\":\"other\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}],\"is_nsfw\":true},{\"slug\":\"comic\",\"type\":\"comic\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]}],\"pagination\":{\"has_more\":true}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://noveldex.io/series/novel/frost","title":"Frost","cover_url":"https://noveldex.io/media/frost.png","author":"Aria"}],"has_next_page":true}}
+    },
+    {
+      "name": "combined-filters",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"sort","value":"Trending"},{"id":"genre","value":"Drama"},{"id":"genre2","value":"Martial Arts"},{"id":"exgenre","value":"Horror"},{"id":"tag","value":"Modern Day"},{"id":"extag","value":"Magic"},{"id":"origin","value":"Korean"},{"id":"status","value":"Ongoing"},{"id":"ch_min","value":"25"},{"id":"sale","value":"On sale"}]},
+      "responses": [{"url":"https://noveldex.io/api/ai/series?page=2&limit=20&sort=trending&nsfw=exclude&status=ONGOING&type=novel&origin=korean&genre=drama%2Cmartial-arts&exgenre=horror&tag=modern-day&extag=magic&ch_min=25&sale=true","contentType":"application/json","body":"{\"data\":[{\"slug\":\"frost\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]}],\"pagination\":{\"has_more\":false}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://noveldex.io/series/novel/frost","title":"Frost","cover_url":"https://noveldex.io/media/frost.png","author":"Aria"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[{"id":"genre","value":"Fantasy"},{"id":"tag","value":"Modern Day"},{"id":"exgenre","value":"Horror"},{"id":"status","value":"Ongoing"}]},
+      "responses": [{"url":"https://noveldex.io/api/ai/search?q=Moon%20%26%20Sky&limit=20&nsfw=exclude","contentType":"application/json","body":"{\"results\":[{\"slug\":\"frost\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]},{\"slug\":\"past\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"COMPLETED\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]},{\"slug\":\"future\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Fantasy\",\"Horror\"],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://noveldex.io/series/novel/frost","title":"Frost","cover_url":"https://noveldex.io/media/frost.png","author":"Aria"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://noveldex.io/series/novel/frost"},
+      "responses": [{"url":"https://noveldex.io/api/ai/series/frost?chapters=none","contentType":"application/json","body":"{\"slug\":\"frost\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}],\"description\":\"A long winter.\",\"url\":\"https://noveldex.io/series/novel/frost\"}"}],
+      "expect": {"kind":"book_details","details":{"key":"https://noveldex.io/series/novel/frost","title":"Frost","cover_url":"https://noveldex.io/media/frost.png","author":"Aria","genres":["Drama","Fantasy","Modern Day"],"description":"A long winter.","status":"Ongoing"}}
+    },
+    {
+      "name": "different-work",
+      "request": {"op":"book_details","book_key":"https://noveldex.io/series/novel/frost"},
+      "responses": [{"url":"https://noveldex.io/api/ai/series/frost?chapters=none","contentType":"application/json","body":"{\"slug\":\"other\",\"type\":\"novel\",\"title\":\"Frost\",\"cover_image\":\"/media/frost.png\",\"author\":\"Aria\",\"status\":\"ONGOING\",\"genres\":[\"Drama\",{\"name\":\"Fantasy\"}],\"tags\":[\"Drama\",{\"title\":\"Modern Day\"}]}"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "chapters-1",
+      "request": {"op":"chapters","book_key":"https://noveldex.io/series/novel/frost","page":1},
+      "responses": [{"url":"https://noveldex.io/api/ai/series/frost/chapters?page=1&limit=100&order=asc","contentType":"application/json","body":"{\"chapters\":[{\"is_free\":false,\"number\":1,\"title\":\"Paid\"},{\"number\":1.2,\"title\":\"Unspecified\"},{\"is_free\":true,\"number\":\"1.50\",\"published_at\":\"2024-01-01T00:00:00Z\"}],\"pagination\":{\"has_more\":true}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://noveldex.io/series/novel/frost/chapter/1.5","title":"Chapter 1.5","number":1.5,"date_upload":1704067200000}],"has_next_page":true}}
+    },
+    {
+      "name": "chapters-2",
+      "request": {"op":"chapters","book_key":"https://noveldex.io/series/novel/frost","page":2},
+      "responses": [{"url":"https://noveldex.io/api/ai/series/frost/chapters?page=2&limit=100&order=asc","contentType":"application/json","body":"{\"chapters\":[{\"is_free\":true,\"number\":2,\"url\":\"https://noveldex.io/series/novel/frost/chapter/2\",\"title\":\"Snow\"},{\"is_free\":true,\"number\":2,\"url\":\"https://noveldex.io/series/novel/frost/chapter/2\",\"title\":\"Again\"}],\"pagination\":{\"has_more\":false}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://noveldex.io/series/novel/frost/chapter/2","title":"Snow"}],"has_next_page":false}}
+    },
+    {
+      "name": "public-prose",
+      "request": {"op":"chapter_content","chapter_key":"https://noveldex.io/series/novel/frost/chapter/2"},
+      "responses": [{"url":"https://noveldex.io/series/novel/frost/chapter/2","body":"<head><link rel='canonical' href='https://noveldex.io/series/novel/frost/chapter/2'></head><article data-reader-flow><section data-chapter-number='1.5'><div data-reader-prose><p>Previous.</p></div></section><section data-chapter-number='2'><h1>Snow</h1><div data-reader-prose><p>Ice.</p></div><div data-reader-prose></div><div data-reader-prose><img src='/snow.jpg'><p>Thaw.</p></div><footer><p>Other</p></footer></section></article>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Ice."},{"kind":"image_url","url":"https://noveldex.io/snow.jpg"},{"kind":"text","text":"Thaw."}]}
+    },
+    {
+      "name": "no-public-chapter",
+      "request": {"op":"chapter_content","chapter_key":"https://noveldex.io/series/novel/frost/chapter/2"},
+      "responses": [{"url":"https://noveldex.io/series/novel/frost/chapter/2","body":"<head><link rel='canonical' href='https://noveldex.io/series/novel/frost/chapter/2'></head><article data-reader-flow><section data-chapter-number='1.5'><div data-reader-prose><p>Previous.</p></div></section></article>"}],
+      "expectError": "source.unsupported"
+    },
+    {
+      "name": "locked",
+      "request": {"op":"chapter_content","chapter_key":"https://noveldex.io/series/novel/frost/chapter/2"},
+      "responses": [{"url":"https://noveldex.io/series/novel/frost/chapter/2","body":"<head><link rel='canonical' href='https://noveldex.io/series/novel/frost/chapter/2'></head><article data-reader-flow><section data-chapter-number='1.5'><div data-reader-prose><p>Previous.</p></div></section><section data-chapter-number='2' data-locked='true'><div data-reader-prose><p>Preview.</p></div></section></article>"}],
+      "expectError": "source.subscription"
+    }
+  ]
+}

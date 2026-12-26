@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["1308104313510455836"]
+id = "org.nextreader.en.lunox"
+name = "Lunox"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://lunoxscans.com","https://api.lunoxscans.com"]
+cover_origins = ["https://media.lunoxscans.com"]
+description = "Read novels from Lunox."

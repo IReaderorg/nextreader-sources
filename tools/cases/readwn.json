@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.readwn",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.readwn","name":"Readwn.com","lang":"en","nsfw":false,"version":1,"base_urls":["https://www.readwn.com"],"supports_latest":false}}
+    },
+    {
+      "name": "trending",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://www.readwn.com/list/all/all-onclick-1.html","body":"<ul><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.readwn.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.readwn.com/covers/lantern.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "one-feed",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular","label":"Trending"}]}
+    },
+    {
+      "name": "title-search-only",
+      "request": {"op":"reader_filters","version":1},
+      "expect": {"kind":"reader_filters","filters":[]}
+    },
+    {
+      "name": "last-page",
+      "request": {"op":"book_list","listing_id":"popular","page":998},
+      "responses": [{"url":"https://www.readwn.com/list/all/all-onclick-998.html","body":"<ul><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.readwn.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.readwn.com/covers/lantern.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "title-search",
+      "request": {"op":"search","query":"A & B","page":1},
+      "responses": [{"method":"POST","url":"https://www.readwn.com/e/search/index.php","expectRequest":{"body":"show=title&tempid=1&tbname=news&keyboard=A+%26+B","headers":{"content-type":"application/x-www-form-urlencoded"},"cookie":false,"credential":"none"},"body":"<ul><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.readwn.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.readwn.com/covers/lantern.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://www.readwn.com/novel/test-lantern.html"},
+      "responses": [{"url":"https://www.readwn.com/novel/test-lantern.html","body":"<h1 class='novel-title'>Lantern</h1><figure class='cover'><img data-src='/covers/lantern.jpg'></figure><span itemprop='author'>Mira</span><div class='summary'>Lights on a pier.</div><div class='categories'><ul><li>Mystery</li><li>Adventure</li></ul></div><div class='header-stats'><span><strong>2</strong> Chapters</span><span>Ongoing</span></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://www.readwn.com/novel/test-lantern.html","title":"Lantern","author":"Mira","description":"Lights on a pier.","genres":["Mystery","Adventure"],"cover_url":"https://www.readwn.com/covers/lantern.jpg","status":"Ongoing"}}
+    },
+    {
+      "name": "numbered-catalog",
+      "request": {"op":"chapters","book_key":"https://www.readwn.com/novel/test-lantern.html","page":1},
+      "responses": [{"url":"https://www.readwn.com/novel/test-lantern.html","body":"<h1 class='novel-title'>Lantern</h1><figure class='cover'><img data-src='/covers/lantern.jpg'></figure><span itemprop='author'>Mira</span><div class='summary'>Lights on a pier.</div><div class='categories'><ul><li>Mystery</li><li>Adventure</li></ul></div><div class='header-stats'><span><strong>2</strong> Chapters</span><span>Ongoing</span></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.readwn.com/novel/test-lantern_1.html","title":"Chapter 1","number":1},{"key":"https://www.readwn.com/novel/test-lantern_2.html","title":"Chapter 2","number":2}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"chapter_content","chapter_key":"https://www.readwn.com/novel/test-lantern_1.html"},
+      "responses": [{"url":"https://www.readwn.com/novel/test-lantern_1.html","body":"<div class='titles'><h2>Dawn</h2></div><div class='chapter-content'><p>East</p><p>West</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Dawn"},{"kind":"text","text":"East"},{"kind":"text","text":"West"}]}
+    }
+  ]
+}

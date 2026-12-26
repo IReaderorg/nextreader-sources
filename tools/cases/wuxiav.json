@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.wuxiav",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.wuxiav","name":"WuxiaV","lang":"en","nsfw":false,"version":1,"base_urls":["https://www.wuxiav.com"],"supports_latest":false}}
+    },
+    {
+      "name": "trending",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://www.wuxiav.com/list/all/all-onclick-1.html","body":"<ul><li class='novel-item'><a href='/novel/test-lantern.html'><div class='novel-cover'><img src='/empty.gif' data-src='/covers/lantern.jpg'></div><h4>Lantern</h4></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.wuxiav.com/novel/test-lantern.html","title":"Lantern","cover_url":"https://www.wuxiav.com/covers/lantern.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "ordered-picture",
+      "request": {"op":"reader_chapter","version":1,"chapter_key":"https://www.wuxiav.com/novel/test-lantern_2.html"},
+      "responses": [{"url":"https://www.wuxiav.com/novel/test-lantern_2.html","body":"<div class='chapter-content'><p>Bird<img alt='Wing' src='/images/bird.png'>Sky</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"Bird\n\nSky","images":[{"sequence":1,"textOffset":4,"alt":"Wing"}]}
+    },
+    {
+      "name": "non-chapter",
+      "request": {"op":"chapter_content","chapter_key":"https://www.wuxiav.com/novel/test-lantern.html"},
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

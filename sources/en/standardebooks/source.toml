@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["3721845692038715349"]
+id = "org.nextreader.en.standardebooks"
+name = "Standard Ebooks"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://standardebooks.org"]
+cover_origins = []
+description = "Standard Ebooks"

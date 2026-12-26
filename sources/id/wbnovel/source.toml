@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["51"]
+id = "org.nextreader.id.wbnovel"
+name = "WbNovel"
+lang = "id"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://wbnovel.com"]
+cover_origins = []
+description = "Novel bahasa Indonesia dari WbNovel."

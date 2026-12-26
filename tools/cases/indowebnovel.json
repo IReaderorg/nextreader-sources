@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "org.nextreader.id.indowebnovel",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.id.indowebnovel","name":"IndoWebNovel","lang":"id","version":1,"base_urls":["https://indowebnovel.id"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://indowebnovel.id/page/1/","body":"<div class='flexbox3'><div class='flexbox3-item'><a href='/series/port/' title='Pelabuhan'><img src='/port.jpg'></a></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://indowebnovel.id/series/port/","title":"Pelabuhan","cover_url":"https://indowebnovel.id/port.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://indowebnovel.id/page/1/?s=Moon%20%26%20Sky","body":"<div class='flexbox2'><div class='flexbox2-item'><a href='/series/port/' title='Pelabuhan'><img src='/port.jpg'></a></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://indowebnovel.id/series/port/","title":"Pelabuhan","cover_url":"https://indowebnovel.id/port.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://indowebnovel.id/series/port/"},
+      "responses": [{"url":"https://indowebnovel.id/series/port/","body":"<div class='series-title'><h2>Pelabuhan</h2></div><div class='series-thumb'><img src='/port.jpg'></div><div class='series-synops'><p>Fajar</p></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://indowebnovel.id/series/port/","title":"Pelabuhan","cover_url":"https://indowebnovel.id/port.jpg","description":"Fajar"}}
+    },
+    {
+      "name": "oldest-first",
+      "request": {"op":"chapters","book_key":"https://indowebnovel.id/series/port/","page":1},
+      "responses": [{"url":"https://indowebnovel.id/series/port/","body":"<ul class='series-chapter'><li><div class='flexch-infoz'><a href='https://indowebnovel.id/series/port/2/' title='II'>II</a><a href='https://indowebnovel.id/series/port/1/' title='I'>I</a><a href='https://indowebnovel.id/series/port/1/' title='I'>I</a></div></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://indowebnovel.id/series/port/1/","title":"I"},{"key":"https://indowebnovel.id/series/port/2/","title":"II"}],"has_next_page":false}}
+    },
+    {
+      "name": "mixed-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://indowebnovel.id/series/port/1/"},
+      "responses": [{"url":"https://indowebnovel.id/series/port/1/","body":"<div class='readersss'><p>Fajar</p><img src='/map.jpg'><div class='ads'><p>Ad</p></div><p>Pelabuhan</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Fajar"},{"kind":"image_url","url":"https://indowebnovel.id/map.jpg"},{"kind":"text","text":"Pelabuhan"}]}
+    },
+    {
+      "name": "missing-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://indowebnovel.id/series/port/1/"},
+      "responses": [{"url":"https://indowebnovel.id/series/port/1/","body":"<div>Empty</div>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

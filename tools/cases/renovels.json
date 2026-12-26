@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ru.renovels",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ru.renovels","name":"Renovels","lang":"ru","version":1,"base_urls":["https://renovels.org"],"nsfw":true,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "rating",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://renovels.org/api/v2/search/catalog/?count=30&ordering=-rating&page=1","contentType":"application/json","body":"{\"results\":[{\"main_name\":\"Волна\",\"dir\":\"volna\",\"cover\":{\"mid\":\"/media/vod.jpg\"}}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://renovels.org/api/titles/volna","title":"Волна","cover_url":"https://renovels.org/media/vod.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "views",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"sort","value":"Просмотры"}]},
+      "responses": [{"url":"https://renovels.org/api/v2/search/catalog/?count=30&ordering=-views&page=2","contentType":"application/json","body":"{\"results\":[{\"main_name\":\"Волна\",\"dir\":\"volna\",\"cover\":{\"mid\":\"/media/vod.jpg\"}}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://renovels.org/api/titles/volna","title":"Волна","cover_url":"https://renovels.org/media/vod.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://renovels.org/api/v2/search/?query=Moon+%26+Sky&count=100&field=titles&page=1","contentType":"application/json","body":"{\"results\":[{\"main_name\":\"Волна\",\"dir\":\"volna\",\"cover\":{\"mid\":\"/media/vod.jpg\"}}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://renovels.org/api/titles/volna","title":"Волна","cover_url":"https://renovels.org/media/vod.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://renovels.org/api/titles/volna"},
+      "responses": [{"url":"https://renovels.org/api/titles/volna","contentType":"application/json","body":"{\"content\":{\"main_name\":\"Волна\",\"dir\":\"volna\",\"cover\":{\"mid\":\"vod.jpg\"},\"status\":{\"name\":\"Продолжается\"},\"categories\":[{\"name\":\"Проза\"}]}}"}],
+      "expect": {"kind":"book_details","details":{"key":"https://renovels.org/api/titles/volna","title":"Волна","cover_url":"https://renovels.org/media/vod.jpg","status":"Ongoing","genres":["Проза"]}}
+    },
+    {
+      "name": "free-before-locked",
+      "request": {"op":"chapters","book_key":"https://renovels.org/api/titles/volna","page":1},
+      "responses": [{"url":"https://renovels.org/api/titles/volna","contentType":"application/json","body":"{\"content\":{\"dir\":\"volna\",\"branches\":[{\"id\":7,\"count_chapters\":200}]}}"},{"url":"https://renovels.org/api/titles/chapters/?branch_id=7&ordering=index&user_data=1&count=100&page=1","contentType":"application/json","body":"{\"content\":[{\"id\":23,\"tome\":1,\"chapter\":\"3\",\"name\":\"Луна\",\"is_paid\":false},{\"id\":24,\"is_paid\":true},{\"id\":25,\"is_paid\":false}]}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://renovels.org/api/titles/volna/23","title":"Том 1 Глава 3 Луна"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://renovels.org/api/titles/volna/23"},
+      "responses": [{"url":"https://renovels.org/api/v2/titles/chapters/23","contentType":"application/json","body":"{\"content\":\"<p>Море.</p><img src='/media/vod.jpg'>\"}"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Море."},{"kind":"image_url","url":"https://renovels.org/media/vod.jpg"}]}
+    },
+    {
+      "name": "locked",
+      "request": {"op":"chapter_content","chapter_key":"https://renovels.org/api/titles/volna/23"},
+      "responses": [{"url":"https://renovels.org/api/v2/titles/chapters/23","contentType":"application/json","body":"{\"is_paid\":true}"}],
+      "expectError": "source.subscription"
+    }
+  ]
+}

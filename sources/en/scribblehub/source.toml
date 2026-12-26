@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["30"]
+id = "org.nextreader.en.scribblehub"
+name = "ScribbleHub"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.scribblehub.com"]
+cover_origins = ["https://cdn.scribblehub.com"]
+description = "Reads English web novels from ScribbleHub."

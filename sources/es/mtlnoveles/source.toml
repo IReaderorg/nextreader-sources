@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8"]
+id = "org.nextreader.es.mtlnoveles"
+name = "MTLNovel Español"
+lang = "es"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://es.mtlnovel.com"]
+cover_origins = ["https://www.mtlnovels.com"]
+description = "Novelas traducidas automáticamente al español en MTLNovel."

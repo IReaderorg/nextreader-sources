@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.novelhall",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.novelhall",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://novelhall.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelhall.com/all2022-1.html",
+          "body": "<li class=\"btm\"><a href=\"/stars/\">Stars</a></li>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novelhall.com/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelhall.com/index.php?s=so&module=book&keyword=Stars",
+          "body": "<table><tr><td>1</td><td><a href=\"/stars/\">Stars</a></td></tr></table>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novelhall.com/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://novelhall.com/stars/"
+      },
+      "responses": [
+        {
+          "url": "https://novelhall.com/stars/",
+          "body": "<div class=\"book-info\"><h1>Stars</h1></div><div class=\"total\"><span>Author：Writer</span><span>Status：Active</span></div><div id=\"morelist\"><ul><li><a href=\"/stars/1.html\">First</a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://novelhall.com/stars/",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://novelhall.com/stars/",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelhall.com/stars/",
+          "body": "<div class=\"book-info\"><h1>Stars</h1></div><div class=\"total\"><span>Author：Writer</span><span>Status：Active</span></div><div id=\"morelist\"><ul><li><a href=\"/stars/1.html\">First</a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://novelhall.com/stars/1.html",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://novelhall.com/stars/1.html"
+      },
+      "responses": [
+        {
+          "url": "https://novelhall.com/stars/1.html",
+          "body": "<div id=\"htmlContent\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

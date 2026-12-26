@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.tr.novelokur",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.tr.novelokur","name":"Novel Okur","lang":"tr","version":1,"base_urls":["https://novelokur.com.tr"],"nsfw":true,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "archive",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://novelokur.com.tr/novel/","body":"<a class='novel-card-horizontal' href='/novel/yel/'><span class='title'>Yel</span><div class='cover'><img src='/yel.jpg'></div></a><div id='novel-grid' data-max-pages='2'></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelokur.com.tr/novel/yel/","title":"Yel","cover_url":"https://novelokur.com.tr/yel.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://novelokur.com.tr/novel/?search=Moon%20%26%20Sky","body":"<a class='novel-card-horizontal' href='/novel/yel/'><span class='title'>Yel</span><div class='cover'><img src='/yel.jpg'></div></a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelokur.com.tr/novel/yel/","title":"Yel","cover_url":"https://novelokur.com.tr/yel.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "archive-page-2",
+      "request": {"op":"book_list","listing_id":"latest","page":2,"filters":[]},
+      "responses": [{"url":"https://novelokur.com.tr/novel/","body":"<script>formData.append(\"nonce\", \"synthetic\")</script>"},{"method":"POST","url":"https://novelokur.com.tr/wp-admin/admin-ajax.php","contentType":"application/json","body":"{\"success\":true,\"data\":{\"current_page\":2,\"max_pages\":2,\"html\":\"<a class='novel-card-horizontal' href='/novel/yel/'><span class='title'>Yel</span><div class='cover'><img src='/yel.jpg'></div></a>\"}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelokur.com.tr/novel/yel/","title":"Yel","cover_url":"https://novelokur.com.tr/yel.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://novelokur.com.tr/novel/yel/"},
+      "responses": [{"url":"https://novelokur.com.tr/novel/yel/","body":"<h1 class='novel-title'>Yel</h1><div class='novel-cover'><img src='/yel.jpg'></div><div class='status-badge'>Devam Ediyor</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://novelokur.com.tr/novel/yel/","title":"Yel","cover_url":"https://novelokur.com.tr/yel.jpg","status":"Ongoing"}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://novelokur.com.tr/novel/yel/","page":1},
+      "responses": [{"url":"https://novelokur.com.tr/novel/yel/","body":"<div class='chapter-list'><a class='chapter-item locked' href='/chapter/yel-2/'><span class='chapter-title'>Bölüm 2</span></a><a class='chapter-item' href='https://novelokur.com.tr/chapter/yel-1/'><span class='chapter-title'>Bölüm 1</span></a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novelokur.com.tr/chapter/yel-1/","title":"Bölüm 1"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://novelokur.com.tr/chapter/yel-1/"},
+      "responses": [{"url":"https://novelokur.com.tr/chapter/yel-1/","body":"<article id='chapterContent'><p>Kıyı.</p><img src='/yel.jpg'></article>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Kıyı."},{"kind":"image_url","url":"https://novelokur.com.tr/yel.jpg"}]}
+    },
+    {
+      "name": "unavailable",
+      "request": {"op":"chapters","book_key":"https://novelokur.com.tr/novel/yel/","page":1},
+      "responses": [{"url":"https://novelokur.com.tr/novel/yel/","body":"<main></main>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.divinedaolibrary",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.divinedaolibrary",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://www.divinedaolibrary.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "all",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://www.divinedaolibrary.com/novels",
+          "body": "<div class='entry-content'><ul><li><a href='/stars/'>Stars</a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://www.divinedaolibrary.com/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://www.divinedaolibrary.com/novels",
+          "body": "<div class='entry-content'><ul><li><a href='/stars/'>Stars</a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://www.divinedaolibrary.com/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://www.divinedaolibrary.com/stars"
+      },
+      "responses": [
+        {
+          "url": "https://www.divinedaolibrary.com/wp-json/wp/v2/pages?slug=stars",
+          "body": "[{\"title\":{\"rendered\":\"Stars\"},\"content\":{\"rendered\":\"<ul><li><span><a href='/stars-one/'>First</a></span></li></ul>\"}}]",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://www.divinedaolibrary.com/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://www.divinedaolibrary.com/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://www.divinedaolibrary.com/wp-json/wp/v2/pages?slug=stars",
+          "body": "[{\"title\":{\"rendered\":\"Stars\"},\"content\":{\"rendered\":\"<ul><li><span><a href='/stars-one/'>First</a></span></li></ul>\"}}]",
+          "contentType": "application/json"
+        },
+        {
+          "url": "https://www.divinedaolibrary.com/wp-json/wp/v2/categories?slug=stars",
+          "body": "[{\"id\":2}]",
+          "contentType": "application/json"
+        },
+        {
+          "url": "https://www.divinedaolibrary.com/wp-json/wp/v2/posts?categories=2&per_page=1",
+          "body": "[{\"slug\":\"stars-one\"}]",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://www.divinedaolibrary.com/stars-one",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://www.divinedaolibrary.com/stars-one"
+      },
+      "responses": [
+        {
+          "url": "https://www.divinedaolibrary.com/wp-json/wp/v2/posts?slug=stars-one",
+          "body": "[{\"title\":{\"rendered\":\"Morning\"},\"content\":{\"rendered\":\"<p>Text</p>\"}}]",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

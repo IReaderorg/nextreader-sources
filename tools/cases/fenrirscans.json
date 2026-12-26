@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.tr.fenrirscans",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.tr.fenrirscans","name":"Fenrir Scans","lang":"tr","version":1,"base_urls":["https://fenrirscans.com"],"nsfw":true,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "archive",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://fenrirscans.com/novel/","body":"<div class='novel-card-dark'><div class='novel-card-title-dark'><a href='/novel/yel/'>Yel</a></div><div class='novel-card-cover-dark'><img src='/yel.jpg'></div></div><a class='next-page'>2</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://fenrirscans.com/novel/yel/","title":"Yel","cover_url":"https://fenrirscans.com/yel.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://fenrirscans.com/novel/","body":"<script>starlab_ajax = {\"nonce\":\"synthetic\"}</script>"},{"method":"POST","url":"https://fenrirscans.com/wp-admin/admin-ajax.php","contentType":"application/json","body":"{\"success\":true,\"data\":{\"current_page\":1,\"max_pages\":1,\"html\":\"<div class='novel-card-dark'><div class='novel-card-title-dark'><a href='/novel/yel/'>Yel</a></div><div class='novel-card-cover-dark'><img src='/yel.jpg'></div></div>\"}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://fenrirscans.com/novel/yel/","title":"Yel","cover_url":"https://fenrirscans.com/yel.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://fenrirscans.com/novel/yel/"},
+      "responses": [{"url":"https://fenrirscans.com/novel/yel/","body":"<h1 class='novel-title-main'>Yel</h1><div class='novel-cover-large'><img src='/yel.jpg'></div><div class='status-badge'>Devam Ediyor</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://fenrirscans.com/novel/yel/","title":"Yel","cover_url":"https://fenrirscans.com/yel.jpg","status":"Ongoing"}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://fenrirscans.com/novel/yel/","page":1},
+      "responses": [{"url":"https://fenrirscans.com/novel/yel/","body":"<div class='chapters-list'><a class='chapter-title-link' href='https://fenrirscans.com/chapter/yel-1/'>Bölüm 1</a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://fenrirscans.com/chapter/yel-1/","title":"Bölüm 1"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapters-api",
+      "request": {"op":"chapters","book_key":"https://fenrirscans.com/novel/yel/","page":1},
+      "responses": [{"url":"https://fenrirscans.com/novel/yel/","body":"<script>starlab_ajax = {\"nonce\":\"synthetic\"}</script><div class='chapters-pagination-nav' data-novel-id='23'></div><div class='chapters-list'><a class='chapter-title-link' href='https://fenrirscans.com/chapter/yel-1/'>Bölüm 1</a></div>"},{"method":"POST","url":"https://fenrirscans.com/wp-admin/admin-ajax.php","contentType":"application/json","body":"{\"success\":true,\"data\":{\"current_page\":1,\"total_pages\":2,\"chapters\":[{\"value\":\"https://fenrirscans.com/chapter/yel-1/\",\"text\":\"Bölüm 1\"}]}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://fenrirscans.com/chapter/yel-1/","title":"Bölüm 1"}],"has_next_page":true}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://fenrirscans.com/chapter/yel-1/"},
+      "responses": [{"url":"https://fenrirscans.com/chapter/yel-1/","body":"<div id='htmlContent'><p>Kıyı.</p><img src='/yel.jpg'></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Kıyı."},{"kind":"image_url","url":"https://fenrirscans.com/yel.jpg"}]}
+    },
+    {
+      "name": "unavailable",
+      "request": {"op":"chapters","book_key":"https://fenrirscans.com/novel/yel/","page":1},
+      "responses": [{"url":"https://fenrirscans.com/novel/yel/","body":"<main></main>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

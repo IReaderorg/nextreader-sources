@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["5790249646776885579"]
+id = "org.nextreader.en.myboxnovel"
+name = "MyBoxNovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://myboxnovel.com"]
+cover_origins = []
+description = "Read novels from MyBoxNovel."

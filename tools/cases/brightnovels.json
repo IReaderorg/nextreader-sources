@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.brightnovels",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.brightnovels",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://brightnovels.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "series",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://brightnovels.com/series?page=1",
+          "body": "<div id='app' data-page='{\"props\":{\"seriesList\":{\"data\":[{\"slug\":\"stars\",\"title\":\"Stars\"}]}}}'></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://brightnovels.com/series/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://brightnovels.com/series?page=1&search=Stars",
+          "body": "<div id='app' data-page='{\"props\":{\"seriesList\":{\"data\":[{\"slug\":\"stars\",\"title\":\"Stars\"}]}}}'></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://brightnovels.com/series/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://brightnovels.com/series/stars"
+      },
+      "responses": [
+        {
+          "url": "https://brightnovels.com/series/stars",
+          "body": "<div id='app' data-page='{\"props\":{\"series\":{\"slug\":\"stars\",\"title\":\"Stars\"}}}'></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://brightnovels.com/series/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://brightnovels.com/series/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://brightnovels.com/series/stars/chapters/free",
+          "body": "{\"chapters\":[{\"is_premium\":true,\"slug\":\"paid\"},{\"slug\":\"one\",\"name\":\"First\"}]}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://brightnovels.com/series/stars/one",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://brightnovels.com/series/stars/one"
+      },
+      "responses": [
+        {
+          "url": "https://brightnovels.com/series/stars/one",
+          "body": "<div id='app' data-page='{\"props\":{\"isUnlocked\":true,\"chapter\":{\"content\":\"<p>Morning</p>\"}}}'></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locked",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://brightnovels.com/series/stars/one"
+      },
+      "responses": [
+        {
+          "url": "https://brightnovels.com/series/stars/one",
+          "body": "<div id='app' data-page='{\"props\":{\"isUnlocked\":false}}'></div>"
+        }
+      ],
+      "expectError": "source.subscription"
+    }
+  ]
+}

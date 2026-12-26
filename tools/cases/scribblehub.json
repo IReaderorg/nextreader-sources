@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.scribblehub",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.scribblehub","name":"ScribbleHub","version":1,"lang":"en","nsfw":false,"base_urls":["https://www.scribblehub.com"],"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"}]}
+    },
+    {
+      "name": "sort",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort","options":["Popular","Latest"]}]}
+    },
+    {
+      "name": "select-latest",
+      "request": {"op":"reader_filters","version":1,"selected":[{"id":"sort","value":"Latest"}]},
+      "expect": {"kind":"reader_filters","filters":[{"id":"sort","options":["Popular","Latest"]}],"selected":[{"id":"sort","value":"Latest"}]}
+    },
+    {
+      "name": "rankings",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://www.scribblehub.com/series-ranking/?sort=1&order=4&pg=1","body":"<div class='search_main_box'><div class='search_img'><img src='https://cdn.scribblehub.com/images/3714.png'></div><div class='search_title'><a href='https://www.scribblehub.com/series/3714/lantern/'>Lantern</a></div></div><a href='?pg=2&amp;order=4&amp;sort=1'>Next</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.scribblehub.com/series/3714/lantern/","title":"Lantern","cover_url":"https://cdn.scribblehub.com/images/3714.png"}],"has_next_page":true}}
+    },
+    {
+      "name": "latest-rows",
+      "request": {"op":"book_list","listing_id":"latest","page":2},
+      "responses": [{"url":"https://www.scribblehub.com/?pg=2","body":"<table><tr class='toc_w'><td><img data-src='https://cdn.scribblehub.com/images/3714.png'><a class='fp_title' title='Lantern' href='/series/3714/lantern/'>Lan…</a></td></tr></table><a href='/?pg=1'>Previous</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.scribblehub.com/series/3714/lantern/","title":"Lantern","cover_url":"https://cdn.scribblehub.com/images/3714.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "sort-overrides-listing",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[{"id":"sort","value":"Latest"}]},
+      "responses": [{"url":"https://www.scribblehub.com/?pg=1","body":"<table><tr class='toc_w'><td><img data-src='https://cdn.scribblehub.com/images/3714.png'><a class='fp_title' title='Lantern' href='/series/3714/lantern/'>Lan…</a></td></tr></table><a href='/?pg=2'>Next</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.scribblehub.com/series/3714/lantern/","title":"Lantern","cover_url":"https://cdn.scribblehub.com/images/3714.png"}],"has_next_page":true}}
+    },
+    {
+      "name": "title-search",
+      "request": {"op":"search","query":"A & B","page":1,"filters":[{"id":"sort","value":"Latest"}]},
+      "responses": [{"url":"https://www.scribblehub.com/?s=A%20%26%20B&post_type=fictionposts","body":"<div class='search_main_box'><div class='search_img'><img src='https://cdn.scribblehub.com/images/3714.png'></div><div class='search_title'><a href='https://www.scribblehub.com/series/3714/lantern/'>Lantern</a></div></div><a href='/?pg=2'>Home</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.scribblehub.com/series/3714/lantern/","title":"Lantern","cover_url":"https://cdn.scribblehub.com/images/3714.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://www.scribblehub.com/series/3714/lantern/"},
+      "responses": [{"url":"https://www.scribblehub.com/series/3714/lantern/","body":"<div class='fic_title'>Lantern</div><div class='fic_image'><img src='https://cdn.scribblehub.com/images/3714.png'></div><span class='auth_name_fic'>Eli</span><div class='wi_fic_desc'>A port at dusk.</div><span class='wi_fic_genre'><span>Mystery</span></span><span class='rnd_stats'>72</span><span class='rnd_stats'>Ongoing</span>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://www.scribblehub.com/series/3714/lantern/","title":"Lantern","author":"Eli","status":"Ongoing","cover_url":"https://cdn.scribblehub.com/images/3714.png","genres":["Mystery"],"description":"A port at dusk."}}
+    },
+    {
+      "name": "reader-approved-details",
+      "request": {"op":"page","version":1,"action":"book_details","book_key":"https://www.scribblehub.com/series/3714/lantern/","url":"https://www.scribblehub.com/series/3714/lantern/","html":"<div class='fic_title'>Lantern</div><div class='fic_image'><img src='https://cdn.scribblehub.com/images/3714.png'></div><span class='auth_name_fic'>Eli</span><div class='wi_fic_desc'>A port at dusk.</div><span class='wi_fic_genre'><span>Mystery</span></span><span class='rnd_stats'>72</span><span class='rnd_stats'>Ongoing</span>"},
+      "expect": {"kind":"book_details","details":{"key":"https://www.scribblehub.com/series/3714/lantern/","title":"Lantern","author":"Eli","status":"Ongoing","cover_url":"https://cdn.scribblehub.com/images/3714.png","genres":["Mystery"],"description":"A port at dusk."}}
+    },
+    {
+      "name": "release-form-and-reading-order",
+      "request": {"op":"chapters","book_key":"https://www.scribblehub.com/series/3714/lantern/","page":1},
+      "responses": [{"method":"POST","url":"https://www.scribblehub.com/wp-admin/admin-ajax.php","expectRequest":{"headers":{"content-type":"application/x-www-form-urlencoded"},"body":"action=wi_getreleases_pagination&pagenum=-1&mypostid=3714","cookie":false,"credential":"none"},"body":"<ol class='toc_ol'><li><a href='https://www.scribblehub.com/read/3714-lantern/chapter/8912/'>Dusk</a></li><li><a href='/read/3714-lantern/chapter/8911/'>Dawn</a></li></ol>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.scribblehub.com/read/3714-lantern/chapter/8911/","title":"Dawn"},{"key":"https://www.scribblehub.com/read/3714-lantern/chapter/8912/","title":"Dusk"}],"has_next_page":false}}
+    },
+    {
+      "name": "whole-catalog",
+      "request": {"op":"reader_catalog","version":1,"book_key":"https://www.scribblehub.com/series/3714/lantern/"},
+      "responses": [{"url":"https://www.scribblehub.com/series/3714/lantern/","body":"<div class='fic_title'>Lantern</div><div class='fic_image'><img src='https://cdn.scribblehub.com/images/3714.png'></div><span class='auth_name_fic'>Eli</span><div class='wi_fic_desc'>A port at dusk.</div><span class='wi_fic_genre'><span>Mystery</span></span><span class='rnd_stats'>72</span><span class='rnd_stats'>Ongoing</span>"},{"method":"POST","url":"https://www.scribblehub.com/wp-admin/admin-ajax.php","expectRequest":{"headers":{"content-type":"application/x-www-form-urlencoded"},"body":"action=wi_getreleases_pagination&pagenum=-1&mypostid=3714","cookie":false,"credential":"none"},"body":"<ol class='toc_ol'><li><a href='https://www.scribblehub.com/read/3714-lantern/chapter/8912/'>Dusk</a></li><li><a href='/read/3714-lantern/chapter/8911/'>Dawn</a></li></ol>"}],
+      "expect": {"kind":"reader_catalog","publicationStatus":1,"pageCount":1,"chapterCount":2,"chapters":[{"url":"https://www.scribblehub.com/read/3714-lantern/chapter/8911/","title":"Dawn"},{"url":"https://www.scribblehub.com/read/3714-lantern/chapter/8912/","title":"Dusk"}]}
+    },
+    {
+      "name": "different-series",
+      "request": {"op":"chapters","book_key":"https://www.scribblehub.com/series/3714/lantern/"},
+      "responses": [{"method":"POST","url":"https://www.scribblehub.com/wp-admin/admin-ajax.php","expectRequest":{"headers":{"content-type":"application/x-www-form-urlencoded"},"body":"action=wi_getreleases_pagination&pagenum=-1&mypostid=3714","cookie":false,"credential":"none"},"body":"<ol class='toc_ol'><li><a href='https://www.scribblehub.com/read/3715-other/chapter/8912/'>Dusk</a></li><li><a href='/read/3714-lantern/chapter/8911/'>Dawn</a></li></ol>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "invalid-series-key",
+      "request": {"op":"chapters","book_key":"https://www.scribblehub.com/series/42&another=1/slug/"},
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "no-releases",
+      "request": {"op":"chapters","book_key":"https://www.scribblehub.com/series/3714/lantern/"},
+      "responses": [{"method":"POST","url":"https://www.scribblehub.com/wp-admin/admin-ajax.php","expectRequest":{"headers":{"content-type":"application/x-www-form-urlencoded"},"body":"action=wi_getreleases_pagination&pagenum=-1&mypostid=3714","cookie":false,"credential":"none"},"body":"<p>Unavailable</p>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "chapter-heading-and-image",
+      "request": {"op":"chapter_content","chapter_key":"https://www.scribblehub.com/read/3714-lantern/chapter/8911/"},
+      "responses": [{"url":"https://www.scribblehub.com/read/3714-lantern/chapter/8911/","body":"<div class='chapter-title'>Dawn</div><div class='chp_raw'><p>Dock</p><p><img src='/images/lantern.jpg' alt='Lamp'></p><p>Sky</p></div><footer>Unused</footer>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Dawn"},{"kind":"text","text":"Dock"},{"kind":"image_url","url":"https://www.scribblehub.com/images/lantern.jpg","alt":"Lamp"},{"kind":"text","text":"Sky"}]}
+    },
+    {
+      "name": "reader-placement",
+      "request": {"op":"reader_chapter","version":1,"chapter_key":"https://www.scribblehub.com/read/3714-lantern/chapter/8911/"},
+      "responses": [{"url":"https://www.scribblehub.com/read/3714-lantern/chapter/8911/","body":"<div class='chapter-title'>Dawn</div><div class='chp_raw'><p>Dock</p><p><img src='/images/lantern.jpg' alt='Lamp'></p><p>Sky</p></div><footer>Unused</footer>"}],
+      "expect": {"kind":"reader_chapter","text":"Dawn\n\nDock\n\nSky","images":[{"sequence":2,"textOffset":10,"alt":"Lamp"}]}
+    },
+    {
+      "name": "missing-body",
+      "request": {"op":"chapter_content","chapter_key":"https://www.scribblehub.com/read/3714-lantern/chapter/8912/"},
+      "responses": [{"url":"https://www.scribblehub.com/read/3714-lantern/chapter/8912/","body":"<div class='chapter-title'>Dusk</div>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

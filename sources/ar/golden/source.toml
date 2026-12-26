@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8229659245461031498"]
+id = "org.nextreader.ar.golden"
+name = "Golden"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://golden.rest"]
+cover_origins = []
+description = "روايات جولدن"

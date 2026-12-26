@@ -5,6 +5,8 @@
 //! POST also requires host.http.write v1 and an explicit host grant.
 #[path = "templates_api.rs"]
 pub mod api;
+#[path = "templates_extractor.rs"]
+pub mod extractor;
 #[path = "templates_feed.rs"]
 pub mod feed;
 #[path = "templates_html.rs"]

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["42"]
+id = "org.nextreader.ar.sunovels"
+name = "Sunovels"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://sunovels.com"]
+cover_origins = []
+description = "روايات عربية مترجمة"

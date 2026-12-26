@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["44"]
+id = "org.nextreader.en.webnovelsite"
+name = "Web Novel Site"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://webnovel.site"]
+cover_origins = []
+description = "Web Novel Site"

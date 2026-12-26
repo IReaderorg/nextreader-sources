@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["7953088418839296694"]
+id = "org.nextreader.ar.seanovel"
+name = "SeaNovel"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://seanovel.org"]
+cover_origins = []
+description = "بحر الروايات"

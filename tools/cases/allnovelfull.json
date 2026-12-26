@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.allnovelfull",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.allnovelfull",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://novgo.net"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novgo.net/most-popular",
+          "body": "<div class='ul-list1'><div class='li-row'><div class='txt'><h3><a href='https://allnovelfull.com/novel/stars'>Stars</a></h3></div></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novgo.net/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novgo.net/search?keyword=Stars",
+          "body": "<div class='ul-list1'><div class='li-row'><div class='txt'><h3><a href='https://allnovelfull.com/novel/stars'>Stars</a></h3></div></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novgo.net/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://novgo.net/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://novgo.net/novel/stars",
+          "body": "<div class='m-desc'><h1 class='tit'>Stars</h1></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://novgo.net/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://novgo.net/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novgo.net/novel/stars",
+          "body": "<div class='m-newest2'><ul class='ul-list5'><li><a href='/novel/stars/1'>First</a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://novgo.net/novel/stars/1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://novgo.net/novel/stars/1"
+      },
+      "responses": [
+        {
+          "url": "https://novgo.net/novel/stars/1",
+          "body": "<div id='chapter-content'><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

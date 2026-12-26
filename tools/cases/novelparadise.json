@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.novelparadise",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.novelparadise","name":"NovelParadise","version":1,"lang":"ar","nsfw":false,"base_urls":["https://www.novelsparadise.site"]}}
+    },
+    {
+      "name": "completed",
+      "request": {"op":"book_list","listing_id":"completed","page":1,"filters":[]},
+      "responses": [{"url":"https://www.novelsparadise.site/np-light/series-list/","body":"<article><a class=\"series-card-main\" href=\"/np-light/series/harbor/\"><h3>المرفأ ٤.٢</h3></a><span class=\"series-status-badge\">مكتملة</span></article><article><a class=\"series-card-main\" href=\"/np-light/series/harbor-new\"><h3>الصباح</h3></a></article>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.novelsparadise.site/np-light/series/harbor","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://www.novelsparadise.site/np-light/series/harbor","page":1},
+      "responses": [{"url":"https://www.novelsparadise.site/np-light/series/harbor","body":"<section class=\"chapter-list\"><a href=\"chapter-2/\">الفصل ٢</a><a href=\"chapter-1/\">الفصل ١</a></section>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.novelsparadise.site/np-light/series/harbor/chapter-1/","title":"الفصل 1"},{"key":"https://www.novelsparadise.site/np-light/series/harbor/chapter-2/","title":"الفصل 2"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://www.novelsparadise.site/np-light/series/harbor/chapter-1/","version":1},
+      "responses": [{"url":"https://www.novelsparadise.site/np-light/series/harbor/chapter-1/","body":"<div class=\"chapter-content\"><p>عدنا إلى المرفأ.</p><div class=\"ads\">إعلان</div></div>"}],
+      "expect": {"kind":"reader_chapter","text":"عدنا إلى المرفأ.","images":[]}
+    },
+    {
+      "name": "verification-required",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://www.novelsparadise.site/np-light/series-list/","body":"<title>Just a moment...</title>"}],
+      "expectError": "source.verification"
+    }
+  ]
+}

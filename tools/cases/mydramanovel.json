@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.mydramanovel",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.mydramanovel",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://mydramanovel.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "novels",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://mydramanovel.com/novels/",
+          "body": "<div class=\"td-ct-wrap\"><a class=\"td-ct-item\" href=\"/stars/\"><span class=\"td-ct-item-name\">Stars</span></a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://mydramanovel.com/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://mydramanovel.com/novels/",
+          "body": "<div class=\"td-ct-wrap\"><a class=\"td-ct-item\" href=\"/stars/\"><span class=\"td-ct-item-name\">Stars</span></a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://mydramanovel.com/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://mydramanovel.com/stars/"
+      },
+      "responses": [
+        {
+          "url": "https://mydramanovel.com/stars/",
+          "body": "<h1 class=\"tdb-title-text\">Stars</h1><div class=\"tdb_category_description\"><p>Author: Writer</p></div><div class=\"td-big-grid-flex\"><h2 class=\"entry-title\"><a href=\"/stars/1/\">First</a></h2></div><div class=\"page-nav\"><a aria-label=\"next-page\" href=\"/stars/page/2/\">Next</a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://mydramanovel.com/stars/",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://mydramanovel.com/stars/",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://mydramanovel.com/stars/",
+          "body": "<h1 class=\"tdb-title-text\">Stars</h1><div class=\"tdb_category_description\"><p>Author: Writer</p></div><div class=\"td-big-grid-flex\"><h2 class=\"entry-title\"><a href=\"/stars/1/\">First</a></h2></div><div class=\"page-nav\"><a aria-label=\"next-page\" href=\"/stars/page/2/\">Next</a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://mydramanovel.com/stars/1/",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://mydramanovel.com/stars/1/"
+      },
+      "responses": [
+        {
+          "url": "https://mydramanovel.com/stars/1/",
+          "body": "<div class=\"td-post-content\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "page_two",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://mydramanovel.com/stars/",
+        "page": 2
+      },
+      "responses": [
+        {
+          "url": "https://mydramanovel.com/stars/page/2/",
+          "body": "<div class=\"tdb_loop_2\"><h2 class=\"entry-title\"><a href=\"/stars/2/\">Second</a></h2></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://mydramanovel.com/stars/2/",
+              "title": "Second"
+            }
+          ],
+          "has_next_page": false
+        }
+      }
+    }
+  ]
+}

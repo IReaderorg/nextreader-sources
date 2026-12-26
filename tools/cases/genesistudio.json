@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.genesistudio",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.genesistudio",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://genesistudio.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://genesistudio.com/api/directus/novels?status=published&fields=%5B%22cover%22%2C%22novel_title%22%2C%22abbreviation%22%5D&limit=-1",
+          "body": "[{\"novel_title\":\"Stars\",\"abbreviation\":\"st\",\"id\":12}]",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://genesistudio.com/novels/st",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://genesistudio.com/api/novels/search?title=Stars",
+          "body": "[{\"novel_title\":\"Stars\",\"abbreviation\":\"st\",\"id\":12}]",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://genesistudio.com/novels/st",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://genesistudio.com/novels/st"
+      },
+      "responses": [
+        {
+          "url": "https://genesistudio.com/api/directus/novels/by-abbreviation/st",
+          "body": "{\"novel_title\":\"Stars\",\"abbreviation\":\"st\",\"id\":12}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://genesistudio.com/novels/st",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://genesistudio.com/novels/st",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://genesistudio.com/api/directus/novels/by-abbreviation/st",
+          "body": "{\"novel_title\":\"Stars\",\"abbreviation\":\"st\",\"id\":12}",
+          "contentType": "application/json"
+        },
+        {
+          "url": "https://genesistudio.com/api/novels-chapter/12",
+          "body": "{\"data\":{\"chapters\":[{\"id\":7,\"chapter_title\":\"First\",\"chapter_number\":1,\"isUnlocked\":true}]}}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://genesistudio.com/viewer/7",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://genesistudio.com/viewer/7"
+      },
+      "responses": [
+        {
+          "url": "https://genesistudio.com/viewer/7",
+          "body": "<article><p>Morning</p></article>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locked",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://genesistudio.com/viewer/7"
+      },
+      "responses": [
+        {
+          "url": "https://genesistudio.com/viewer/7",
+          "body": "<div class='chapter-locked'>Unavailable</div>"
+        }
+      ],
+      "expectError": "source.subscription"
+    }
+  ]
+}

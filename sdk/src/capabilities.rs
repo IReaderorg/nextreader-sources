@@ -47,19 +47,30 @@ impl Feature {
     }
 }
 
+pub const IREADER: Feature = Feature::new("source.ireader", 1);
 pub const UPDATES: Feature = Feature::new(crate::updates::ID, crate::updates::VERSION);
 pub const RESOLVE: Feature = Feature::new(crate::content::RESOLVE_ID, crate::content::VERSION);
+pub const ILLUSTRATED: Feature = Feature::new(crate::content::ILLUSTRATED_ID, crate::content::VERSION);
 pub const STORYBOARD: Feature = Feature::new("source.storyboard", 1);
 pub const CONTENT: Feature = Feature::new(crate::content::ID, crate::content::VERSION);
 pub const BROADCAST: Feature = Feature::new(crate::broadcast::ID, crate::broadcast::VERSION);
 pub const METADATA: Feature = Feature::new(crate::content::METADATA_ID, crate::content::VERSION);
 pub const EXTRACTOR: Feature = Feature::new(crate::content::EXTRACTOR_ID, crate::content::VERSION);
+pub const EXTRACTOR_ONLY: Feature =
+    Feature::new(crate::content::EXTRACTOR_ONLY_ID, crate::content::VERSION);
 pub const DISCOVERY: Feature = Feature::new(crate::discovery::ID, crate::discovery::VERSION);
 pub const PREFERENCES: Feature = Feature::new(crate::preferences::ID, crate::preferences::VERSION);
 pub const UTILITIES: Feature = Feature::new("host.utilities", 1);
+pub const HTML_ROWS: Feature = Feature::new("host.html_rows", 1);
+pub const PAGINATION: Feature = Feature::new("host.pagination", 1);
+pub const DATES: Feature = Feature::new("host.dates", 1);
+pub const CHAPTER_HTML: Feature = Feature::new("host.chapter_html", 1);
 pub const HTTP_V2: Feature = Feature::new("host.http", 2);
 pub const ACCOUNTS: Feature = Feature::new(crate::accounts::ID, crate::accounts::VERSION);
+/// Declare with .required() so older readers reject incomplete installations.
+pub const DEPENDENCIES: Feature = Feature::new(crate::dependencies::ID, crate::dependencies::VERSION);
 pub const EVENTS: Feature = Feature::new("host.http.sse", 1);
+pub const WEBSOCKET: Feature = Feature::new("host.http.websocket", 1);
 pub const WRITES: Feature = Feature::new("host.http.write", 1);
 pub const COOKIES: Feature = Feature::new("host.http.cookies", 1);
 pub const BEARER: Feature = Feature::new("host.http.bearer", 1);

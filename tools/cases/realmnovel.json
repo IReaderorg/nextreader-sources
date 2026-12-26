@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.realmnovel",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.realmnovel","name":"RealmNovel","version":1,"lang":"ar","nsfw":false,"base_urls":["https://realmnovel.com"]}}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://realmnovel.com/","body":"<a class='g3card' href='/novel/1'><span class='g3title'>المرفأ</span></a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://realmnovel.com/novel/1","title":"المرفأ"}]}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://realmnovel.com/novel/1"},
+      "responses": [{"url":"https://realmnovel.com/novel/1","body":"<article class='novel-head'><h1 class='h1'>المرفأ</h1><p class='desc'>الليل</p></article>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://realmnovel.com/novel/1","title":"المرفأ","description":"الليل"}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://realmnovel.com/novel/1","page":1},
+      "responses": [{"url":"https://realmnovel.com/novel/1","body":"<a class='chapter-row is-locked' href='/novel/1/chapter/1'>مقفلة</a><a class='chapter-row' href='/novel/1/chapter/2'>ثان</a>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://realmnovel.com/novel/1/chapter/2","title":"الفصل 2"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://realmnovel.com/novel/1/chapter/2","version":1},
+      "responses": [{"url":"https://realmnovel.com/novel/1/chapter/2","body":"<h1 class='h1'>الفصل 2</h1><div class='chapter-content'><p>مصباح</p><p>الفصل التالي</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"الفصل 2\n\nمصباح","images":[]}
+    }
+  ]
+}

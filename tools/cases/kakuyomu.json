@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ja.kakuyomu",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ja.kakuyomu","name":"Kakuyomu","lang":"ja","version":1,"base_urls":["https://kakuyomu.jp"],"nsfw":false,"supports_latest":false}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"genre"},{"kind":"select","id":"period"}]}
+    },
+    {
+      "name": "ranking",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://kakuyomu.jp/rankings/all/entire?work_variation=all&page=1","body":"<script id='__NEXT_DATA__' type='application/json'>{\"props\":{\"pageProps\":{\"__APOLLO_STATE__\":{\"Work:1234\":{\"id\":\"1234\",\"title\":\"島\",\"serialStatus\":\"RUNNING\",\"tagLabels\":[\"海\"],\"author\":{\"__ref\":\"User:7\"},\"tableOfContentsV2\":[{\"chapter\":{\"title\":\"海\"},\"episodeUnions\":[{\"__ref\":\"Episode:31\"},{\"__typename\":\"Illustration\",\"id\":\"32\"},{\"__typename\":\"Episode\",\"id\":\"33\",\"isPaid\":true,\"title\":\"有料\"}]}]},\"User:7\":{\"activityName\":\"ミナ\"},\"Work:999\":{\"id\":\"999\",\"title\":\"Other\"},\"Episode:31\":{\"__typename\":\"Episode\",\"id\":\"31\",\"title\":\"船\"},\"ROOT_QUERY\":{\"rankedWorks({})\":{\"nodes\":[{\"__ref\":\"Work:1234\"}],\"pageInfo\":{\"hasNextPage\":true}}}}}}}</script>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://kakuyomu.jp/works/1234","title":"島","author":"ミナ"}],"has_next_page":true}}
+    },
+    {
+      "name": "period-genre",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[{"id":"genre","value":"SF"},{"id":"period","value":"週間"}]},
+      "responses": [{"url":"https://kakuyomu.jp/rankings/sf/weekly?work_variation=all&page=1","body":"<h3><a href='/works/1234'>島</a></h3>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://kakuyomu.jp/works/1234","title":"島"}],"has_next_page":false}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://kakuyomu.jp/search?q=Moon%20%26%20Sky&page=1","body":"<script id='__NEXT_DATA__' type='application/json'>{\"props\":{\"pageProps\":{\"__APOLLO_STATE__\":{\"Work:1234\":{\"id\":\"1234\",\"title\":\"島\",\"serialStatus\":\"RUNNING\",\"tagLabels\":[\"海\"],\"author\":{\"__ref\":\"User:7\"},\"tableOfContentsV2\":[{\"chapter\":{\"title\":\"海\"},\"episodeUnions\":[{\"__ref\":\"Episode:31\"},{\"__typename\":\"Illustration\",\"id\":\"32\"},{\"__typename\":\"Episode\",\"id\":\"33\",\"isPaid\":true,\"title\":\"有料\"}]}]},\"User:7\":{\"activityName\":\"ミナ\"},\"Work:999\":{\"id\":\"999\",\"title\":\"Other\"},\"Episode:31\":{\"__typename\":\"Episode\",\"id\":\"31\",\"title\":\"船\"},\"ROOT_QUERY\":{\"searchWorks({})\":{\"nodes\":[{\"__ref\":\"Work:1234\"}],\"pageInfo\":{\"hasNextPage\":false}}}}}}}</script>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://kakuyomu.jp/works/1234","title":"島","author":"ミナ"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://kakuyomu.jp/works/1234"},
+      "responses": [{"url":"https://kakuyomu.jp/works/1234","body":"<script id='__NEXT_DATA__' type='application/json'>{\"props\":{\"pageProps\":{\"__APOLLO_STATE__\":{\"Work:1234\":{\"id\":\"1234\",\"title\":\"島\",\"serialStatus\":\"RUNNING\",\"tagLabels\":[\"海\"],\"author\":{\"__ref\":\"User:7\"},\"tableOfContentsV2\":[{\"chapter\":{\"title\":\"海\"},\"episodeUnions\":[{\"__ref\":\"Episode:31\"},{\"__typename\":\"Illustration\",\"id\":\"32\"},{\"__typename\":\"Episode\",\"id\":\"33\",\"isPaid\":true,\"title\":\"有料\"}]}]},\"User:7\":{\"activityName\":\"ミナ\"},\"Work:999\":{\"id\":\"999\",\"title\":\"Other\"},\"Episode:31\":{\"__typename\":\"Episode\",\"id\":\"31\",\"title\":\"船\"}}}}}</script>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://kakuyomu.jp/works/1234","title":"島","author":"ミナ","status":"Ongoing","genres":["海"]}}
+    },
+    {
+      "name": "free-episodes",
+      "request": {"op":"chapters","book_key":"https://kakuyomu.jp/works/1234","page":1},
+      "responses": [{"url":"https://kakuyomu.jp/works/1234","body":"<script id='__NEXT_DATA__' type='application/json'>{\"props\":{\"pageProps\":{\"__APOLLO_STATE__\":{\"Work:1234\":{\"id\":\"1234\",\"title\":\"島\",\"serialStatus\":\"RUNNING\",\"tagLabels\":[\"海\"],\"author\":{\"__ref\":\"User:7\"},\"tableOfContentsV2\":[{\"chapter\":{\"title\":\"海\"},\"episodeUnions\":[{\"__ref\":\"Episode:31\"},{\"__typename\":\"Illustration\",\"id\":\"32\"},{\"__typename\":\"Episode\",\"id\":\"33\",\"isPaid\":true,\"title\":\"有料\"}]}]},\"User:7\":{\"activityName\":\"ミナ\"},\"Work:999\":{\"id\":\"999\",\"title\":\"Other\"},\"Episode:31\":{\"__typename\":\"Episode\",\"id\":\"31\",\"title\":\"船\"}}}}}</script>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://kakuyomu.jp/works/1234/episodes/31","title":"海 - 船"}],"has_next_page":false}}
+    },
+    {
+      "name": "headings-ruby",
+      "request": {"op":"chapter_content","chapter_key":"https://kakuyomu.jp/works/1234/episodes/31"},
+      "responses": [{"url":"https://kakuyomu.jp/works/1234/episodes/31","body":"<h2 class='chapterTitle'>海</h2><h3 class='widget-episodeTitle'>船</h3><div class='widget-episodeBody'><p><ruby>海<rt>うみ</rt></ruby>。</p><img src='/sky.jpg'></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"海"},{"kind":"text","text":"船"},{"kind":"text","text":"海。"},{"kind":"image_url","url":"https://kakuyomu.jp/sky.jpg"}]}
+    },
+    {
+      "name": "missing-text",
+      "request": {"op":"chapter_content","chapter_key":"https://kakuyomu.jp/works/1234/episodes/31"},
+      "responses": [{"url":"https://kakuyomu.jp/works/1234/episodes/31","body":"<main></main>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

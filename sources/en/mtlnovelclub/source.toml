@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["78"]
+id = "org.nextreader.en.mtlnovelclub"
+name = "MTLNovelClub"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://mtlnovel.club"]
+cover_origins = []
+description = "Read novels from MTLNovelClub."

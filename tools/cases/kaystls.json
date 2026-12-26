@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.kaystls",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.kaystls",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://kaystls.site"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://kaystls.site/browse/",
+          "body": "<article class='kay-card'><h2 class='kay-card-title'><a href='/stars/'>Stars</a></h2></article>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://kaystls.site/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://kaystls.site/wp-admin/admin-ajax.php",
+          "body": "[{\"title\":\"Stars\",\"url\":\"/stars/\"}]",
+          "contentType": "application/json",
+          "method": "POST",
+          "expectRequest": {
+            "body": "action=kay_series_search&q=Stars"
+          }
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://kaystls.site/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://kaystls.site/stars/"
+      },
+      "responses": [
+        {
+          "url": "https://kaystls.site/stars/",
+          "body": "<div class=\"entry-content\"><div class=\"wp-block-column\"><h1>Stars</h1></div></div><script id=\"kay-series-toc-js-js-after\">window.KaySeriesTOCData = {\"statusKey\":\"ongoing\",\"numLocked\":1,\"chapters\":[{\"ts\":20,\"id\":2,\"title\":\"Second\",\"href\":\"/locked/\"},{\"ts\":10,\"id\":1,\"title\":\"First\",\"href\":\"/stars/1/\"}]};</script>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://kaystls.site/stars/",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://kaystls.site/stars/",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://kaystls.site/stars/",
+          "body": "<div class=\"entry-content\"><div class=\"wp-block-column\"><h1>Stars</h1></div></div><script id=\"kay-series-toc-js-js-after\">window.KaySeriesTOCData = {\"statusKey\":\"ongoing\",\"numLocked\":1,\"chapters\":[{\"ts\":20,\"id\":2,\"title\":\"Second\",\"href\":\"/locked/\"},{\"ts\":10,\"id\":1,\"title\":\"First\",\"href\":\"/stars/1/\"}]};</script>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://kaystls.site/stars/1/",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://kaystls.site/stars/1/"
+      },
+      "responses": [
+        {
+          "url": "https://kaystls.site/stars/1/",
+          "body": "<div class='entry-content'><div class='wp-block-column'><p class='wp-block-paragraph'>Morning</p></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

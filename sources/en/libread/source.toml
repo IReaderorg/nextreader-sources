@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["90","1004"]
+id = "org.nextreader.en.libread"
+name = "LibRead"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://libread.com"]
+cover_origins = []
+description = "Reads English web novels from LibRead."

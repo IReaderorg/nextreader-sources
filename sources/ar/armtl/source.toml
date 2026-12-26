@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["46"]
+id = "org.nextreader.ar.armtl"
+name = "ArMtl"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://ar-mtl.club"]
+cover_origins = []
+description = "Read novels from ArMtl."

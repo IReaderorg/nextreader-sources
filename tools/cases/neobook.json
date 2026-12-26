@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ru.neobook",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ru.neobook","name":"Neobook","lang":"ru","version":1,"base_urls":["https://neobook.org","https://api.neobook.org"],"nsfw":false,"supports_latest":false}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"method":"POST","url":"https://api.neobook.org/","contentType":"application/json","body":"{\"bundle_books\":{\"feed\":[{\"token\":\"more\",\"title\":\"Море\",\"attachment\":{\"image\":{\"m\":\"/vod.jpg\"}}}]}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://neobook.org/book/more/","title":"Море","cover_url":"https://neobook.org/vod.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "ordered",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"sort","value":"Сначала новые"}]},
+      "responses": [{"method":"POST","url":"https://api.neobook.org/","contentType":"application/json","body":"{\"bundle_books\":{\"feed\":[]}}"}],
+      "expect": {"kind":"book_page","page":{"books":[],"has_next_page":false}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"method":"POST","url":"https://api.neobook.org/","contentType":"application/json","body":"{\"bundle_books\":{\"feed\":[{\"token\":\"more\",\"title\":\"Море\",\"attachment\":{\"image\":{\"m\":\"/vod.jpg\"}}}]}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://neobook.org/book/more/","title":"Море","cover_url":"https://neobook.org/vod.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://neobook.org/book/more/"},
+      "responses": [{"url":"https://neobook.org/book/more/","body":"<script>var postData = {\"token\":\"more\",\"title\":\"Море\",\"attachment\":{\"image\":{\"m\":\"/vod.jpg\"}},\"status\":\"2\",\"user\":{\"firstname\":\"Инна\"},\"tags\":[\"Проза\"]};</script>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://neobook.org/book/more/","title":"Море","cover_url":"https://neobook.org/vod.jpg","status":"Completed","author":"Инна","genres":["Проза"]}}
+    },
+    {
+      "name": "access-and-status",
+      "request": {"op":"chapters","book_key":"https://neobook.org/book/more/","page":1},
+      "responses": [{"url":"https://neobook.org/book/more/","body":"<script>var postData = {\"token\":\"more\",\"title\":\"Море\",\"attachment\":{\"image\":{\"m\":\"/vod.jpg\"}},\"chapters\":[{\"token\":\"paid\",\"title\":\"Paid\",\"access\":0,\"status\":1},{\"token\":\"disabled\",\"title\":\"Disabled\",\"access\":1,\"status\":0},{\"token\":\"sky\",\"title\":\"Небо\",\"access\":\"1\",\"status\":1}]};</script>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://neobook.org/reader/?book=more&chapter=sky","title":"Небо"}],"has_next_page":false}}
+    },
+    {
+      "name": "requested-chapter",
+      "request": {"op":"chapter_content","chapter_key":"https://neobook.org/reader/?book=more&chapter=sky"},
+      "responses": [{"url":"https://neobook.org/reader/?book=more&chapter=sky","body":"<script>var data = {\"chapters\":[{\"token\":\"other\",\"data\":{\"html\":\"<p>Other</p>\"}},{\"token\":\"sky\",\"data\":{\"html\":\"<p>Море.</p><img src='/vod.jpg'>\"}}]};</script>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Море."},{"kind":"image_url","url":"https://neobook.org/vod.jpg"}]}
+    },
+    {
+      "name": "locked",
+      "request": {"op":"chapter_content","chapter_key":"https://neobook.org/reader/?book=more&chapter=sky"},
+      "responses": [{"url":"https://neobook.org/reader/?book=more&chapter=sky","body":"<script>var data = {\"chapters\":[{\"token\":\"sky\",\"access\":0}]};</script>"}],
+      "expectError": "source.subscription"
+    }
+  ]
+}

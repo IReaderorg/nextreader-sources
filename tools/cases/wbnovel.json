@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "source": "org.nextreader.id.wbnovel",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.id.wbnovel","version":1,"lang":"id","base_urls":["https://wbnovel.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1},
+      "responses": [{"url":"https://wbnovel.com/all-novel/page/1/?m_orderby=latest","body":"<div class='page-item-detail'><div class='item-thumb'><a href='/book/stars/' title='Stars'><img src='/cover.jpg'></a></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://wbnovel.com/book/stars/","title":"Stars","cover_url":"https://wbnovel.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "rating",
+      "request": {"op":"book_list","listing_id":"rating","page":1},
+      "responses": [{"url":"https://wbnovel.com/all-novel/page/1/?m_orderby=rating","body":"<div class='page-item-detail'><div class='item-thumb'><a href='/book/stars/' title='Stars'><img src='/cover.jpg'></a></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://wbnovel.com/book/stars/","title":"Stars","cover_url":"https://wbnovel.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"Sky & sea","page":1},
+      "responses": [{"url":"https://wbnovel.com/page/1/?s=Sky%20%26%20sea&post_type=wp-manga","body":"<div class='c-tabs-item'><div class='row'><a href='/book/stars/'><img src='/cover.jpg'>Stars</a></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://wbnovel.com/book/stars/","title":"Stars","cover_url":"https://wbnovel.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://wbnovel.com/book/stars/"},
+      "responses": [{"url":"https://wbnovel.com/book/stars/","body":"<h1 class='post-title'>Stars</h1><div class='author-content'><a>Mira</a></div><div class='summary__content'><p>East</p><p>West</p></div><div class='genres-content'><a>Fantasy</a></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://wbnovel.com/book/stars/","title":"Stars","author":"Mira","description":"East\nWest","genres":["Fantasy"]}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://wbnovel.com/book/stars/","page":1},
+      "responses": [{"url":"https://wbnovel.com/book/stars/","body":"<li class='wp-manga-chapter'><a href='/book/stars/1/'>First</a></li>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://wbnovel.com/book/stars/1/","title":"First"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"chapter_content","chapter_key":"https://wbnovel.com/book/stars/1/"},
+      "responses": [{"url":"https://wbnovel.com/book/stars/1/","body":"<h2 class='cha-tit'>First</h2><div class='reading-content'><p>Clouds</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"First"},{"kind":"text","text":"Clouds"}]}
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.mtlnation",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.mtlnation",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://reader-hub.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "latest",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://reader-hub.com/library?query=&sort=novel_new&page=1",
+          "body": "<div class=\"row\"><div class=\"my-shadow\"><div class=\"content\"><a href=\"/novel/stars\"><h3>Stars</h3></a></div></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://reader-hub.com/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://reader-hub.com/library?query=Stars&sort=chapter_new&page=1",
+          "body": "<div class=\"row\"><div class=\"my-shadow\"><div class=\"content\"><a href=\"/novel/stars\"><h3>Stars</h3></a></div></div></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://reader-hub.com/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://reader-hub.com/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://reader-hub.com/novel/stars",
+          "body": "<h1 class=\"q-mt-xs\">Stars</h1><div class=\"chapters\"><a href=\"/novel/stars/1\"><div class=\"text-bold\">First</div></a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://reader-hub.com/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://reader-hub.com/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://reader-hub.com/novel/stars",
+          "body": "<h1 class=\"q-mt-xs\">Stars</h1><div class=\"chapters\"><a href=\"/novel/stars/1\"><div class=\"text-bold\">First</div></a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://reader-hub.com/novel/stars/1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://reader-hub.com/novel/stars/1"
+      },
+      "responses": [
+        {
+          "url": "https://reader-hub.com/novel/stars/1",
+          "body": "<div class=\"font-poppins\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

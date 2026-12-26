@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["92"]
+id = "org.nextreader.ja.kakuyomu"
+name = "Kakuyomu"
+lang = "ja"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://kakuyomu.jp"]
+cover_origins = ["https://cdn-static.kakuyomu.jp"]
+description = "Kakuyomu"

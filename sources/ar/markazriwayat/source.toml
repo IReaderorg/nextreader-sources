@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["842746329"]
+id = "org.nextreader.ar.markazriwayat"
+name = "MarkazRiwayat"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://markazriwayat.com"]
+cover_origins = []
+description = "مركز الروايات"

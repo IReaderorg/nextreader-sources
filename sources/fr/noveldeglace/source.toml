@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["80"]
+id = "org.nextreader.fr.noveldeglace"
+name = "NovelDeGlace"
+lang = "fr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://noveldeglace.com"]
+cover_origins = []
+description = "NovelDeGlace"

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8","8224812544459805883"]
+id = "org.nextreader.fr.mtlnovelfr"
+name = "MTLNovel Français"
+lang = "fr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://fr.mtlnovel.com"]
+cover_origins = ["https://www.mtlnovels.com"]
+description = "Romans traduits automatiquement en français sur MTLNovel."

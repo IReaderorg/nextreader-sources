@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["56"]
+id = "org.nextreader.en.sleepytranslations"
+name = "SleepyTranslations"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://sleepytranslations.com"]
+cover_origins = []
+description = "Read novels from SleepyTranslations."

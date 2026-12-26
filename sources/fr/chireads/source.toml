@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["79"]
+id = "org.nextreader.fr.chireads"
+name = "Chireads"
+lang = "fr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://chireads.com"]
+cover_origins = []
+description = "Chireads"

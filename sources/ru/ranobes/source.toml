@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["2142278276308964093"]
+id = "org.nextreader.ru.ranobes"
+name = "Ranobes"
+lang = "ru"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://ranobes.com"]
+cover_origins = []
+description = "Ranobes"

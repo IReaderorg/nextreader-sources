@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["49"]
+id = "org.nextreader.en.royalroad"
+name = "RoyalRoad"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.royalroad.com"]
+cover_origins = ["https://www.royalroadcdn.com"]
+description = "Reads English web novels from RoyalRoad."

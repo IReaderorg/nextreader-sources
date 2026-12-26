@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.riwyatarab",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.riwyatarab","name":"RiwyatArab","version":1,"lang":"ar","nsfw":false,"base_urls":["https://riwayatarab.com","https://api.riwayatarab.com"]}}
+    },
+    {
+      "name": "new",
+      "request": {"op":"book_list","listing_id":"new","page":1,"filters":[]},
+      "responses": [{"url":"https://api.riwayatarab.com/api/novels?page=1&limit=24&sort=created_at","body":"{\"novels\":[{\"slug\":\"harbor\",\"title\":\"المرفأ\"}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://riwayatarab.com/novel/harbor","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://riwayatarab.com/novel/harbor","page":1},
+      "responses": [{"url":"https://api.riwayatarab.com/api/novels/harbor/chapters?page=1&limit=100","body":"{\"chapters\":[{\"chapter_number\":2,\"slug\":\"two\"},{\"chapter_number\":1,\"slug\":\"one\"}],\"pagination\":{\"totalPages\":3}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://riwayatarab.com/novel/harbor/chapter/one","title":"الفصل 1"},{"key":"https://riwayatarab.com/novel/harbor/chapter/two","title":"الفصل 2"}],"has_next_page":true}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://riwayatarab.com/novel/harbor/chapter/one","version":1},
+      "responses": [{"url":"https://api.riwayatarab.com/api/chapters/harbor/one","body":"{\"content\":\"<p>المد.</p><p>الجزر.</p>\"}"}],
+      "expect": {"kind":"reader_chapter","text":"المد.\n\nالجزر.","images":[]}
+    }
+  ]
+}

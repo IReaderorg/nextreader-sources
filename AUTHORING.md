@@ -25,7 +25,7 @@ cargo fetch --locked --target wasm32-unknown-unknown
 
 You can edit the SDK-based code without a CLI. The [direct template](tools/templates/direct.rs.in) uses the SDK alone. The [HTML template](tools/templates/simple_html.rs.in) adds the optional factory. These are unregistered templates. No package is activated by opening them.
 
-When builds resume, the independent SDK and both existing modules can be built with Cargo alone.
+When builds resume, the independent SDK and both existing modules can be built with Cargo alone. The optional shortcut `python tools/source.py build testsource --wasm-only` selects one existing package and runs the same locked offline Cargo build with path remapping. It does not invoke a host, check behavior or publish anything.
 
 ```sh
 cargo build --offline --locked --target wasm32-unknown-unknown -p nextreader_source_sdk
@@ -61,7 +61,7 @@ Request construction, headers, authorization, transport, parsing, pagination, so
 
 The native executable is named `nextreader-source`, distinct from the reader's `nextreader source` command. Use the standalone executable on PATH. It needs no Flutter, app checkout, native host build or submodule. Use only a binary authenticated through a trusted distribution channel for your operating system and CPU.
 
-The optional Python selector verifies the executable digest before launching it. [tools/cli.toml](tools/cli.toml) pins the expected version, protocol, ABI and reviewed per-platform digests. Until release, a maintainer can supply an **independently trusted** local binary and expected SHA-256 for development. In PowerShell, set both variables in the same terminal. Replace the placeholders with the actual absolute path and trusted 64-character lowercase hex digest.
+The optional Python selector verifies the executable digest before each launch. It looks first at an explicit `NEXTREADER_SOURCE_CLI` path, then at `tools/bin/<platform>/nextreader-source` in this checkout, then on PATH. On 64-bit Windows the portable location is `tools/bin/windows-x86_64/nextreader-source.exe`. The portable directory is ignored by Git. [tools/cli.toml](tools/cli.toml) pins the expected version, protocol, ABI and reviewed per-platform digests. Until release, a maintainer can supply an **independently trusted** local binary and expected SHA-256 for development. In PowerShell, set both variables in the same terminal. Replace the placeholders with the actual absolute path and trusted 64-character lowercase hex digest.
 
 ```powershell
 $env:NEXTREADER_SOURCE_CLI = '<absolute path to nextreader-source.exe>'
@@ -82,7 +82,7 @@ python tools/source.py watch freewebnovel --case search-rtl
 python tools/source.py docs testsource
 ```
 
-The helper builds the selected crate first. It uses `cases.json` in the selected source directory or [the existing cases](tools/cases/) for these two packages. Watch rebuilds and replays after edits. Interrupt with Ctrl+C. Build failures must be fixed before interpreting results.
+The helper builds the selected crate first unless you pass `--artifact FILE` to `inspect`, `docs`, `run`, `test`, `compare`, `validate` or `package`. Use the unpacked file from `repo/wasm/` to exercise the exact optimized bytes referenced by an index. The selected ID and CLI checks still apply. For example, run `python tools/source.py test testsource --artifact <packaged-module.wasm>` with the actual path. It uses `cases.json` in the selected source directory or [the existing cases](tools/cases/) for these two packages. Watch rebuilds and replays after edits. Interrupt with Ctrl+C. Build failures must be fixed before interpreting results.
 
 The same standalone executable works without Python. Run the following from the source checkout with the default Cargo target directory. Substitute `CARGO_TARGET_DIR` if you have configured a different one.
 
@@ -104,6 +104,29 @@ The routes and selectors in a new scaffold are generic. Customize them for your 
 
 Offline replay uses a UTF-8 JSON object with `version: 1`, the exact `source` ID and up to 64 named cases. Each case supplies an ABI request, ordered synthetic responses and a nested expected result or a stable `expectError` code. A case must consume its own responses. Names select one workflow with `--case`. Arrays in expectations match an ordered prefix, and an empty expected array means an empty result. Add sentinel records or separate page assertions where length matters. `--trace` is for redacted request information. With no case file only manifest, listings and filters are exercised. Passing a URL in a fixture never grants network access.
 
+For repeated edits use `nextreader-source build PACKAGE --watch --cases tools/cases/NAME.json`. Keep the case file in the checkout. The command watches the selected package, its local dependencies and the selected case file. Rebuild explicitly after changing a custom build script’s external inputs.
+
+### Reader operations
+
+These optional cases use the app’s Rust operations without a reader profile. They leave the source ABI unchanged. Use the same synthetic `responses` and `expect` or `expectError` fields as an ABI case.
+
+| Request | What to expect |
+| --- | --- |
+| `{"op":"reader_catalog","version":1,"book_key":"…"}` | `kind: reader_catalog`, `info`, `publicationStatus`, `pageCount`, `chapterCount` and deduplicated `chapters` in reading order. Chapter rows contain `url`, `title` and optional positive `uploadedAtMs`. The catalog must reach its final page within 100 pages and the case’s 32-response budget. |
+| `{"op":"reader_filters","version":1,"selected":[{"id":"genre","value":"Fantasy"}]}` | `kind: reader_filters`, reader-visible `filters` and validated `selected` values in guest order. Omit `selected` to inspect available filters. |
+| `{"op":"reader_chapter","version":1,"chapter_key":"…"}` | `kind: reader_chapter`, reader `text` and `images` with zero-based part `sequence`, UTF-8 byte `textOffset` and optional `alt`. No images are fetched. |
+
+### Synthetic permissions and request matching
+
+To replay a user-approved WebView result, use a separate ordered `"webview":[{"url":"https://approved.example/work/1","html":"<main>Example</main>","waitSelector":"main"}]` array with a synthetic page on the selected source’s declared base origin. Use a canonical public HTTPS URL with no query, fragment or credentials. An optional selector asserts an exact match. Each HTML body is limited to 1 MiB. HTTP and WebView responses share a 32-entry limit and a 4 MiB case file. Omit the field for verification-required behavior. An empty array forbids uncached WebView fetches. Unused or mismatched entries fail the case. This runs offline with no browser, live session or cookies.
+
+Optional case fields exercise the same negotiated host contracts without a live client. Each case and module gets fresh state. Do not copy website responses, cookies, credentials or user data into cases.
+
+- `access` is a list of objects with a declared HTTPS `origin` and optional `writes` (an array of allowed methods), `events`, `sockets`, `cookies`, `bearer` and `refresh` flags. All flags default to false. Refresh needs bearer. The host generates temporary synthetic values. The anonymous `resolve` operation rejects these overrides.
+- `preferences` applies an ordered array of `{"key":"quality","values":["auto"]}` edits through the guest’s declared schema. Supply visible editable keys only. Use `{"op":"accounts","version":1}` to exercise public device account metadata offline.
+- An HTTP reply can supply a UTF-8 `body` or a `bytes` array. Use lower-case `headers` for range, caching, rate limits or redirects. `setSession: true` creates a synthetic cookie. `expectRequest` can match an exact synthetic `body`, a subset of safe `headers`, a boolean `cookie` presence and `credential` set to `none`, `original` or `replacement`. Raw authorization and cookie headers are rejected.
+- Use `contentType` set to `text/event-stream` for SSE. A WebSocket reply takes the form `{"url":"wss://example.org/events","messages":["ready"]}` on the corresponding approved origin. Messages are synthetic text only. An unmatched request fails the case and never falls back to the internet.
+
 ## Optional extensions and older readers
 
 Use `ExtendedSource` and `export_extended_source!` for negotiated operations. Keep the original `Source` methods usable on older readers if the extensions are optional. A plain export still supports legacy actions only. The optional factory implements the same trait, so no adapter package is needed.
@@ -114,20 +137,31 @@ Use `ExtendedSource` and `export_extended_source!` for negotiated operations. Ke
 | `host.http` | 2 | Declare `HTTP_V2`. Use [Request](sdk/src/host/request.rs). A v2 source must use the scoped envelope. The factory can override `scoped_request`. Cookies and bearer are off by default. |
 | `host.http.write`, `host.http.cookies`, `host.http.bearer` | 1 | Each needs HTTP v2 and independent permission. Credentials stay in the host. A rejected request must never retry with greater authority. |
 | `source.accounts` | 1 | Optional public device-code clients from [accounts](sdk/src/accounts.rs). Declare `HTTP_V2` and `BEARER` too. `accounts()` stays offline. A website must support public clients and [device authorization](https://www.rfc-editor.org/rfc/rfc8628.html) on the same approved HTTPS origin. Ask for the minimum scopes, use no client secret and provide a signed-out path. Only the reader can initiate sign-in, finish, renew and disconnect. Credentials never enter the guest. |
-| `host.http.sse` | 1 | Requires HTTP v2 and a separate foreground grant. Use `host::request::Events::new(url).read()` for one anonymous HTTPS window, up to 16 events, 64 KiB and five seconds. No automatic reconnect. WebSocket support is unavailable. |
+| `host.http.sse` | 1 | Requires HTTP v2 and a separate foreground grant. Use `host::request::Events::new(url).read()` for one anonymous HTTPS window, up to 16 events, 64 KiB and five seconds. No automatic reconnect. |
+| `host.http.websocket` | 1 | Provisional. Requires HTTP v2 and separate reader approval for the matching HTTPS origin. Use `host::request::WebSocket::new(url).read()` for a single anonymous `wss://` window of up to five seconds, 16 text messages, 16 KiB each and 64 KiB total. No query, credentials, fragments, redirects, outgoing guest messages or background reads. |
 | `host.utilities` | 1 | Pure, bounded [host helpers](sdk/src/host/utilities.rs). Check support or provide a legacy parser. |
 | `source.content` | 1 | Use [content](sdk/src/content.rs) or factory `work_page`. Work, part and asset keys remain separate from temporary fetch URLs. Use `..Default::default()` for additive models. |
 | `source.metadata`, `source.extractor`, `source.broadcast` | 1 | Require content v1. Extractors have independent grants. A programme must require both content and broadcast, with explicit live, replay and seek rights. |
-| `source.resolve` | 1 | Declare `CONTENT` and `RESOLVE`. Keep `content` or factory `work_page` offline. Override `resolve` only for an explicitly selected asset or installed extractor. Use the same keys, kinds, edition and language when returning a fresh URL. The reader uses an anonymous context for each lookup, with up to four requests, two MiB per response and a 12-second deadline. |
+| `source.illustrated` | 1 | Declare `CONTENT`, `RESOLVE` and `ILLUSTRATED`. For an online chapter index return `Work::illustrated_catalog(key, kind, title).into()` from offline `content`. After consent, `resolve` without a part returns chapter headers with empty segments. With a part key, return only that chapter’s ordered image and text segments. Keep work and chapter keys, kinds and chapter titles stable. Images have their own approval. For static catalogs use ordinary `content` without this feature. |
+| `source.extractor_only` | 1 | Require `CONTENT`, `EXTRACTOR` and `EXTRACTOR_ONLY` together for a dedicated service. It stays in source management and has no catalog. A source that also offers books omits only the last marker. |
+| `source.resolve` | 1 | Declare `CONTENT` and `RESOLVE`. Keep `content` or factory `work_page` offline. Override `resolve` only for an explicitly selected asset, installed extractor or approved illustrated lookup. Use the same keys, kinds, edition and language when returning a fresh URL. The reader uses an anonymous context for each lookup, with up to four requests, two MiB per response and a 12-second deadline. |
 | `source.storyboard` | 1 | Requires content v1. Use [Storyboard](sdk/src/storyboard.rs) for optional same-origin preview sheets. Give each a stable segment-local ID, independent preview permission and an expiry where applicable. Unsupported readers omit previews. |
 | `source.updates` | 1 | Optional chapter deltas. A missing cursor seeds a watermark before a full refresh. Later pages may upsert stable chapter keys. Omission never deletes a chapter. A stale or unsupported cursor falls back to the full catalog. |
 | `source.preferences` | 1 | Offline [schema](sdk/src/preferences.rs) or `preference_schema`. Increment the schema version on changes, give renamed fields aliases, and never put secrets in saved preferences. |
 | `source.discovery` | 1 | [Schema and typed actions](sdk/src/discovery.rs) or factory `discover`. Schema requests are offline. Use explicit actions, stable item keys and reliable mappings. |
 | Multiple source identities | 1 | `templates::Variants` plus `export_source!(Package, dispatch_variants)`. Each `[[variants]]` metadata row has a distinct ID. Older readers cannot select an identity and must not install a default variant. |
 
+For a dedicated extractor, provide `manifest()` with `supports_latest: false` and call `nextreader_source_sdk::extractor_catalog!();` inside `impl Source`. In `impl ExtendedSource`, start `capabilities()` with `templates::extractor::required()` and implement `content`. For approved network resolution add `RESOLVE` and implement `resolve`. Export with `export_extended_source!`. Both helpers are optional. Omit listing, filter, legacy media, supplied-page, metadata-provider, illustrated-catalog, discovery and update declarations. Older readers without the required role must reject activation. Never change an existing catalog's identity into a dedicated service.
+
 For a deferred item, keep the work, part, segment and track keys stable. The ordinary asset request identifies the part and track. An extractor receives only a private opaque work key and its own cursor. A resolver returns the same `content::Page` shape as the offline operation. Never use a temporary URL as a key. An older host can still read direct eligible entries. If a capability is essential for correctness, require it along with its prerequisites.
 
 The CLI version report lists `hostContracts`, the ID and version pairs understood by its embedded host. An older protocol 1 report may lack this field. Use the reviewed CLI release and its digest, never infer feature support from the ABI or assume the CLI can run every app operation.
+
+The edition editor reads optional hints from the first offline `content` response for an unambiguous work URL. Supply `Work.title`, `titles`, `kind`, `language` and `external_ids` using `isbn`, `anilist`, `mal`, `tmdb` or `imdb`. Include the `tt` prefix for IMDb. A same-origin public `share_url` can suggest an alias when its path is also a declared stable work key. Never send tracking parameters or temporary links. The reader chooses each suggestion before saving.
+
+For a range-capable endpoint use `host::request::Request::get(url).read_chunks(limit, consume)` under HTTP v2. Each callback receives a bounded byte slice. Keep the sink provisional until the call succeeds. The cap is 32 chunks of up to 256 KiB and no more than 8 MiB total. Smaller operation budgets still apply. Multi-chunk responses need a stable strong ETag. Redirects are off and the next request sends `If-Match`. For playback or full books, return descriptors and let the reader stream or import them.
+
+For offline copies, use a stable segment and track key. A `document` track with `format` set to `epub`, `pdf` or `cbz` can offer an import up to 32 MiB. Set `download` only when the reader has permission to keep a local copy. The user must approve the download and any required origin access separately. An illustrated chapter can include ordered text and image segments. The current save path accepts up to 128 images, 16 deferred resolutions, 2 MiB of text and 48 MiB each of transferred and stored image data. Every selected image must permit downloads, including the resolved version. The reader rejects an incomplete copy.
 
 Use [named feature constants](sdk/src/capabilities.rs) such as `CONTENT.optional()` and `PREFERENCES.required()` in `capabilities()`. The guest may probe `Feature::supported()` without requesting an origin. Feature support never grants access. Unsupported optional contracts are skipped. Unknown required versions stop activation. Updated extended exports with required declarations refuse hosts that lack negotiation. Earlier guests without that guard still need an explicit compatible host before distribution. Keep the last working package for rollback. There is no verified minimum app release for these drafts.
 
@@ -135,19 +169,36 @@ Use the SDK [template helpers](sdk/src/templates.rs) independently for HTML, RES
 
 ## Package and migrate
 
+For a planned upgrade, save the **previous trusted CLI's** `--version --json` output as UTF-8 before changing tools. With the new CLI, use the saved report on the proposed module.
+
+```sh
+nextreader-source inspect PROPOSED.wasm --target-host previous-host.json
+nextreader-source inspect PROPOSED.wasm --target-host legacy
+python tools/source.py inspect testsource --target-host legacy
+```
+
+The top-level result describes the local tool. `target` is a declaration comparison only. An ABI mismatch, unsupported required capability or missing variant selection returns a nonzero exit. `needsFallback` lists optional features to handle on that target. `legacy` models a single ABI 1 guest on an older reader without negotiation. An older version report without `hostContracts` cannot describe feature support. Run the actual older app and saved-library upgrade scenarios before distribution.
+
 Compare a saved module with a proposed local build before replacing any installed source.
 
 ```sh
 python tools/source.py compare testsource PREVIOUS.wasm
+python tools/source.py compare testsource PREVIOUS.wasm --cases tools/cases/testsource.json
 nextreader-source compare PREVIOUS.wasm PROPOSED.wasm
 nextreader-source compare PREVIOUS.wasm PROPOSED.wasm --source ID --previous-source OLD_ID
 ```
 
-Keep the previous module outside the build output. The helper builds only the proposed package. The direct command reads two compiled files and matches bundle variants by ID. Use `--source ID` for one selection and `--previous-source OLD_ID` only for an intentional identity comparison. A changed ID still needs explicit migration. The offline JSON describes host acceptance, skipped optional features, origin and size changes, setting keys, missing aliases and rollback risks. A zero exit means both contracts were accepted by this host. It cannot certify saved data, release signatures, granted access or behavior on older hosts.
+Keep the previous module outside the build output. The helper builds only the proposed package. The direct command reads two compiled files and matches bundle variants by ID. Use `--source ID` for one selection and `--previous-source OLD_ID` only for an intentional identity comparison. A changed ID still needs explicit migration. The offline JSON describes host acceptance, skipped optional features, origin and size changes, setting keys, missing aliases and rollback risks. With `--cases FILE`, both modules receive identical synthetic responses. Use the proposed source ID in the fixture. Add `--case NAME` to isolate one workflow. The `replay` summary reports counts and categories of changes without printing response bodies. Changed behavior or unmet expectations cause a nonzero exit. The module release number alone does not count as a behavior change. Without cases, a zero exit means both contracts were accepted by this host. Neither mode certifies saved data, release signatures, granted access or behavior on older hosts.
 
 `nextreader-source package MODULE.wasm --out FILE` and `nextreader-source validate MODULE.wasm` operate on a local artifact. Use `python tools/build_repo.py --out-dir FOLDER --gzip` for an entire local repository. Validate the final optimized module against the generated index with `nextreader-source validate MODULE.wasm --index INDEX.json --repo-url HTTPS_URL`. For a signed index add `--public-key KEY --signature FILE` and supply the trusted public key and detached signature separately. A local signature check has no installed profile's replay history. Repeat by ID for every variant. Compare decoded bytes, metadata, size, permissions and stable results. Repository signing and release are separate, explicit operations.
 
-To prepare a signed index **without signing or publishing**, pass `--release-plan PLAN.toml` to the Python builder. The plan may set a strictly increasing positive `sequence` and future UTC Unix `expires_at` together. The canonical primary is `BASE_URL/index.json`. A `[head."SOURCE_ID"]` table can add `changelog`, `maintenance`, `dependencies`, `replacements` and up to six same-origin screenshot records with `url`, `sha256` and `size`. Under `[[archive]]`, provide an existing `id`, a local package `folder` relative to the plan, and a `channel` of `stable`, `beta` or `development`. Retain the immutable historical URLs separately. The builder reads metadata and leaves historical files in their original locations.
+**Package requirements (provisional).** Omit `source.dependencies` for standalone guests. A guest that depends on another package declares this capability as required v1. Its offline `{"op":"dependencies","version":1}` operation returns `{"kind":"dependencies","version":1,"requirements":[...]}`. Older hosts without this capability must reject it.
+
+Copy the ordered `requirements` array into `source.toml` using `[[requirements]]` for the main source and `[[variants.requirements]]` for the relevant variant. Each of the 1 to 16 rows needs an `id` and a positive `min_version`. The optional inclusive `max_version` must be at least the minimum. Versions are unsigned 32-bit integers. An optional `sha256` pins the exact module with 64 lowercase hex characters. IDs must be unique ignoring case and cannot refer to the declaring source.
+
+The builder includes matching `dependencies` IDs in order. A release plan can supply the same array in head or archive metadata. Existing name-only lists remain valid for legacy packages. `inspect`, `docs` and `compare` show the guest declarations. With `--index FILE --repo-url HTTPS_URL`, `validate` and `package` require an exact match for each selected variant before accepting or writing the module. These offline checks neither establish availability nor install dependencies or grant permissions.
+
+To prepare a signed index **without signing or publishing**, pass `--release-plan PLAN.toml` to the Python builder. The plan may set a strictly increasing positive `sequence` and future UTC Unix `expires_at` together. The canonical primary is `BASE_URL/index.json`. A `[head."SOURCE_ID"]` table can add `changelog`, `maintenance`, `dependencies`, `requirements`, `replacements` and up to six same-origin screenshot records with `url`, `sha256` and `size`. Under `[[archive]]`, provide an existing `id`, a local package `folder` relative to the plan, and a `channel` of `stable`, `beta` or `development`. Retain the immutable historical URLs separately. The builder reads metadata and leaves historical files in their original locations.
 
 The signed contract uses a detached Ed25519 signature over the exact served primary bytes at `index.json.sig` as 128 lowercase hex characters. Mirrors serve those same bytes. Distribute the trusted public key separately. Reformatting the index changes the signed bytes. Never put signing keys in this repository. Leave the existing unsigned v1 path in place for readers without a trust policy.
 

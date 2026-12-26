@@ -1,0 +1,12 @@
+# IReader source ID: 10
+draft = true
+ireader_ids = ["10"]
+id = "org.nextreader.en.novelfull"
+name = "NovelFull"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novelfull.com"]
+cover_origins = []
+description = "English novels from NovelFull."

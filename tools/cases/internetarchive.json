@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.internetarchive",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.internetarchive",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://archive.org"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "gutenberg",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://archive.org/advancedsearch.php?q=mediatype%3Atexts%20AND%20-access-restricted-item%3Atrue%20AND%20collection%3Agutenberg%20AND%20format%3A%22Text%22&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=description&rows=20&page=1&sort%5B%5D=downloads%20desc&output=json",
+          "body": "{\"response\":{\"docs\":[{\"identifier\":\"stars\",\"title\":\"Stars\",\"mediatype\":\"texts\"}],\"start\":0,\"numFound\":1}}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://archive.org/details/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://archive.org/details/stars"
+      },
+      "responses": [
+        {
+          "url": "https://archive.org/metadata/stars",
+          "body": "{\"metadata\":{\"identifier\":\"stars\",\"title\":\"Stars\",\"mediatype\":\"texts\"},\"files\":[{\"name\":\"stars.txt\",\"size\":\"14\",\"format\":\"Text\"}]}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://archive.org/details/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://archive.org/details/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://archive.org/metadata/stars",
+          "body": "{\"metadata\":{\"identifier\":\"stars\",\"title\":\"Stars\",\"mediatype\":\"texts\"},\"files\":[{\"name\":\"stars.txt\",\"size\":\"14\",\"format\":\"Text\"}]}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://archive.org/download/stars/stars.txt",
+              "title": "Full text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://archive.org/download/stars/stars.txt"
+      },
+      "responses": [
+        {
+          "url": "https://archive.org/metadata/stars",
+          "body": "{\"metadata\":{\"identifier\":\"stars\",\"title\":\"Stars\",\"mediatype\":\"texts\"},\"files\":[{\"name\":\"stars.txt\",\"size\":\"14\",\"format\":\"Text\"}]}",
+          "contentType": "application/json"
+        },
+        {
+          "url": "https://archive.org/download/stars/stars.txt",
+          "body": "Morning\r\n\r\nDay",
+          "contentType": "text/plain"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "restricted",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://archive.org/download/stars/stars.txt"
+      },
+      "responses": [
+        {
+          "url": "https://archive.org/metadata/stars",
+          "body": "{\"metadata\":{\"identifier\":\"stars\",\"title\":\"Stars\",\"mediatype\":\"texts\",\"access-restricted-item\":true}}",
+          "contentType": "application/json"
+        }
+      ],
+      "expectError": "source.permission"
+    }
+  ]
+}

@@ -134,7 +134,7 @@ def compiler_environment() -> dict[str, str]:
     return env
 
 
-def compile_source(pkg_name: str, release: bool = True) -> Path:
+def compile_source(pkg_name: str, release: bool = True, *, offline: bool = False) -> Path:
     cmd = [
         "cargo",
         "build",
@@ -144,6 +144,8 @@ def compile_source(pkg_name: str, release: bool = True) -> Path:
         "-p",
         pkg_name,
     ]
+    if offline:
+        cmd.append("--offline")
     if release:
         cmd.append("--release")
     print(f"==> Compiling {pkg_name} ({' '.join(cmd)})")
@@ -513,6 +515,35 @@ def rename_package(source: Path, destination: Path) -> None:
             time.sleep(0.025 * (2**attempt))
 
 
+def release_references(row: dict) -> None:
+    """Render the portable ID list alongside ordered, host-checked requirements."""
+    requirements = row.get("requirements", [])
+    if not isinstance(requirements, list) or len(requirements) > 16:
+        raise ValueError("Use up to 16 package requirements")
+    if requirements:
+        ids = []
+        for item in requirements:
+            if (not isinstance(item, dict) or not {"id", "min_version"} <= item.keys()
+                    or item.keys() - {"id", "min_version", "max_version", "sha256"}):
+                raise ValueError("Each requirement needs id and min_version with optional max_version and sha256")
+            minimum, maximum = item["min_version"], item.get("max_version", 0xffffffff)
+            if (type(minimum) is not int or type(maximum) is not int
+                    or not 1 <= minimum <= maximum <= 0xffffffff):
+                raise ValueError("Use a positive inclusive u32 version range for each requirement")
+            if "sha256" in item and (not isinstance(item["sha256"], str)
+                                     or not re.fullmatch(r"[a-f0-9]{64}", item["sha256"])):
+                raise ValueError("Use a lowercase SHA-256 digest for each pinned requirement")
+            ids.append(item["id"])
+        if row.setdefault("dependencies", ids) != ids:
+            raise ValueError("Dependency IDs must match requirements in the same order")
+    for key in ("dependencies", "replacements"):
+        ids = row.get(key, [])
+        if (not isinstance(ids, list) or len(ids) > 16
+                or any(not isinstance(i, str) or not SOURCE_ID_RE.fullmatch(i) for i in ids)
+                or len({row["id"].lower(), *(i.lower() for i in ids)}) != len(ids) + 1):
+            raise ValueError(f"Invalid {key}")
+
+
 def apply_release_plan(folder: Path, index: dict, base: str, plan_file: Path) -> None:
     """Prepare an optional v1 release index. No network, signing or publishing."""
     plan = tomllib.loads(bounded_file(plan_file, MAX_INDEX_BYTES).decode("utf-8"))
@@ -544,10 +575,18 @@ def apply_release_plan(folder: Path, index: dict, base: str, plan_file: Path) ->
         index["repository_url"] = primary
 
     def annotate(row: dict, extra: dict, package: Path) -> None:
-        supported = {"maintenance", "changelog", "dependencies", "replacements", "screenshots"}
+        supported = {"maintenance", "changelog", "dependencies", "requirements", "replacements", "screenshots"}
         if not isinstance(extra, dict) or set(extra) - supported:
             raise ValueError("Use only supported release metadata fields")
+        # A release plan may add metadata but cannot silently change the
+        # constraints already attached to this module or archived package.
+        if row.get("requirements") and extra.get("requirements", row["requirements"]) != row["requirements"]:
+            raise ValueError("Release requirements differ from the package")
+        if ((row.get("requirements") or extra.get("requirements"))
+                and "dependencies" in row and extra.get("dependencies", row["dependencies"]) != row["dependencies"]):
+            raise ValueError("Release dependencies differ from the package")
         row.update(extra)
+        release_references(row)
         asset(row["wasm_url"])
         if row.get("icon_url"):
             asset(row["icon_url"])
@@ -565,12 +604,6 @@ def apply_release_plan(folder: Path, index: dict, base: str, plan_file: Path) ->
         if (not isinstance(changes, str) or len(changes.encode()) > 4096
                 or any(not c.isprintable() and c not in "\r\n\t" for c in changes)):
             raise ValueError("Invalid release notes")
-        for key in ("dependencies", "replacements"):
-            ids = row.get(key, [])
-            if (not isinstance(ids, list) or len(ids) > 16
-                    or any(not isinstance(i, str) or not SOURCE_ID_RE.fullmatch(i) for i in ids)
-                    or len({row["id"].lower(), *(i.lower() for i in ids)}) != len(ids) + 1):
-                raise ValueError(f"Invalid {key}")
         pictures = row.get("screenshots", [])
         if not isinstance(pictures, list) or len(pictures) > 6:
             raise ValueError("Use up to six screenshots per release")
@@ -672,15 +705,30 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
         with (src_dir / "source.toml").open("rb") as f:
             meta = tomllib.load(f)
 
+        # Drafts are authoring inputs only. Never compile them into a catalog,
+        # write a transport artifact or make a release-plan reference valid.
+        draft = meta.pop("draft", False)
+        if type(draft) is not bool:
+            raise ValueError("Source draft must be a boolean")
+        if draft:
+            continue
+
         # Additional language / provider entries never inherit the first
         # manifest's origins, maturity flags or account configuration.
         extra = meta.pop("variants", [])
         if (not isinstance(extra, list) or len(extra) > 31
-                or any(not isinstance(it, dict) for it in extra)):
+                or any(not isinstance(it, dict) or "draft" in it for it in extra)):
             raise ValueError("Expected at most 31 additional variant tables")
         package_id = meta["id"]
-        if not isinstance(package_id, str) or not SOURCE_ID_RE.fullmatch(package_id):
-            raise ValueError("Invalid source package id")
+        manifests = [meta, *extra]
+        for variant in manifests:
+            source_id = variant["id"]
+            if not isinstance(source_id, str) or not SOURCE_ID_RE.fullmatch(source_id):
+                raise ValueError("Invalid source package id")
+            if source_id.lower() in seen_ids:
+                raise ValueError(f"Duplicate source id {source_id!r}")
+            seen_ids.add(source_id.lower())
+            release_references(variant)
         pkg = cargo_package_name(src_dir)
         compiled = compile_source(pkg, release=True)
 
@@ -701,13 +749,8 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
             if len(packed) < size:
                 (wasm_out_dir / f"{wasm_filename}.gz").write_bytes(packed)
 
-        for meta in [meta, *extra]:
+        for meta in manifests:
             source_id = meta["id"]
-            if not SOURCE_ID_RE.fullmatch(source_id):
-                raise ValueError(f"Invalid source id {source_id!r} in {src_dir}")
-            if source_id.lower() in seen_ids:
-                raise ValueError(f"Duplicate source id {source_id!r}")
-            seen_ids.add(source_id.lower())
 
             abi = int(meta.get("abi", SUPPORTED_ABI))
             if abi != SUPPORTED_ABI:
@@ -748,11 +791,14 @@ def write_package(out_dir: Path, base_url: str, repo_name: str, *, gzip_transfer
                 "sha256": digest,
                 "icon_url": icon_url,
                 **icon_metadata,
+                **{key: meta[key] for key in ("dependencies", "requirements") if meta.get(key)},
                 "description": meta.get("description", ""),
             }
             entries.append(entry)
             print(f"    Packaged {source_id} v{entry['version']} ({size:,} bytes, sha256={digest[:12]}...)")
 
+    if not entries:
+        raise RuntimeError("No non-draft sources available for the repository")
     index = {
         "repo_version": 1,
         "name": repo_name,

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["4864989315006513282"]
+id = "org.nextreader.ar.procomicpro"
+name = "ProComicPro"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://procomic.pro"]
+cover_origins = []
+description = "روايات مترجمة"

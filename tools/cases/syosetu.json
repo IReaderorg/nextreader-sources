@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ja.syosetu",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ja.syosetu","name":"Syosetu","lang":"ja","version":1,"base_urls":["https://ncode.syosetu.com","https://yomou.syosetu.com"],"nsfw":false,"supports_latest":false}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"period"},{"kind":"select","id":"type"}]}
+    },
+    {
+      "name": "ranking",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://yomou.syosetu.com/rank/list/type/total_total/?p=1","body":"<div class='p-ranklist-item__detail'><h3 class='p-ranklist-item__title'><a href='https://ncode.syosetu.com/n12xy/'>船</a></h3></div><div class='c-pager'><a href='?p=2'>次</a></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ncode.syosetu.com/n12xy/","title":"船"}],"has_next_page":true}}
+    },
+    {
+      "name": "short-stories",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[{"id":"period","value":"週間"},{"id":"type","value":"短編"}]},
+      "responses": [{"url":"https://yomou.syosetu.com/rank/list/type/weekly_t/?p=1","body":"<div class='p-ranklist-item__detail'><h3 class='p-ranklist-item__title'><a href='https://ncode.syosetu.com/n12xy/'>船</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ncode.syosetu.com/n12xy/","title":"船"}],"has_next_page":false}}
+    },
+    {
+      "name": "mobile-search",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://yomou.syosetu.com/search.php?order=hyoka&p=1&word=Moon%20%26%20Sky","body":"<div class='smpnovel_list'><span class='novel_h'>船</span><a class='read_button' href='/n12xy/'>読む</a></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ncode.syosetu.com/n12xy/","title":"船"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://ncode.syosetu.com/n12xy/"},
+      "responses": [{"url":"https://ncode.syosetu.com/n12xy/","body":"<h1 class='p-novel__title'>船</h1><p class='p-novel__author'>作者：ミナ</p><div class='c-announce'>未完結</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://ncode.syosetu.com/n12xy/","title":"船","author":"ミナ","status":"Ongoing"}}
+    },
+    {
+      "name": "single-story",
+      "request": {"op":"chapters","book_key":"https://ncode.syosetu.com/n12xy/","page":1},
+      "responses": [{"url":"https://ncode.syosetu.com/n12xy/","body":"<h1 class='p-novel__title'>船</h1><div class='p-novel__body'><div class='p-novel__text'><p>明日。</p></div></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://ncode.syosetu.com/n12xy/","title":"船"}],"has_next_page":false}}
+    },
+    {
+      "name": "series",
+      "request": {"op":"chapters","book_key":"https://ncode.syosetu.com/n12xy/","page":1},
+      "responses": [{"url":"https://ncode.syosetu.com/n12xy/","body":"<div class='p-eplist__sublist'><a href='/n12xy/1/'>港</a><a href='/n999/1/'>外</a></div><a class='c-pager__item--last' href='?p=3'>末尾</a>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://ncode.syosetu.com/n12xy/1/","title":"港"}],"has_next_page":true}}
+    },
+    {
+      "name": "story-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://ncode.syosetu.com/n12xy/"},
+      "responses": [{"url":"https://ncode.syosetu.com/n12xy/","body":"<h1 class='p-novel__title'>船</h1><div class='p-novel__body'><div class='p-novel__text'><p>明日。</p></div></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"船"},{"kind":"text","text":"明日。"}]}
+    },
+    {
+      "name": "preface-ruby-afterword",
+      "request": {"op":"chapter_content","chapter_key":"https://ncode.syosetu.com/n12xy/1/"},
+      "responses": [{"url":"https://ncode.syosetu.com/n12xy/1/","body":"<div class='p-novel__body'><div class='p-novel__text'><p>朝。</p></div><div class='p-novel__text'><p><ruby>海<rt>うみ</rt></ruby>。</p><img src='/sky.jpg'></div><div class='p-novel__text'><p>夜。</p></div></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"朝。"},{"kind":"text","text":"海。"},{"kind":"image_url","url":"https://ncode.syosetu.com/sky.jpg"},{"kind":"text","text":"夜。"}]}
+    },
+    {
+      "name": "missing-text",
+      "request": {"op":"chapter_content","chapter_key":"https://ncode.syosetu.com/n12xy/1/"},
+      "responses": [{"url":"https://ncode.syosetu.com/n12xy/1/","body":"<main></main>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

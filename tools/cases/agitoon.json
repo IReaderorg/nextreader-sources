@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ko.agitoon",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ko.agitoon","name":"Agitoon","version":1,"lang":"ko","nsfw":false,"base_urls":["https://agit664.xyz"]}}
+    },
+    {
+      "name": "monday",
+      "request": {"op":"book_list","listing_id":"daily","page":1,"filters":[{"id":"weekday","value":"월요일"}]},
+      "responses": [{"url":"https://agit664.xyz/novel/index.update.php","body":"{\"list\":[{\"wr_id\":8,\"wr_subject\":\"별항구\",\"np_dir\":\"/images\",\"np_thumbnail\":\"8.png\"}]}","method":"POST","expectRequest":{"body":"mode=get_data_novel_list_p&novel_menu=3&np_day=1&np_rank=1&np_distributor=0&np_genre=00&np_order=1&np_genre_ex_1=00&np_genre_ex_2=00&list_limit=0&is_query_first=true"}}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://agit664.xyz/novel/list/8","title":"별항구"}]}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"star","page":1,"filters":[]},
+      "responses": [{"url":"https://agit664.xyz/novel/search.php","body":"{\"list\":[{\"wr_id\":8,\"wr_subject\":\"별항구\",\"np_dir\":\"/images\",\"np_thumbnail\":\"8.png\"}]}","method":"POST","expectRequest":{"body":"mode=get_data_novel_list_p_sch&search_novel=star&list_limit=0"}}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://agit664.xyz/novel/list/8","title":"별항구"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://agit664.xyz/novel/list/8","page":1},
+      "responses": [{"url":"https://agit664.xyz/novel/list.update.php","body":"{\"list\":[{\"wr_id\":61,\"wr_subject\":\"제1화\"}]}","method":"POST","expectRequest":{"body":"mode=get_data_novel_list_c&wr_id_p=8&page_no=1&cnt_list=10000&order_type=Asc"}}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://agit664.xyz/novel/view/61/2","title":"제1화"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://agit664.xyz/novel/view/61/2","version":1},
+      "responses": [{"url":"https://agit664.xyz/novel/view/61/2","body":"<div id=\"id_wr_content\"><p>바람이 불었다.</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"바람이 불었다.","images":[]}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["33"]
+id = "org.nextreader.zh.aixdzs"
+name = "Aixdzs"
+lang = "zh"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://m.aixdzs.com"]
+cover_origins = []
+description = "爱下电子书移动版"

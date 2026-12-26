@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.lightnovelreader",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.lightnovelreader",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://lightnovelreader.org"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "ranking",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://lightnovelreader.org/ranking/top-rated/1",
+          "body": "<div class=\"category-items ranking-category cm-list\"><ul><li><div class=\"category-name\"><a href=\"/novel/stars\">Stars</a></div></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://lightnovelreader.org/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://lightnovelreader.org/detailed-search-lnr",
+          "body": "{\"results\":[{\"original_title\":\"Stars\",\"link\":\"/novel/stars\",\"image\":\"/image/stars.png\"}]}",
+          "contentType": "application/json",
+          "method": "POST"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://lightnovelreader.org/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://lightnovelreader.org/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://lightnovelreader.org/novel/stars",
+          "body": "<h1 class=\"novel-title\">Stars</h1><div class=\"cm-tabs-content\"><ul><li><a href=\"/novel/stars/1\">First</a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://lightnovelreader.org/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://lightnovelreader.org/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://lightnovelreader.org/novel/stars",
+          "body": "<h1 class=\"novel-title\">Stars</h1><div class=\"cm-tabs-content\"><ul><li><a href=\"/novel/stars/1\">First</a></li></ul></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://lightnovelreader.org/novel/stars/1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://lightnovelreader.org/novel/stars/1"
+      },
+      "responses": [
+        {
+          "url": "https://lightnovelreader.org/novel/stars/1",
+          "body": "<div id=\"chapterText\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

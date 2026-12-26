@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["91"]
+id = "org.nextreader.ko.agitoon"
+name = "Agitoon"
+lang = "ko"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://agit664.xyz"]
+cover_origins = []
+description = "아지툰 소설"

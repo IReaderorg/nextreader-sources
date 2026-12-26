@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.galaxynovels",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.galaxynovels","name":"GalaxyNovels","version":1,"lang":"ar","nsfw":false,"base_urls":["https://galaxynovels.com"]}}
+    },
+    {
+      "name": "new",
+      "request": {"op":"book_list","listing_id":"new","page":1,"filters":[]},
+      "responses": [{"url":"https://galaxynovels.com/recent/","body":"<article class=\"wor-novel-card\"><h3><a href=\"/novel/harbor/\">المرفأ</a></h3></article>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://galaxynovels.com/novel/harbor/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://galaxynovels.com/novel/harbor/","page":1},
+      "responses": [{"url":"https://galaxynovels.com/novel/harbor/","body":"<div data-novel-id='41'></div>"},{"url":"https://galaxynovels.com/wp-json/wor-reader/v1/offline/novels/41","body":"{\"chapters\":[{\"url\":\"/novel/harbor/chapter-1/start/\",\"position\":1,\"label\":\"الفصل 1\",\"title\":\"المد\",\"access\":\"public\"},{\"url\":\"/novel/harbor/chapter-2/\",\"access\":\"paid\"}]}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://galaxynovels.com/novel/harbor/chapter-1/start/","title":"الفصل 1 : المد"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://galaxynovels.com/novel/harbor/chapter-1/start/","version":1},
+      "responses": [{"url":"https://galaxynovels.com/novel/harbor/chapter-1/start/","body":"<div class=\"wor-reader-text-surface\"><p>أبحرنا.</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"أبحرنا.","images":[]}
+    }
+  ]
+}

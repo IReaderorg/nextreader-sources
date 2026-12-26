@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["91"]
+id = "org.nextreader.tr.novelgecesi"
+name = "Novel Gecesi"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.novelgecesi.com"]
+cover_origins = []
+description = "Novel Gecesi"

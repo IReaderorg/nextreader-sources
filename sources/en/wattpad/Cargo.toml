@@ -1,0 +1,17 @@
+[package]
+name = "source_en_wattpad"
+version = "1.0.0"
+edition.workspace = true
+license = "MPL-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nextreader_source_sdk.workspace = true
+nextreader_template_simple_html = { path = "../../../templates/simple_html" }
+serde_json.workspace = true
+
+[lints]
+workspace = true

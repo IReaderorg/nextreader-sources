@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.wuxiaworldsite",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.wuxiaworldsite","name":"WuxiaWorld.site","lang":"en","version":1,"base_urls":["https://wuxiaworld.site"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"},{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://wuxiaworld.site/novels-list/page/1/","body":"<div class='page-item-detail'><h3 class='h5'><a href='/novel/cloud/'>Cloud</a></h3><img data-src='/cloud.jpg'></div><div class='nav-previous'><a href='/novels-list/page/2/'>Older Posts</a></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://wuxiaworld.site/novel/cloud/","title":"Cloud","cover_url":"https://wuxiaworld.site/cloud.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[]},
+      "responses": [{"url":"https://wuxiaworld.site/novels-list/page/2/?m_orderby=views","body":"<div class='page-item-detail'><h3 class='h5'><a href='/novel/cloud/'>Cloud</a></h3><img data-src='/cloud.jpg'></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://wuxiaworld.site/novel/cloud/","title":"Cloud","cover_url":"https://wuxiaworld.site/cloud.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://wuxiaworld.site/?s=Moon%20%26%20Sky&post_type=wp-manga&op=&author=&artist=&release=&adult=","body":"<div class='c-tabs-item__content'><div class='post-title'><h3 class='h4'><a href='/novel/cloud/' title='Cloud'>Cloud</a></h3></div><img src='/cloud.jpg'></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://wuxiaworld.site/novel/cloud/","title":"Cloud","cover_url":"https://wuxiaworld.site/cloud.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://wuxiaworld.site/novel/cloud/"},
+      "responses": [{"url":"https://wuxiaworld.site/novel/cloud/","body":"<div class='post-title'><h1>Cloud</h1></div><div class='summary_image'><a><img src='/cloud.jpg'></a></div><div class='description-summary'><div class='summary__content'><p>A storm.</p></div></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://wuxiaworld.site/novel/cloud/","title":"Cloud","cover_url":"https://wuxiaworld.site/cloud.jpg","description":"A storm."}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://wuxiaworld.site/novel/cloud/","page":1},
+      "responses": [{"method":"POST","url":"https://wuxiaworld.site/novel/cloud/ajax/chapters/","body":"<ul><li class='wp-manga-chapter'><a href='https://wuxiaworld.site/novel/cloud/chapter-2/'>Wind</a></li><li class='wp-manga-chapter'><a href='https://wuxiaworld.site/novel/cloud/chapter-1/'>Sun</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://wuxiaworld.site/novel/cloud/chapter-1/","title":"Sun"},{"key":"https://wuxiaworld.site/novel/cloud/chapter-2/","title":"Wind"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://wuxiaworld.site/novel/cloud/chapter-1/"},
+      "responses": [{"url":"https://wuxiaworld.site/novel/cloud/chapter-1/","body":"<div class='read-container'><div class='reading-content'><p>Sun.</p><img src='/cloud.jpg'></div></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Sun."},{"kind":"image_url","url":"https://wuxiaworld.site/cloud.jpg"}]}
+    },
+    {
+      "name": "private",
+      "request": {"op":"chapter_content","chapter_key":"https://wuxiaworld.site/novel/cloud/chapter-1/"},
+      "responses": [{"url":"https://wuxiaworld.site/novel/cloud/chapter-1/","body":"<div class='chapter-locked'>Private</div>"}],
+      "expectError": "source.subscription"
+    }
+  ]
+}

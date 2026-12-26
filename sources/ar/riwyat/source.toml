@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["23"]
+id = "org.nextreader.ar.riwyat"
+name = "Riwyat(cenele)"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://cenele.com"]
+cover_origins = []
+description = "روايات عربية"

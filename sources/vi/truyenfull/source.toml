@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["90"]
+id = "org.nextreader.vi.truyenfull"
+name = "Truyện Full"
+lang = "vi"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://truyenfull.io"]
+cover_origins = []
+description = "Truyện Full"

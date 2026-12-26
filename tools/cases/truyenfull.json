@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "source": "org.nextreader.vi.truyenfull",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.vi.truyenfull","name":"Truyện Full","lang":"vi","version":1,"base_urls":["https://truyenfull.io"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "hot",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://truyenfull.io/danh-sach/truyen-hot/trang-1","body":"<div class='list-truyen'><div class='row'><h3 class='truyen-title'><a href='/bien/'>Biển</a></h3><div data-classname='cover' data-image='/anh.jpg'></div></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://truyenfull.io/bien/","title":"Biển","cover_url":"https://truyenfull.io/anh.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "sorted",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"sort","value":"Kiếm hiệp hay"}]},
+      "responses": [{"url":"https://truyenfull.io/danh-sach/kiem-hiep-hay/trang-2","body":"<div class='list-truyen'><div class='row'><h3 class='truyen-title'><a href='/bien/'>Biển</a></h3><div data-classname='cover' data-image='/anh.jpg'></div></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://truyenfull.io/bien/","title":"Biển","cover_url":"https://truyenfull.io/anh.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://truyenfull.io/tim-kiem?tukhoa=Moon%20%26%20Sky&page=1","body":"<div class='list-truyen'><div class='row'><h3 class='truyen-title'><a href='/bien/'>Biển</a></h3><div data-classname='cover' data-image='/anh.jpg'></div></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://truyenfull.io/bien/","title":"Biển","cover_url":"https://truyenfull.io/anh.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://truyenfull.io/bien/"},
+      "responses": [{"url":"https://truyenfull.io/bien/","body":"<div class='book'><img src='/anh.jpg' alt='Biển'></div><div class='info'><div><h3>Tác giả:</h3><a>An</a></div><div><h3>Thể loại:</h3><a>Khác</a></div><div><h3>Trạng thái:</h3><span>Đang ra</span></div></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://truyenfull.io/bien/","title":"Biển","cover_url":"https://truyenfull.io/anh.jpg","author":"An","status":"Ongoing","genres":["Khác"]}}
+    },
+    {
+      "name": "chapters-first",
+      "request": {"op":"chapters","book_key":"https://truyenfull.io/bien/","page":1},
+      "responses": [{"url":"https://truyenfull.io/bien/","body":"<ul class='list-chapter'><li><a href='/bien/chuong-1/'>Một</a></li></ul><ul class='pagination pagination-sm'><li><a href='/bien/trang-2/#list-chapter'>2</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://truyenfull.io/bien/chuong-1/","title":"Một"}],"has_next_page":true}}
+    },
+    {
+      "name": "chapters-last",
+      "request": {"op":"chapters","book_key":"https://truyenfull.io/bien/","page":2},
+      "responses": [{"url":"https://truyenfull.io/bien/trang-2/","body":"<ul class='list-chapter'><li><a href='/bien/chuong-2/'>Hai</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://truyenfull.io/bien/chuong-2/","title":"Hai"}],"has_next_page":false}}
+    },
+    {
+      "name": "mixed-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://truyenfull.io/bien/chuong-1/"},
+      "responses": [{"url":"https://truyenfull.io/bien/chuong-1/","body":"<h2 class='chapter-title'>Một</h2><div id='chapter-c'><p>Biển.</p><img src='/song.png'></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Một"},{"kind":"text","text":"Biển."},{"kind":"image_url","url":"https://truyenfull.io/song.png"}]}
+    },
+    {
+      "name": "unavailable",
+      "request": {"op":"chapters","book_key":"https://truyenfull.io/bien/","page":1},
+      "responses": [{"url":"https://truyenfull.io/bien/","body":"<div></div>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

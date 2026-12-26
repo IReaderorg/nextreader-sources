@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.seanovel",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.seanovel","name":"SeaNovel","version":1,"lang":"ar","nsfw":false,"base_urls":["https://seanovel.org"]}}
+    },
+    {
+      "name": "leading-title",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://seanovel.org/api/novels?limit=50&page=1","body":"[{\"slug\":\"harbor\",\"title_ar\":\"المرفأ\",\"title_original\":\"Harbor\",\"cover_version\":2}]"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://seanovel.org/novels/harbor","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://seanovel.org/novels/harbor","page":1},
+      "responses": [{"url":"https://seanovel.org/api/novel/harbor/chapters?offset=0&limit=100","body":"{\"chapters\":[{\"id\":\"1.0\",\"title\":\"البداية\"}],\"hasMore\":false}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://seanovel.org/novels/harbor/chapters/1","title":"البداية"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://seanovel.org/novels/harbor/chapters/1","version":1},
+      "responses": [{"url":"https://seanovel.org/novels/harbor/chapters/1","body":"<article class='reader-content'><p>المرسى.</p><p class='hidden'>مكرر</p></article>"}],
+      "expect": {"kind":"reader_chapter","text":"المرسى.","images":[]}
+    }
+  ]
+}

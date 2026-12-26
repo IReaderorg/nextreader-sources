@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["773701570674721233"]
+id = "org.nextreader.ar.mtlarabic"
+name = "MtlArabic"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://mtlarabic.com"]
+cover_origins = []
+description = "مكتبة الخيال"

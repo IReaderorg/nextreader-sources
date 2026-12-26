@@ -1,0 +1,12 @@
+# IReader source ID: 7550046916586684998
+draft = true
+ireader_ids = ["7550046916586684998"]
+id = "org.nextreader.en.noveldex"
+name = "NovelDex"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://noveldex.io"]
+cover_origins = []
+description = "Public NovelDex catalog and directly readable free novel chapters. Protected content is unavailable."

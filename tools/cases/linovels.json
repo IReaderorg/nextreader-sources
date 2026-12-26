@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.linovels",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.linovels","name":"Linovels","version":1,"lang":"ar","nsfw":false,"base_urls":["https://linovels.com"]}}
+    },
+    {
+      "name": "series",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://linovels.com/feeds/posts/default/-/Series?alt=json&max-results=20&start-index=1","body":"{\"feed\":{\"entry\":{\"title\":{\"$t\":\"المرفأ\"},\"link\":{\"rel\":\"alternate\",\"href\":\"https://linovels.com/harbor/\"}},\"openSearch$totalResults\":{\"$t\":\"1\"}}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://linovels.com/harbor/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "hot",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://linovels.com/search/label/hot/","body":"<a class=\"zm-cc\" href=\"/harbor/\"><span class=\"zm-cc-t\">المرفأ</span></a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://linovels.com/harbor/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://linovels.com/harbor/","page":1},
+      "responses": [{"url":"https://linovels.com/harbor/","body":"<h1>المرفأ</h1><a href=\"/search/label/Series/\">Series</a><a href=\"/search/label/Harbor/\">المرفأ</a>"},{"url":"https://linovels.com/feeds/posts/default/-/Harbor?alt=json&max-results=150&start-index=1","body":"{\"feed\":{\"entry\":{\"title\":{\"$t\":\"الفصل 1\"},\"link\":{\"rel\":\"alternate\",\"href\":\"https://linovels.com/harbor-chapter-1/\"}},\"openSearch$totalResults\":{\"$t\":\"1\"}}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://linovels.com/harbor-chapter-1/","title":"الفصل 1"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://linovels.com/harbor-chapter-1/","version":1},
+      "responses": [{"url":"https://linovels.com/wp-json/wp/v2/posts?slug=harbor-chapter-1&_fields=slug,title,content","body":"[{\"content\":{\"protected\":false,\"rendered\":\"<p>عدنا إلى المرفأ.</p>\"}}]"}],
+      "expect": {"kind":"reader_chapter","text":"عدنا إلى المرفأ.","images":[]}
+    },
+    {
+      "name": "protected",
+      "request": {"op":"reader_chapter","version":1,"chapter_key":"https://linovels.com/harbor-chapter-1/"},
+      "responses": [{"url":"https://linovels.com/wp-json/wp/v2/posts?slug=harbor-chapter-1&_fields=slug,title,content","body":"[{\"content\":{\"protected\":true}}]"}],
+      "expectError": "source.permission"
+    }
+  ]
+}

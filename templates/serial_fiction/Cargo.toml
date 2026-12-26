@@ -1,0 +1,14 @@
+[package]
+name = "nextreader_template_serial_fiction"
+version = "0.1.0"
+edition.workspace = true
+license = "MPL-2.0"
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+nextreader_source_sdk.workspace = true
+nextreader_template_simple_html = { path = "../simple_html" }
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["7135525296328281035"]
+id = "org.nextreader.ar.linovels"
+name = "Linovels"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://linovels.com"]
+cover_origins = []
+description = "مملكة الروايات"

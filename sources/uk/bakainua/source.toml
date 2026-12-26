@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["90"]
+id = "org.nextreader.uk.bakainua"
+name = "BakaInUA"
+lang = "uk"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://baka.in.ua"]
+cover_origins = []
+description = "BakaInUA"

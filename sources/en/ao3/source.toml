@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["81"]
+id = "org.nextreader.en.ao3"
+name = "Archive Of Our Own"
+lang = "en"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://archiveofourown.org"]
+cover_origins = []
+description = "Read novels from Archive Of Our Own."

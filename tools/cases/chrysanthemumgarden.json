@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.chrysanthemumgarden",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.chrysanthemumgarden",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://chrysanthemumgarden.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://chrysanthemumgarden.com/books/",
+          "body": "<article><h2 class='novel-title'><a href='/novel-tl/stars'>Stars</a></h2></article>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://chrysanthemumgarden.com/novel-tl/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://chrysanthemumgarden.com/wp-json/cg/novels",
+          "body": "[{\"name\":\"Stars\",\"link\":\"/novel-tl/stars/\"}]",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://chrysanthemumgarden.com/novel-tl/stars/",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://chrysanthemumgarden.com/novel-tl/stars/"
+      },
+      "responses": [
+        {
+          "url": "https://chrysanthemumgarden.com/novel-tl/stars/",
+          "body": "<h1 class='novel-title'>Stars<span class='novel-raw-title'>Original</span></h1>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://chrysanthemumgarden.com/novel-tl/stars/",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://chrysanthemumgarden.com/novel-tl/stars/",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://chrysanthemumgarden.com/novel-tl/stars/",
+          "body": "<div class='chapter-item'><a href='/novel-tl/stars/1'>First</a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://chrysanthemumgarden.com/novel-tl/stars/1/",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://chrysanthemumgarden.com/novel-tl/stars/1/"
+      },
+      "responses": [
+        {
+          "url": "https://chrysanthemumgarden.com/novel-tl/stars/1/",
+          "body": "<div id='novel-content'>Morning<br>Later</div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

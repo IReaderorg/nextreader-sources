@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["77"]
+id = "org.nextreader.en.sonicmtl"
+name = "SonicMTL"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.sonicmtl.com"]
+cover_origins = []
+description = "Read novels from SonicMTL."

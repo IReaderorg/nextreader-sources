@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.fenrir",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.fenrir",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://fenrirealm.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://fenrirealm.com/api/series/filter?page=1&per_page=20&status=any&order=popular",
+          "body": "{\"data\":[{\"slug\":\"stars\",\"title\":\"Stars\",\"cover\":\"storage/book.jpg\"}]}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://fenrirealm.com/series/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://fenrirealm.com/api/series/filter?page=1&per_page=20&status=any&order=popular&search=Stars",
+          "body": "{\"data\":[{\"slug\":\"stars\",\"title\":\"Stars\",\"cover\":\"storage/book.jpg\"}]}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://fenrirealm.com/series/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://fenrirealm.com/series/stars"
+      },
+      "responses": [
+        {
+          "url": "https://fenrirealm.com/series/stars",
+          "body": "<h1 class='my-2'>Stars</h1>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://fenrirealm.com/series/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://fenrirealm.com/series/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://fenrirealm.com/api/novels/chapter-list/stars",
+          "body": "[{\"number\":2,\"locked\":{\"price\":1},\"group\":{\"slug\":\"volume-one\",\"index\":1}},{\"number\":1,\"title\":\"First\",\"group\":{\"slug\":\"volume-one\",\"index\":1}}]",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://fenrirealm.com/series/stars/volume-one/chapter-1",
+              "title": "Vol 1 Chapter 1 - First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://fenrirealm.com/series/stars/volume-one/chapter-1"
+      },
+      "responses": [
+        {
+          "url": "https://fenrirealm.com/series/stars/volume-one/chapter-1",
+          "body": "<div id='reader-area-7'><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.markazriwayat",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.markazriwayat","name":"MarkazRiwayat","version":1,"lang":"ar","nsfw":false,"base_urls":["https://markazriwayat.com"]}}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://markazriwayat.com/popular/","body":"<a class='lib-card' href='/novel/port/'><b class='lib-card__title'>المرفأ</b></a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://markazriwayat.com/novel/port/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://markazriwayat.com/novel/port/","page":1},
+      "responses": [{"url":"https://markazriwayat.com/novel/port/","body":"<div id='manga-chapters-list' data-manga-id='17'></div>"},{"url":"https://markazriwayat.com/wp-json/theam/v1/manga-chapters?manga_id=17&order=DESC&page=1&per_page=100","body":"{\"items\":[{\"url\":\"/novel/port/1/\",\"label\":\"الفصل الأول\",\"date\":\"2024-01-02T00:00:00Z\"}],\"has_more\":false}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://markazriwayat.com/novel/port/1/","title":"الفصل الأول"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://markazriwayat.com/novel/port/1/","version":1},
+      "responses": [{"url":"https://markazriwayat.com/novel/port/1/","body":"<main class='reading-content'><p>الميناء القديم</p></main>"}],
+      "expect": {"kind":"reader_chapter","text":"الميناء القديم","images":[]}
+    }
+  ]
+}

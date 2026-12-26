@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "source": "org.nextreader.zh.quanben",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.zh.quanben","name":"Quanben","version":1,"lang":"zh","nsfw":false,"base_urls":["https://www.quanben.io"]}}
+    },
+    {
+      "name": "genre",
+      "request": {"op":"book_list","listing_id":"home","page":1,"filters":[{"id":"genre","value":"科幻"}]},
+      "responses": [{"url":"https://www.quanben.io/c/kehuan.html","body":"<div class=\"list2\"><h3><a href=\"/amp/n/harbor/\">星港</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.quanben.io/n/harbor/","title":"星港"}]}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"star","page":1,"filters":[]},
+      "responses": [{"url":"https://www.quanben.io/index.php?c=book&a=search&keywords=star","body":"<div class=\"list2\"><h3><a href=\"/amp/n/harbor/\">星港</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.quanben.io/n/harbor/","title":"星港"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://www.quanben.io/n/harbor/"},
+      "responses": [{"url":"https://www.quanben.io/n/harbor/","body":"<div class=\"list2\"><h3>星港</h3><p>作者:<span>海风</span></p><p>类别:<span>科幻,冒险</span></p></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://www.quanben.io/n/harbor/","title":"星港","author":"海风","genres":["科幻","冒险"],"status":"Completed"}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://www.quanben.io/n/harbor/","page":1},
+      "responses": [{"url":"https://www.quanben.io/n/harbor/list.html","body":"<ul class=\"list3\"><li><a href=\"/n/harbor/2.html\">第二章</a></li><li><a href=\"/n/harbor/1.html\">第一章</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.quanben.io/n/harbor/1.html","title":"第一章"},{"key":"https://www.quanben.io/n/harbor/2.html","title":"第二章"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://www.quanben.io/n/harbor/1.html","version":1},
+      "responses": [{"url":"https://www.quanben.io/n/harbor/1.html","body":"<div id=\"contentbody\"><p>海面很平静。</p><p>风来了。</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"海面很平静。\n\n风来了。","images":[]}
+    }
+  ]
+}

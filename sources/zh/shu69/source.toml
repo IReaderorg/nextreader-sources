@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["87"]
+id = "org.nextreader.zh.shu69"
+name = "69书吧"
+lang = "zh"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.69shu.xyz"]
+cover_origins = []
+description = "69书吧小说排行榜"

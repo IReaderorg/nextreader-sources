@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["3506103318696633667"]
+id = "org.nextreader.tr.lnmakineceviri"
+name = "Türkçe Novel Oku Makine Çeviri"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://lnmakineceviri.blogspot.com","https://www.blogger.com"]
+cover_origins = ["https://blogger.googleusercontent.com"]
+description = "Makine çevirisi Türkçe roman serileri."

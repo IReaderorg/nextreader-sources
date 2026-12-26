@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "org.nextreader.pt.novelmania",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.pt.novelmania","name":"Novel Mania","lang":"pt","version":1,"base_urls":["https://novelmania.com.br"],"nsfw":false,"supports_latest":false}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://novelmania.com.br/novels?titulo=&categoria=&status=&nacionalidade=&ordem=&page%5Bpage%5D=1","body":"<div class='top-novels dark col-6'><div class='row mb-2'><a class='novel-title' href='/novels/mare'><h5>Maré</h5></a><img class='card-image' src='/capa.jpg'></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelmania.com.br/novels/mare","title":"Maré","cover_url":"https://novelmania.com.br/capa.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-sorted",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[{"id":"sort","value":"Nº de Capítulos"}]},
+      "responses": [{"url":"https://novelmania.com.br/novels?titulo=Moon%20%26%20Sky&categoria=&status=&nacionalidade=&ordem=2&page%5Bpage%5D=1","body":"<div class='top-novels dark col-6'><div class='row mb-2'><a class='novel-title' href='/novels/mare'><h5>Maré</h5></a><img class='card-image' src='/capa.jpg'></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelmania.com.br/novels/mare","title":"Maré","cover_url":"https://novelmania.com.br/capa.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://novelmania.com.br/novels/mare"},
+      "responses": [{"url":"https://novelmania.com.br/novels/mare","body":"<div class='novel-info'><h1>Maré</h1><span class='authors mb-1'>Ana</span><span class='authors mb-3'>Ativo</span></div><div class='novel-img'><img class='img-responsive' src='/capa.jpg'></div><div class='tab-pane fade show active'><div class='text'><p>Azul.</p><p>Sal.</p></div></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://novelmania.com.br/novels/mare","title":"Maré","cover_url":"https://novelmania.com.br/capa.jpg","author":"Ana","status":"Ongoing","description":"Azul.\n\nSal."}}
+    },
+    {
+      "name": "chapter-heading",
+      "request": {"op":"chapters","book_key":"https://novelmania.com.br/novels/mare","page":1},
+      "responses": [{"url":"https://novelmania.com.br/novels/mare","body":"<div class='accordion capitulo'><ol><li><a href='/novels/mare/capitulos/1'><span class='sub-vol'>I</span><strong>Mar</strong></a></li></ol></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novelmania.com.br/novels/mare/capitulos/1","title":"I - Mar"}],"has_next_page":false}}
+    },
+    {
+      "name": "mixed-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://novelmania.com.br/novels/mare/capitulos/1"},
+      "responses": [{"url":"https://novelmania.com.br/novels/mare/capitulos/1","body":"<div id='chapter-content'><p>Mar.</p><img src='/barco.png'><p>Sal.</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Mar."},{"kind":"image_url","url":"https://novelmania.com.br/barco.png"},{"kind":"text","text":"Sal."}]}
+    },
+    {
+      "name": "unavailable",
+      "request": {"op":"chapters","book_key":"https://novelmania.com.br/novels/mare","page":1},
+      "responses": [{"url":"https://novelmania.com.br/novels/mare","body":"<div class='accordion capitulo'></div>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

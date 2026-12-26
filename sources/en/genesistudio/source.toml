@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["78"]
+id = "org.nextreader.en.genesistudio"
+name = "Genesis Studio"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://genesistudio.com"]
+cover_origins = ["https://api.genesistudio.com"]
+description = "Read novels from Genesis Studio."

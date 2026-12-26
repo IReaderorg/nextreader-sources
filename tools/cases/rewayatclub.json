@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.rewayatclub",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.rewayatclub","name":"Rewayat Club","version":1,"lang":"ar","nsfw":false,"base_urls":["https://rewayat.club","https://api.rewayat.club"]}}
+    },
+    {
+      "name": "weekly-dedup",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://api.rewayat.club/api/chapters/weekly/list/?page=1","body":"{\"results\":[{\"novel\":{\"arabic\":\"المرفأ\",\"slug\":\"harbor\",\"poster\":\"cover.jpg\"}},{\"novel\":{\"arabic\":\"المرفأ\",\"slug\":\"harbor\",\"poster\":\"cover.jpg\"}}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://rewayat.club/novel/harbor","title":"المرفأ"}]}}
+    },
+    {
+      "name": "authors",
+      "request": {"op":"book_list","listing_id":"novels","page":1,"filters":[{"id":"category","value":"مؤلفة"},{"id":"sort","value":"الاسم (أ-ي)"}]},
+      "responses": [{"url":"https://api.rewayat.club/api/novels/?type=2&ordering=english&page=1","body":"{\"results\":[{\"arabic\":\"المرفأ\",\"slug\":\"harbor\",\"poster\":\"cover.jpg\"}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://rewayat.club/novel/harbor","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://rewayat.club/novel/harbor","page":1},
+      "responses": [{"url":"https://api.rewayat.club/api/chapters/harbor/?ordering=number&page=1","body":"{\"results\":[{\"number\":1,\"title\":\"البداية\"}],\"next\":\"page2\"}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://rewayat.club/novel/harbor/1","title":"البداية"}],"has_next_page":true}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://rewayat.club/novel/harbor/1","version":1},
+      "responses": [{"url":"https://api.rewayat.club/api/chapters/harbor/1/","body":"{\"content\":[[\"<p>الريح.</p>\"],\"<p>الموج.</p>\"]}"}],
+      "expect": {"kind":"reader_chapter","text":"الريح.\n\nالموج.","images":[]}
+    }
+  ]
+}

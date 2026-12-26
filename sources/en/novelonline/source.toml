@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["88"]
+id = "org.nextreader.en.novelonline"
+name = "NovelOnline"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novelsonline.net"]
+cover_origins = []
+description = "Read novels from NovelOnline."

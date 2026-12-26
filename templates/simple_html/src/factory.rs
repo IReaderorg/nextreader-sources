@@ -423,6 +423,7 @@ impl<'a> Definition<'a> {
     }
 }
 
+pub mod novel;
 mod parse;
 mod source;
 pub use source::{Factory, Operation, Site};

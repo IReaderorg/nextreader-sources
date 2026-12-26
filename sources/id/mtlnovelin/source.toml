@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8","1158147437730880777"]
+id = "org.nextreader.id.mtlnovelin"
+name = "MTLNovel Indonesia"
+lang = "id"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://id.mtlnovel.com"]
+cover_origins = ["https://www.mtlnovels.com"]
+description = "Novel terjemahan mesin dalam bahasa Indonesia dari MTLNovel."

@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.ranobes",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.ranobes",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://ranobes.top"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "latest",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://ranobes.top/novels/page/1/",
+          "body": "<div class=\"short-cont\"><div class=\"title\"><a href=\"/novels/42-stars.html\">Stars</a></div><figure style=\"background-image:url(/stars.jpg)\"></figure></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://ranobes.top/novels/42-stars.html",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://ranobes.top/index.php?do=search&subaction=search&search_start=0&full_search=0&result_from=1&story=Stars",
+          "body": "<div class=\"shortstory\"><a href=\"/novels/42-stars.html\">Stars</a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://ranobes.top/novels/42-stars.html",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://ranobes.top/novels/42-stars.html"
+      },
+      "responses": [
+        {
+          "url": "https://ranobes.top/novels/42-stars.html",
+          "body": "<h1 class=\"title\">Stars</h1><div class=\"tag_list\"><a>Writer</a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://ranobes.top/novels/42-stars.html",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://ranobes.top/novels/42-stars.html",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://ranobes.top/chapters/42/page/1/",
+          "body": "<script>window.__DATA__ = {\"book_id\":42,\"pages_count\":2,\"chapters\":[{\"id\":101,\"title\":\"Second\"}]};</script>"
+        },
+        {
+          "url": "https://ranobes.top/chapters/42/page/2/",
+          "body": "<script>window.__DATA__ = {\"book_id\":42,\"pages_count\":2,\"chapters\":[{\"id\":100,\"title\":\"First\"}]};</script>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://ranobes.top/read-100.html",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://ranobes.top/read-100.html"
+      },
+      "responses": [
+        {
+          "url": "https://ranobes.top/read-100.html",
+          "body": "<div class=\"shortstory\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "html_chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://ranobes.top/novels/42-stars.html",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://ranobes.top/chapters/42/page/1/",
+          "body": "<div class=\"cat_line\"><a href=\"/read-100.html\" title=\"First\">Chapter</a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://ranobes.top/read-100.html",
+              "title": "First"
+            }
+          ],
+          "has_next_page": false
+        }
+      }
+    }
+  ]
+}

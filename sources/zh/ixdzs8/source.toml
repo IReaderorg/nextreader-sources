@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["86"]
+id = "org.nextreader.zh.ixdzs8"
+name = "爱下电子书"
+lang = "zh"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://ixdzs8.com"]
+cover_origins = []
+description = "爱下电子书热门小说"

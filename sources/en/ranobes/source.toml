@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["13"]
+id = "org.nextreader.en.ranobes"
+name = "Ranobes"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://ranobes.top"]
+cover_origins = []
+description = "Read novels from Ranobes."

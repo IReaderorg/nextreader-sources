@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["1660609925621122556"]
+id = "org.nextreader.en.usefulnovel"
+name = "UsefulNovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://usefulnovel.com"]
+cover_origins = []
+description = "Read novels from UsefulNovel."

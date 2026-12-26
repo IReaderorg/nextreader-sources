@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.mtlarabic",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.mtlarabic","name":"MtlArabic","version":1,"lang":"ar","nsfw":false,"base_urls":["https://mtlarabic.com"]}}
+    },
+    {
+      "name": "completed",
+      "request": {"op":"book_list","listing_id":"completed","page":1,"filters":[]},
+      "responses": [{"url":"https://mtlarabic.com/api/novels","body":"[{\"id\":1,\"slug\":\"harbor\",\"name\":\"المرفأ\",\"status\":\"مكتملة\",\"views\":8,\"image\":\"port.jpg\"},{\"id\":5,\"slug\":\"ship\",\"name\":\"السفينة\",\"status\":\"مستمرة\"}]"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://mtlarabic.com/harbor","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://mtlarabic.com/harbor","page":1},
+      "responses": [{"url":"https://mtlarabic.com/harbor","body":"<script type=\"application/json\" id=\"__NOVEL__\">{\"id\":1,\"slug\":\"harbor\",\"name\":\"المرفأ\",\"status\":\"مكتملة\",\"views\":8,\"image\":\"port.jpg\"}</script>"},{"url":"https://mtlarabic.com/api/novels/1/chapters?page=1&limit=500","body":"{\"chapters\":[{\"number\":1,\"title\":\"الرحلة\"}],\"pagination\":{\"totalPages\":1}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://mtlarabic.com/harbor/1","title":"الفصل 1: الرحلة"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://mtlarabic.com/harbor/1","version":1},
+      "responses": [{"url":"https://mtlarabic.com/harbor/1","body":"<div class=\"reader-chapter-title\">الرحلة</div><div id=\"chapterText\"><p>انطلقنا.</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"الرحلة\n\nانطلقنا.","images":[]}
+    }
+  ]
+}

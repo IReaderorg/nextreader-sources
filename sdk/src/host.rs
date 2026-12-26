@@ -29,6 +29,7 @@ mod ffi {
 }
 
 pub mod request;
+pub mod pagination;
 pub mod utilities;
 
 fn exchange<T: serde::de::DeserializeOwned>(input: &impl serde::Serialize) -> Result<T, String> {

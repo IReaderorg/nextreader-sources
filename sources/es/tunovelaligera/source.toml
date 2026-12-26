@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["948400227371517555"]
+id = "org.nextreader.es.tunovelaligera"
+name = "TuNovelaLigera"
+lang = "es"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://tunovelaligera.com"]
+cover_origins = []
+description = "Read novels from TuNovelaLigera."

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["91"]
+id = "org.nextreader.en.fictionzone"
+name = "Fiction Zone"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://fictionzone.net"]
+cover_origins = ["https://cdn.fictionzone.net"]
+description = "Read novels from Fiction Zone."

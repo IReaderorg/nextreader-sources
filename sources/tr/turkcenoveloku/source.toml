@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["6453212616850156491"]
+id = "org.nextreader.tr.turkcenoveloku"
+name = "Türkçe Novel Oku"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://turkcenoveloku.blogspot.com","https://www.blogger.com"]
+cover_origins = ["https://blogger.googleusercontent.com"]
+description = "Türkçe roman serileri ve bölümleri."

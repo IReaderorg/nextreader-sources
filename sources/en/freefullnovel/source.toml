@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["527839248443933967"]
+id = "org.nextreader.en.freefullnovel"
+name = "FreeFullNovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://freefullnovel.com"]
+cover_origins = []
+description = "Read novels from FreeFullNovel."

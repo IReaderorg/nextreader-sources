@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["5671794839356442001"]
+id = "org.nextreader.ar.novltime"
+name = "NovelTime"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novltime.com"]
+cover_origins = []
+description = "نوفل تايم"

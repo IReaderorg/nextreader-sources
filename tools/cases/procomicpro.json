@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.procomicpro",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.procomicpro","name":"ProComicPro","version":1,"lang":"ar","nsfw":false,"base_urls":["https://procomic.pro"]}}
+    },
+    {
+      "name": "novels-only",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://procomic.pro/api/public/series/search?status=approved&limit=18&page=1&sort=popular&type=novels","body":"{\"data\":[{\"id\":9,\"slug\":\"harbor\",\"title\":\"المرفأ\",\"type\":\"novels\"},{\"id\":7,\"slug\":\"comic\",\"title\":\"صورة\",\"type\":\"manga\"}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://procomic.pro/ar/harbor-9","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://procomic.pro/ar/harbor-9","page":1},
+      "responses": [{"url":"https://procomic.pro/api/public/chapters?contentId=9&page=1&limit=200","body":"{\"chapters\":[{\"language\":\"en\",\"chapter_number\":2,\"id\":4},{\"language\":\"ar\",\"chapter_number\":1,\"id\":3,\"title\":\"المد\",\"translator\":\"قارئ\"}]}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://procomic.pro/ar/chapter/harbor-1-3","title":"الفصل 1 - المد • قارئ"}],"has_next_page":false}}
+    },
+    {
+      "name": "locked",
+      "request": {"op":"reader_chapter","version":1,"chapter_key":"https://procomic.pro/ar/chapter/harbor-1-3"},
+      "responses": [{"url":"https://procomic.pro/ar/chapter/harbor-1-3","body":"<article>افتح الفصل الآن</article>"}],
+      "expectError": "source.subscription"
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://procomic.pro/ar/chapter/harbor-1-3","version":1},
+      "responses": [{"url":"https://procomic.pro/ar/chapter/harbor-1-3","body":"<section class=\"chapter-content\"><p>أبحرنا.</p></section>"}],
+      "expect": {"kind":"reader_chapter","text":"أبحرنا.","images":[]}
+    }
+  ]
+}

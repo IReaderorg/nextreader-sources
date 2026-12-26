@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["81"]
+id = "org.nextreader.en.crimsonscrolls"
+name = "Crimson Scrolls"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://crimsonscrolls.net"]
+cover_origins = []
+description = "Read novels from Crimson Scrolls."

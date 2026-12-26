@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.kolnovel",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.kolnovel","name":"KolNovel","version":1,"lang":"ar","nsfw":false,"base_urls":["https://kolnovel.com"]}}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://kolnovel.com/series/?order=popular&paged=1","body":"<article class=\"kol-series-archive__item\"><h3><a href=\"/series/harbor\">المرفأ</a></h3></article>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://kolnovel.com/series/harbor/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://kolnovel.com/series/harbor/","page":1},
+      "responses": [{"url":"https://kolnovel.com/series/harbor/?chapter_volume=__kol_all__&chapter_search=&chapter_order=oldest&chapter_page=1","body":"<ul data-kol-volume-pages=\"2\"><li class=\"kol-series-chapter\" data-kol-chapter-row><a class=\"kol-series-chapter__link\" href=\"/shaag001/\"><span class=\"kol-series-chapter__number\">الفصل 1</span><span class=\"kol-series-chapter__title-copy\">الرحلة</span></a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://kolnovel.com/shaag001/","title":"الفصل 1 - الرحلة"}],"has_next_page":true}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://kolnovel.com/shaag001/","version":1},
+      "responses": [{"url":"https://kolnovel.com/shaag001/","body":"<div id=\"kol_content\"><p>انطلقنا.</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"انطلقنا.","images":[]}
+    }
+  ]
+}

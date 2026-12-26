@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.novltime",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.novltime","name":"NovelTime","version":1,"lang":"ar","nsfw":false,"base_urls":["https://novltime.com"]}}
+    },
+    {
+      "name": "cursor-and-genre",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"genre","value":"فانتازيا"}]},
+      "responses": [{"url":"https://novltime.com/api/v1/novels?limit=30&sort=popular&genre=fantasy","body":"{\"data\":[{\"slug\":\"today\",\"title\":\"اليوم\"}],\"meta\":{\"hasMore\":true,\"nextCursor\":\"c:9\"}}"},{"url":"https://novltime.com/api/v1/novels?limit=30&sort=popular&genre=fantasy&cursor=c%3A9","body":"{\"data\":[{\"slug\":\"harbor\",\"id\":\"n8\",\"title\":\"المرفأ\"}],\"meta\":{\"hasMore\":false}}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novltime.com/ar/novel/harbor?novelId=n8","title":"المرفأ"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://novltime.com/ar/novel/harbor?novelId=n8","page":1},
+      "responses": [{"url":"https://novltime.com/api/v1/novels/n8/chapters/published?limit=200&sort=asc","body":"{\"data\":[{\"slug\":\"first\",\"id\":\"c8\",\"order\":1}],\"meta\":{\"hasMore\":false}}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novltime.com/ar/novel/harbor/chapter/first?chapterId=c8","title":"الفصل 1"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://novltime.com/ar/novel/harbor/chapter/first?chapterId=c8","version":1},
+      "responses": [{"url":"https://novltime.com/api/v1/chapters/c8","body":"{\"data\":{\"contentJson\":[{\"text\":\"البحر.\"},{\"text\":\"القارب.\"}]}}"}],
+      "expect": {"kind":"reader_chapter","text":"البحر.\n\nالقارب.","images":[]}
+    }
+  ]
+}

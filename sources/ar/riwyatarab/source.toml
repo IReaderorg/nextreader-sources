@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["1682990838750578678"]
+id = "org.nextreader.ar.riwyatarab"
+name = "RiwyatArab"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://riwayatarab.com","https://api.riwayatarab.com"]
+cover_origins = []
+description = "روايات عرب"

@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.tr.novebo",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.tr.novebo","name":"Novebo","lang":"tr","version":1,"base_urls":["https://novebo.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://novebo.com/all-books?page=0","body":"<a title='Kum' href='/book/kum'><img src='/kum.jpg'></a><a rel='next' href='?page=1'>2</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novebo.com/book/kum","title":"Kum","cover_url":"https://novebo.com/kum.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://novebo.com/search?result=Moon%20%26%20Sky&page=0","body":"<a title='Kum' href='/book/kum'><img src='/kum.jpg'></a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novebo.com/book/kum","title":"Kum","cover_url":"https://novebo.com/kum.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://novebo.com/book/kum"},
+      "responses": [{"url":"https://novebo.com/book/kum","body":"<meta property='og:image' content='/kum.jpg'><h1>Kum</h1><div class='tags'><a>#Deniz</a></div><div class='book-status'>Tamamlandı</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://novebo.com/book/kum","title":"Kum","cover_url":"https://novebo.com/kum.jpg","genres":["Deniz"],"status":"Completed"}}
+    },
+    {
+      "name": "chapter-cursor",
+      "request": {"op":"chapters","book_key":"https://novebo.com/book/kum","page":1},
+      "responses": [{"url":"https://novebo.com/book/kum","body":"<a rel='next' href='?page=1'>Comments</a><div class='book-chapters'><div class='chapters'><div class='ct'><a href='https://novebo.com/chapter/kum/deniz/bolum-1'>Kıyı</a></div><span class='cc'>1</span></div><div class='chapters'><div class='ct'><a href='/chapter/kum/deniz/paid'>Locked</a></div><i class='purchasable'>Paid</i></div><a rel='next' href='?page=0,1'>2</a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novebo.com/chapter/kum/deniz/bolum-1","title":"Bölüm 1: Kıyı"}],"has_next_page":true}}
+    },
+    {
+      "name": "chapter-last",
+      "request": {"op":"chapters","book_key":"https://novebo.com/book/kum","page":2},
+      "responses": [{"url":"https://novebo.com/book/kum?page=0%2C1","body":"<div class='book-chapters'><div class='chapters'><div class='ct'><a href='https://novebo.com/chapter/kum/deniz/bolum-2'>Kıyı</a></div><span class='cc'>2</span></div></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novebo.com/chapter/kum/deniz/bolum-2","title":"Bölüm 2: Kıyı"}],"has_next_page":false}}
+    },
+    {
+      "name": "bad-cursor",
+      "request": {"op":"chapters","book_key":"https://novebo.com/book/kum","page":1},
+      "responses": [{"url":"https://novebo.com/book/kum","body":"<div class='book-chapters'><div class='chapters'><div class='ct'><a href='https://novebo.com/chapter/kum/deniz/bolum-1'>Kıyı</a></div><span class='cc'>1</span></div><a rel='next' href='?page=2,1'>Other</a></div>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "no-comments",
+      "request": {"op":"chapter_content","chapter_key":"https://novebo.com/chapter/kum/deniz/bolum-1"},
+      "responses": [{"url":"https://novebo.com/chapter/kum/deniz/bolum-1","body":"<div class='chapter'><p>Deniz.</p><img src='/kum.jpg'><div class='ec-content'><p>Comment</p></div></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Deniz."},{"kind":"image_url","url":"https://novebo.com/kum.jpg"}]}
+    }
+  ]
+}

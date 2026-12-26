@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["4553407678232489809"]
+id = "org.nextreader.en.wattpad"
+name = "Wattpad"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.wattpad.com"]
+cover_origins = []
+description = "Wattpad"

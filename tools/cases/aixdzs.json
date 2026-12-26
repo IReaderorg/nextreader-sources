@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.zh.aixdzs",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.zh.aixdzs","name":"Aixdzs","version":1,"lang":"zh","nsfw":false,"base_urls":["https://m.aixdzs.com"]}}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://m.aixdzs.com/hot/?page=1","body":"<ul class=\"ix-list ix-border-t\"><li><div class=\"ix-list-img-square\"><a href=\"/read/42/\"><img src=\"/1.png\"></a></div><h3 class=\"nowrap\">星港</h3></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://m.aixdzs.com/read/42/","title":"星港"}]}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"star","page":1,"filters":[]},
+      "responses": [{"url":"https://m.aixdzs.com/search?k=star","body":"<ul class=\"ix-list ix-border-t\"><li><div class=\"ix-list-img-square\"><a href=\"/read/42/\"><img src=\"/1.png\"></a></div><h3 class=\"nowrap\">星港</h3></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://m.aixdzs.com/read/42/","title":"星港"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://m.aixdzs.com/read/42/","page":1},
+      "responses": [{"url":"https://m.aixdzs.com/read/42/","body":"<ul class=\"chapter\"><li><a href=\"/read/42/1.html\">第一章</a></li><li class=\"last\"><a data-page=\"3\">尾页</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://m.aixdzs.com/read/42/1.html","title":"第一章"}],"has_next_page":true}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://m.aixdzs.com/read/42/1.html","version":1},
+      "responses": [{"url":"https://m.aixdzs.com/read/42/1.html","body":"<article class=\"page-content\"><p>海面很平静。</p><p>风来了。</p></article>"}],
+      "expect": {"kind":"reader_chapter","text":"海面很平静。\n\n风来了。","images":[]}
+    }
+  ]
+}

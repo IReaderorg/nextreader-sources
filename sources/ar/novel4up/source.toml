@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["74"]
+id = "org.nextreader.ar.novel4up"
+name = "Novel4Up"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novel4up.com"]
+cover_origins = []
+description = "Read novels from Novel4Up."

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["65"]
+id = "org.nextreader.ar.arnovel"
+name = "ArNovel"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://ar-no.com"]
+cover_origins = []
+description = "Read novels from ArNovel."

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["3038477531460102180"]
+id = "org.nextreader.tr.fenrirscans"
+name = "Fenrir Scans"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://fenrirscans.com"]
+cover_origins = []
+description = "Fenrir Scans"

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["46506295113007807", "35"]
+id = "org.nextreader.en.readmtl"
+name = "Readmtl"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://readmtl.com"]
+cover_origins = []
+description = "Read novels from Readmtl."

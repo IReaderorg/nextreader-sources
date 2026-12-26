@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.novelfull",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.novelfull","name":"NovelFull","lang":"en","version":1,"base_urls":["https://novelfull.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"},{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://novelfull.com/latest-release-novel?page=1","body":"<div class='archive'><div class='row'><div class='col-xs-3'><img src='/covers/salt.jpg'></div><h3 class='truyen-title'><a href='/saltwater.html' title='Saltwater'>Open</a></h3></div></div><ul class='pagination'><li class='last'><a data-page='2' href='?page=3'>Last</a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelfull.com/saltwater.html","title":"Saltwater","cover_url":"https://novelfull.com/covers/salt.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "popular-last",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[]},
+      "responses": [{"url":"https://novelfull.com/most-popular?page=2","body":"<div class='archive'><div class='row'><div class='col-xs-3'><img src='/covers/salt.jpg'></div><h3 class='truyen-title'><a href='/saltwater.html' title='Saltwater'>Open</a></h3></div></div><ul class='pagination'><li><a href='?page=1'>Prev</a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelfull.com/saltwater.html","title":"Saltwater","cover_url":"https://novelfull.com/covers/salt.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://novelfull.com/search?keyword=Moon%20%26%20Sky&page=1","body":"<div class='archive'><div class='row'><div class='col-xs-3'><img src='/covers/salt.jpg'></div><h3 class='truyen-title'><a href='/saltwater.html' title='Saltwater'>Open</a></h3></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelfull.com/saltwater.html","title":"Saltwater","cover_url":"https://novelfull.com/covers/salt.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://novelfull.com/saltwater.html"},
+      "responses": [{"url":"https://novelfull.com/saltwater.html","body":"<div class='info-holder'><h3 class='title'>Saltwater</h3></div><div class='book'><img src='/covers/salt.jpg'></div><div class='info'><div><a>Taya</a></div><div></div><div><a>Drama</a><a>Fantasy</a></div><div></div><div><a>Complete</a></div></div><div class='desc-text'><p>East.</p><p>West.</p></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://novelfull.com/saltwater.html","title":"Saltwater","cover_url":"https://novelfull.com/covers/salt.jpg","author":"Taya","description":"East.\nWest.","genres":["Drama","Fantasy"],"status":"Completed"}}
+    },
+    {
+      "name": "missing-title",
+      "request": {"op":"book_details","book_key":"https://novelfull.com/saltwater.html"},
+      "responses": [{"url":"https://novelfull.com/saltwater.html","body":"<div class='info-holder'></div>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "chapters-1",
+      "request": {"op":"chapters","book_key":"https://novelfull.com/saltwater.html","page":1},
+      "responses": [{"url":"https://novelfull.com/saltwater.html?page=1","body":"<ul class='list-chapter'><li><a href='/saltwater/chapter-1.html' title='First'>One</a></li><li><a href='https://novelfull.com/saltwater/chapter-1.html'>Duplicate</a></li></ul><ul><li class='last'><a data-page='1' href='?page=2'>Last</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novelfull.com/saltwater/chapter-1.html","title":"First"}],"has_next_page":true}}
+    },
+    {
+      "name": "chapters-2",
+      "request": {"op":"chapters","book_key":"https://novelfull.com/saltwater.html","page":2},
+      "responses": [{"url":"https://novelfull.com/saltwater.html?page=2","body":"<ul class='list-chapter'><li><a href='https://novelfull.com/saltwater/chapter-2.html'>Two</a></li></ul><ul class='pagination'><li><a href='?page=1'>Prev</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novelfull.com/saltwater/chapter-2.html","title":"Two"}],"has_next_page":false}}
+    },
+    {
+      "name": "wrong-book",
+      "request": {"op":"chapters","book_key":"https://novelfull.com/saltwater.html","page":1},
+      "responses": [{"url":"https://novelfull.com/saltwater.html?page=1","body":"<ul class='list-chapter'><li><a href='/other/chapter-1.html'>Wrong</a></li></ul>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "read-mixed",
+      "request": {"op":"chapter_content","chapter_key":"https://novelfull.com/saltwater/chapter-1.html"},
+      "responses": [{"url":"https://novelfull.com/saltwater/chapter-1.html","body":"<div class='txt'><div id='chapter-content'><p>The pier.</p><img src='/pier.png'><div class='ads'><p>Ad</p></div><p>The tide.</p></div><p>More books</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"The pier."},{"kind":"image_url","url":"https://novelfull.com/pier.png"},{"kind":"text","text":"The tide."}]}
+    },
+    {
+      "name": "read-text",
+      "request": {"op":"chapter_content","chapter_key":"https://novelfull.com/saltwater/chapter-2.html"},
+      "responses": [{"url":"https://novelfull.com/saltwater/chapter-2.html","body":"<div class='txt'><p>Wind.</p><p>Waves.</p></div><p>Departures</p>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Wind."},{"kind":"text","text":"Waves."}]}
+    }
+  ]
+}

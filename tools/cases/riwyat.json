@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.riwyat",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.riwyat","name":"Riwyat(cenele)","version":1,"lang":"ar","nsfw":false,"base_urls":["https://cenele.com"]}}
+    },
+    {
+      "name": "rating",
+      "request": {"op":"book_list","listing_id":"rating","page":1,"filters":[]},
+      "responses": [{"url":"https://cenele.com/cont/?m_orderby=rating&paged=1","body":"<div class=\"nhv-library-card\"><h2 class=\"nhv-library-card__title\"><a href=\"/cont/harbor/\">المرفأ</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://cenele.com/cont/harbor/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://cenele.com/cont/harbor/","page":1},
+      "responses": [{"url":"https://cenele.com/cont/harbor/","body":"<div class=\"nhv-novel-recent\"><ul><li class=\"wp-manga-chapter\"><a href=\"/cont/harbor/part-1/\">الفصل 1</a></li></ul></div><ul><li class=\"wp-manga-chapter\"><a href=\"/cont/harbor/part-1/\">الفصل 1</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://cenele.com/cont/harbor/part-1/","title":"الفصل 1"}],"has_next_page":false}}
+    },
+    {
+      "name": "recent-only",
+      "request": {"op":"chapters","book_key":"https://cenele.com/cont/harbor/","page":1},
+      "responses": [{"url":"https://cenele.com/cont/harbor/","body":"<div class=\"nhv-novel-recent\"><ul><li class=\"wp-manga-chapter\"><a href=\"/cont/harbor/part-1/\">الفصل 1</a></li></ul></div>"}],
+      "expectError": "source.unavailable"
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://cenele.com/cont/harbor/part-1/","version":1},
+      "responses": [{"url":"https://cenele.com/cont/harbor/part-1/","body":"<div class=\"reading-content current\"><p>عدنا إلى المرفأ.</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"عدنا إلى المرفأ.","images":[]}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["1123819821847037987"]
+id = "org.nextreader.fr.lnmtlfr"
+name = "Lnmtlfr"
+lang = "fr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://lnmtlfr.com"]
+cover_origins = []
+description = "Read novels from Lnmtlfr."

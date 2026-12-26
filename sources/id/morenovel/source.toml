@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["73"]
+id = "org.nextreader.id.morenovel"
+name = "MoreNovel"
+lang = "id"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://morenovel.net"]
+cover_origins = []
+description = "Read novels from MoreNovel."

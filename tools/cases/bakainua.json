@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "org.nextreader.uk.bakainua",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.uk.bakainua","name":"BakaInUA","lang":"uk","version":1,"base_urls":["https://baka.in.ua"],"nsfw":false,"supports_latest":false}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"genre"}]}
+    },
+    {
+      "name": "alphabetical-genre",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[{"id":"genre","value":"Драма"}]},
+      "responses": [{"url":"https://baka.in.ua/fictions/alphabetical?page=1&genre=12","body":"<div id='fiction-list-page'><img data-fiction-picker-id-param='23'></div>"},{"url":"https://baka.in.ua/fictions/23/details","body":"<a href='/fictions/more'><h3>Море</h3><img src='/more.jpg'></a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://baka.in.ua/fictions/more","title":"Море","cover_url":"https://baka.in.ua/more.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://baka.in.ua/search?search%5B%5D=Moon%20%26%20Sky&only_fictions=true","body":"<ul><section><a href='/fictions/more'><h2>Море</h2><img src='/more.jpg'></a></section></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://baka.in.ua/fictions/more","title":"Море","cover_url":"https://baka.in.ua/more.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://baka.in.ua/fictions/more"},
+      "responses": [{"url":"https://baka.in.ua/fictions/more","body":"<main><div><h1>Море</h1><img src='/more.jpg'><button id='fictions-author-search'>Юля</button></div><div><h3>Опис</h3><div>Синє.</div></div><div><h4>Жанри</h4><div><span>Драма</span></div></div></main>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://baka.in.ua/fictions/more","title":"Море","cover_url":"https://baka.in.ua/more.jpg","author":"Юля","description":"Синє.","genres":["Драма"]}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://baka.in.ua/fictions/more","page":1},
+      "responses": [{"url":"https://baka.in.ua/fictions/more","body":"<ul><li class='group'><a href='/chapters/2'><span>2</span><span>Сонце</span></a></li><li class='group'><a href='/chapters/1'><span>1</span><span>Дощ</span></a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://baka.in.ua/chapters/1","title":"Дощ"},{"key":"https://baka.in.ua/chapters/2","title":"Сонце"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://baka.in.ua/chapters/1"},
+      "responses": [{"url":"https://baka.in.ua/chapters/1","body":"<div id='user-content'><p>Море.</p><img src='/more.jpg'><p>Берег.</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Море."},{"kind":"image_url","url":"https://baka.in.ua/more.jpg"},{"kind":"text","text":"Берег."}]}
+    },
+    {
+      "name": "missing-text",
+      "request": {"op":"chapter_content","chapter_key":"https://baka.in.ua/chapters/1"},
+      "responses": [{"url":"https://baka.in.ua/chapters/1","body":"<main></main>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

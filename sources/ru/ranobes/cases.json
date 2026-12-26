@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ru.ranobes",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ru.ranobes","name":"Ranobes","lang":"ru","version":1,"base_urls":["https://ranobes.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://ranobes.com/ranobe/","body":"<a href='/ranobe/42-volna.html' title='Волна'><img src='/vod.jpg'></a><a href='/ranobe/'>Ранобэ</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ranobes.com/ranobe/42-volna.html","title":"Волна","cover_url":"https://ranobes.com/vod.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "latest-2",
+      "request": {"op":"book_list","listing_id":"latest","page":2,"filters":[]},
+      "responses": [{"url":"https://ranobes.com/ranobe/page/2/","body":"<a href='/ranobe/42-volna.html' title='Волна'><img src='/vod.jpg'></a><a href='/ranobe/'>Ранобэ</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ranobes.com/ranobe/42-volna.html","title":"Волна","cover_url":"https://ranobes.com/vod.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://ranobes.com/index.php?do=search&subaction=search&search_start=0&full_search=1&result_from=1&story=Moon%20%26%20Sky","body":"<a href='/ranobe/42-volna.html' title='Волна'><img src='/vod.jpg'></a><a href='/ranobe/'>Ранобэ</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://ranobes.com/ranobe/42-volna.html","title":"Волна","cover_url":"https://ranobes.com/vod.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://ranobes.com/ranobe/42-volna.html"},
+      "responses": [{"url":"https://ranobes.com/ranobe/42-volna.html","body":"<meta property='og:image' content='/vod.jpg'><h1>Волна</h1><p class='author'>Инна</p>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://ranobes.com/ranobe/42-volna.html","title":"Волна","cover_url":"https://ranobes.com/vod.jpg","author":"Инна"}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://ranobes.com/ranobe/42-volna.html","page":1},
+      "responses": [{"url":"https://ranobes.com/ranobe/42-volna.html","body":"<a href='https://ranobes.com/chapters/volna/55-1.html'>Начать чтение</a><a href='https://ranobes.com/chapters/volna/55-1.html'>Утро</a><a href='/chapters/other/61-2.html'>Другая</a>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://ranobes.com/chapters/volna/55-1.html","title":"Утро"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://ranobes.com/chapters/volna/55-1.html"},
+      "responses": [{"url":"https://ranobes.com/chapters/volna/55-1.html","body":"<div class='chapter-content'><p>Море.</p><img src='/vod.jpg'></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Море."},{"kind":"image_url","url":"https://ranobes.com/vod.jpg"}]}
+    },
+    {
+      "name": "missing-text",
+      "request": {"op":"chapter_content","chapter_key":"https://ranobes.com/chapters/volna/55-1.html"},
+      "responses": [{"url":"https://ranobes.com/chapters/volna/55-1.html","body":"<main></main>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

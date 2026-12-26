@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.lunox",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.lunox",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://lunoxscans.com",
+            "https://api.lunoxscans.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "latest",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://api.lunoxscans.com/query?page=1&perPage=24&series_type=Novel&adult=false&orderBy=latest&order=desc&query_string=",
+          "body": "{\"data\":[{\"id\":7,\"series_slug\":\"stars\",\"title\":\"Stars\",\"series_type\":\"Novel\",\"thumbnail\":\"https://media.lunoxscans.com/stars.png\"},{\"id\":8,\"series_slug\":\"ignored\",\"title\":\"Ignored\",\"series_type\":\"Comic\"}],\"meta\":{\"current_page\":1,\"last_page\":1}}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://lunoxscans.com/series/novels/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://api.lunoxscans.com/query?page=1&perPage=24&series_type=Novel&adult=false&orderBy=latest&order=desc&query_string=Stars",
+          "body": "{\"data\":[{\"id\":7,\"series_slug\":\"stars\",\"title\":\"Stars\",\"series_type\":\"Novel\",\"thumbnail\":\"https://media.lunoxscans.com/stars.png\"},{\"id\":8,\"series_slug\":\"ignored\",\"title\":\"Ignored\",\"series_type\":\"Comic\"}],\"meta\":{\"current_page\":1,\"last_page\":1}}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://lunoxscans.com/series/novels/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://lunoxscans.com/series/novels/stars"
+      },
+      "responses": [
+        {
+          "url": "https://lunoxscans.com/series/novels/stars",
+          "body": "<script type=\"application/ld+json\">{\"@type\":\"Book\",\"name\":\"Stars\",\"author\":{\"name\":\"Writer\"},\"genre\":[\"Novel\"]}</script>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://lunoxscans.com/series/novels/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://lunoxscans.com/series/novels/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://api.lunoxscans.com/query?page=1&perPage=24&series_type=Novel&adult=false&orderBy=latest&order=desc&query_string=stars",
+          "body": "{\"data\":[{\"id\":7,\"series_slug\":\"stars\",\"title\":\"Stars\",\"series_type\":\"Novel\",\"thumbnail\":\"https://media.lunoxscans.com/stars.png\"},{\"id\":8,\"series_slug\":\"ignored\",\"title\":\"Ignored\",\"series_type\":\"Comic\"}],\"meta\":{\"current_page\":1,\"last_page\":1}}",
+          "contentType": "application/json"
+        },
+        {
+          "url": "https://api.lunoxscans.com/chapter/query?page=1&perPage=100&query=&order=asc&series_id=7",
+          "body": "{\"data\":[{\"chapter_slug\":\"chapter-1\",\"chapter_name\":\"First\",\"public\":true,\"price\":0,\"created_at\":\"2023-01-02T00:00:00Z\"},{\"chapter_slug\":\"chapter-2\",\"chapter_name\":\"Paid\",\"public\":true,\"price\":5},{\"chapter_slug\":\"chapter-3\",\"chapter_name\":\"Private\",\"public\":false,\"price\":0}],\"meta\":{\"current_page\":1,\"last_page\":1}}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://lunoxscans.com/series/novels/stars/chapter-1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://lunoxscans.com/series/novels/stars/chapter-1"
+      },
+      "responses": [
+        {
+          "url": "https://lunoxscans.com/series/novels/stars/chapter-1",
+          "body": "<div data-reader-text><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    },
+    {
+      "name": "locked",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://lunoxscans.com/series/novels/stars/chapter-1"
+      },
+      "responses": [
+        {
+          "url": "https://lunoxscans.com/series/novels/stars/chapter-1",
+          "body": "<div class=\"paywall\">Subscription</div>"
+        }
+      ],
+      "expectError": "source.subscription"
+    }
+  ]
+}

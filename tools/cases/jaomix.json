@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ru.jaomix",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ru.jaomix","name":"Jaomix","lang":"ru","version":1,"base_urls":["https://jaomix.ru"],"nsfw":false,"supports_latest":false}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "weekly",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://jaomix.ru/?searchrn&sortby=topweek&gpage=1","body":"<div class='block-home'><div class='one'><div class='img-home'><a href='/volna/' title='Волна'><img src='/vod-150x150.jpg'></a></div></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://jaomix.ru/volna/","title":"Волна","cover_url":"https://jaomix.ru/vod.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "sorted",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"sort","value":"По алфавиту"}]},
+      "responses": [{"url":"https://jaomix.ru/?searchrn&sortby=alphabet&gpage=2","body":"<div class='block-home'><div class='one'><div class='img-home'><a href='/volna/' title='Волна'><img src='/vod-150x150.jpg'></a></div></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://jaomix.ru/volna/","title":"Волна","cover_url":"https://jaomix.ru/vod.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://jaomix.ru/?searchrn=Moon%20%26%20Sky&but=%D0%9F%D0%BE%D0%B8%D1%81%D0%BA%20%D0%BF%D0%BE%20%D0%BD%D0%B0%D0%B7%D0%B2%D0%B0%D0%BD%D0%B8%D1%8E&sortby=upd&gpage=1","body":"<div class='block-home'><div class='one'><div class='img-home'><a href='/volna/' title='Волна'><img src='/vod-150x150.jpg'></a></div></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://jaomix.ru/volna/","title":"Волна","cover_url":"https://jaomix.ru/vod.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://jaomix.ru/volna/"},
+      "responses": [{"url":"https://jaomix.ru/volna/","body":"<div class='desc-book'><h1>Волна</h1></div><div class='img-book'><img src='/vod.jpg'></div><div id='info-book'><p>Автор: Инна</p><p>Жанры: Драма, Проза</p><p>Статус: продолжается</p></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://jaomix.ru/volna/","title":"Волна","cover_url":"https://jaomix.ru/vod.jpg","author":"Инна","genres":["Драма","Проза"],"status":"Ongoing"}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://jaomix.ru/volna/","page":1},
+      "responses": [{"url":"https://jaomix.ru/volna/","body":"<div class='title'><a href='/volna/2/' title='День'>2</a></div><div class='title'><a href='/volna/1/' title='Утро'>1</a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://jaomix.ru/volna/1/","title":"Утро"},{"key":"https://jaomix.ru/volna/2/","title":"День"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader",
+      "request": {"op":"chapter_content","chapter_key":"https://jaomix.ru/volna/1/"},
+      "responses": [{"url":"https://jaomix.ru/volna/1/","body":"<div class='entry-content'><div class='adblock-service'><p>Ad</p></div><p>Море.</p><img src='/vod.jpg'></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Море."},{"kind":"image_url","url":"https://jaomix.ru/vod.jpg"}]}
+    },
+    {
+      "name": "missing-text",
+      "request": {"op":"chapter_content","chapter_key":"https://jaomix.ru/volna/1/"},
+      "responses": [{"url":"https://jaomix.ru/volna/1/","body":"<main></main>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

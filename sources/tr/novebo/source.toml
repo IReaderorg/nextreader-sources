@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["33619062789468770"]
+id = "org.nextreader.tr.novebo"
+name = "Novebo"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novebo.com"]
+cover_origins = []
+description = "Novebo"

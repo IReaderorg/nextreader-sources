@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source": "org.nextreader.fr.noveldeglace",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.fr.noveldeglace","name":"NovelDeGlace","lang":"fr","version":1,"base_urls":["https://noveldeglace.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://noveldeglace.com/roman/","body":"<article><h2><a href='/roman/port/'>Le port</a></h2><img src='/port.jpg'></article>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://noveldeglace.com/roman/port/","title":"Le port","cover_url":"https://noveldeglace.com/port.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://noveldeglace.com/search?x=0&y=0&name=Moon%20%26%20Sky","body":"<div id='content'><ul><li><div class='news-list-tit'><h5><a href='/roman/port/' title='Le port'>Lire</a></h5></div><img src='/port.jpg'></li></ul></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://noveldeglace.com/roman/port/","title":"Le port","cover_url":"https://noveldeglace.com/port.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://noveldeglace.com/roman/port/"},
+      "responses": [{"url":"https://noveldeglace.com/roman/port/","body":"<div class='entry-content'><div><strong>Le port</strong></div></div><div class='su-row'><div><div><img src='/port.jpg'></div></div></div><div data-title='Synopsis'>Aube</div><a class='genre'>Aventure</a>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://noveldeglace.com/roman/port/","title":"Le port","cover_url":"https://noveldeglace.com/port.jpg","description":"Aube","genres":["Aventure"]}}
+    },
+    {
+      "name": "oldest-first",
+      "request": {"op":"chapters","book_key":"https://noveldeglace.com/roman/port/","page":1},
+      "responses": [{"url":"https://noveldeglace.com/roman/port/","body":"<div class='chpt'><a href='https://noveldeglace.com/roman/port/2/' title='II'>II</a><a href='https://noveldeglace.com/roman/port/1/' title='I'>I</a><a href='https://noveldeglace.com/roman/port/1/' title='I'>I</a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://noveldeglace.com/roman/port/1/","title":"I"},{"key":"https://noveldeglace.com/roman/port/2/","title":"II"}],"has_next_page":false}}
+    },
+    {
+      "name": "mixed-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://noveldeglace.com/roman/port/1/"},
+      "responses": [{"url":"https://noveldeglace.com/roman/port/1/","body":"<div class='chapter-content'><p>Aube</p><img src='/map.jpg'><div class='ads'><p>Ad</p></div><p>Le port</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Aube"},{"kind":"image_url","url":"https://noveldeglace.com/map.jpg"},{"kind":"text","text":"Le port"}]}
+    },
+    {
+      "name": "missing-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://noveldeglace.com/roman/port/1/"},
+      "responses": [{"url":"https://noveldeglace.com/roman/port/1/","body":"<div>Empty</div>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

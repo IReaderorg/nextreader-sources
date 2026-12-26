@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["71"]
+id = "org.nextreader.id.indowebnovel"
+name = "IndoWebNovel"
+lang = "id"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://indowebnovel.id"]
+cover_origins = []
+description = "IndoWebNovel"

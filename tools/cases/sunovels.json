@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.sunovels",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.sunovels","name":"Sunovels","version":1,"lang":"ar","nsfw":false,"base_urls":["https://sunovels.com"]}}
+    },
+    {
+      "name": "filtered",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[{"id":"status","value":"مكتمل"},{"id":"category","value":"Wuxia"}]},
+      "responses": [{"url":"https://sunovels.com/library?page=0&category=Wuxia&status=Completed","body":"<li class='list-item'><a href='/novel/port'><h4>المرفأ</h4></a></li>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://sunovels.com/novel/port","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://sunovels.com/novel/port","page":1},
+      "responses": [{"url":"https://sunovels.com/novel/port?activeTab=chapters&page=0","body":"<ul class='chaptersList'><li><a href='/novel/port/2' title='شرق'></a></li><li><a href='/novel/port/1' title='غرب'></a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://sunovels.com/novel/port/1","title":"غرب"},{"key":"https://sunovels.com/novel/port/2","title":"شرق"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://sunovels.com/novel/port/1","version":1},
+      "responses": [{"url":"https://sunovels.com/novel/port/1","body":"<div class='chapter-content'><p class='d-none'>مخفي</p><p>المدينة القديمة</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"المدينة القديمة","images":[]}
+    }
+  ]
+}

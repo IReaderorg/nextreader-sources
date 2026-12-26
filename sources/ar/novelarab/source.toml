@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["3940288497625517554"]
+id = "org.nextreader.ar.novelarab"
+name = "NovelArab"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novelarab.com"]
+cover_origins = []
+description = "روايات عربية مترجمة"

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["5063535590230494450"]
+id = "org.nextreader.en.brightnovels"
+name = "Bright Novels"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://brightnovels.com"]
+cover_origins = []
+description = "Read novels from Bright Novels."

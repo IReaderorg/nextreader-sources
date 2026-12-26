@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["2528364313208007455"]
+id = "org.nextreader.en.readnovelfull"
+name = "ReadNovelFull"
+lang = "en"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://readnovelfull.com"]
+cover_origins = ["https://img.readnovelfull.com"]
+description = "ReadNovelFull"

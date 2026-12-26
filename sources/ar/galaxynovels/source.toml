@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["764266148474396018"]
+id = "org.nextreader.ar.galaxynovels"
+name = "GalaxyNovels"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://galaxynovels.com"]
+cover_origins = []
+description = "مجرة الروايات"

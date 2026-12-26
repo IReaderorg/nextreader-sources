@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["54"]
+id = "org.nextreader.en.zinnovel"
+name = "Zinnovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://zinnovel.com"]
+cover_origins = []
+description = "Read novels from Zinnovel."

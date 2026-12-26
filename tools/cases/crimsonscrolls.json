@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.crimsonscrolls",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.crimsonscrolls",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://crimsonscrolls.net"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://crimsonscrolls.net/wp-admin/admin-ajax.php",
+          "body": "{\"html\":\"<a class='live-search-item' href='/novel/stars'><div class='live-search-title'>Stars</div></a>\"}",
+          "contentType": "application/json",
+          "method": "POST",
+          "expectRequest": {
+            "body": "action=load_novels&page=1"
+          }
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://crimsonscrolls.net/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://crimsonscrolls.net/wp-admin/admin-ajax.php",
+          "body": "{\"html\":\"<a class='live-search-item' href='/novel/stars'><div class='live-search-title'>Stars</div></a>\"}",
+          "contentType": "application/json",
+          "method": "POST",
+          "expectRequest": {
+            "body": "action=live_novel_search&query=Stars"
+          }
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://crimsonscrolls.net/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://crimsonscrolls.net/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://crimsonscrolls.net/novel/stars",
+          "body": "<div id='single-novel-content-wrapper'><h1 class='chapter-title'>Stars</h1></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://crimsonscrolls.net/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://crimsonscrolls.net/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://crimsonscrolls.net/novel/stars",
+          "body": "<div id='chapter-list' data-novel='7'></div>"
+        },
+        {
+          "url": "https://crimsonscrolls.net/wp-json/cs/v1/novels/7/chapters?per_page=75&order=asc&page=1",
+          "body": "{\"items\":[{\"title\":\"First\",\"url\":\"/chapter/stars-one/\"}],\"page\":1,\"total_pages\":1}",
+          "contentType": "application/json"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://crimsonscrolls.net/chapter/stars-one",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://crimsonscrolls.net/chapter/stars-one"
+      },
+      "responses": [
+        {
+          "url": "https://crimsonscrolls.net/chapter/stars-one",
+          "body": "<div id='chapter-display'><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

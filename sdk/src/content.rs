@@ -7,11 +7,14 @@ use std::collections::BTreeMap;
 
 pub const ID: &str = "source.content";
 pub const RESOLVE_ID: &str = "source.resolve";
+pub const ILLUSTRATED_ID: &str = "source.illustrated";
 pub const VERSION: u32 = 1;
 
 /// A separately installed extension may implement content() for these opaque keys.
 /// A selector cannot carry a website, cookie or signed media address.
 pub const EXTRACTOR_ID: &str = "source.extractor";
+/// A dedicated service has no catalog. Mixed providers omit this marker.
+pub const EXTRACTOR_ONLY_ID: &str = "source.extractor_only";
 pub const METADATA_ID: &str = "source.metadata";
 
 pub fn extractor_reference(source_id: &str, reference: &str) -> Result<String, String> {
@@ -27,6 +30,25 @@ pub fn extractor_reference(source_id: &str, reference: &str) -> Result<String, S
 }
 
 pub type Metadata = BTreeMap<String, MetadataValue>;
+
+impl Work {
+    /// Offline opt-in. The reader asks before requesting chapter headers or
+    /// the pages of a selected chapter through ExtendedSource::resolve.
+    /// Keep a normal static content response for hosts without this feature.
+    pub fn illustrated_catalog(
+        key: impl Into<String>, kind: impl Into<String>, title: impl Into<String>,
+    ) -> Self {
+        let marker = MetadataValue {
+            version: VERSION,
+            values: BTreeMap::from([("catalog".into(), "online".into())]),
+        };
+        Self {
+            key: key.into(), kind: kind.into(), title: title.into(),
+            metadata: BTreeMap::from([("nextreader.illustrated".into(), marker)]),
+            ..Self::default()
+        }
+    }
+}
 
 #[derive(Clone, Default, Deserialize)]
 pub struct Request {

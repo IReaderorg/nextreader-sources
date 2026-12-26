@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.novelsemperor",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.novelsemperor",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://novelsemperor.com"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "latest",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelsemperor.com/series?page=1",
+          "body": "<div class=\"rounded-lg\"><a href=\"/series/stars\"><h2>Stars</h2></a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novelsemperor.com/series/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelsemperor.com/series?title=Stars&type=&status=",
+          "body": "<div class=\"rounded-lg\"><a href=\"/series/stars\"><h2>Stars</h2></a></div>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://novelsemperor.com/series/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://novelsemperor.com/series/stars"
+      },
+      "responses": [
+        {
+          "url": "https://novelsemperor.com/series/stars",
+          "body": "<main><div></div><div><div></div><div></div><div><h2>Stars</h2></div></div><div id=\"chapters-list\"><a href=\"/series/stars/first\"><div class=\"flex gap-2\"><span>First</span></div></a></div></main>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://novelsemperor.com/series/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://novelsemperor.com/series/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://novelsemperor.com/series/stars",
+          "body": "<main><div></div><div><div></div><div></div><div><h2>Stars</h2></div></div><div id=\"chapters-list\"><a href=\"/series/stars/first\"><div class=\"flex gap-2\"><span>First</span></div></a></div></main>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://novelsemperor.com/series/stars/first",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://novelsemperor.com/series/stars/first"
+      },
+      "responses": [
+        {
+          "url": "https://novelsemperor.com/series/stars/first",
+          "body": "<div class=\"chap-content\"><p>Morning</p></div>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

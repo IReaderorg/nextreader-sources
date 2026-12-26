@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["4202"]
+id = "org.nextreader.ar.rewayahfans"
+name = "روايات فانز (نت)"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://rewayahfans.net"]
+cover_origins = []
+description = "ترجمة روايات الويب"

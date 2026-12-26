@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["79"]
+id = "org.nextreader.pt.tsundoku"
+name = "Tsundoku Traduções"
+lang = "pt"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://tsundoku.com.br"]
+cover_origins = []
+description = "Tsundoku Traduções"

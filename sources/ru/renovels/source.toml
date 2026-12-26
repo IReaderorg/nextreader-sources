@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["83"]
+id = "org.nextreader.ru.renovels"
+name = "Renovels"
+lang = "ru"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://renovels.org"]
+cover_origins = []
+description = "Renovels"

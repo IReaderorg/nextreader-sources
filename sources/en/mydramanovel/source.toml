@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["42"]
+id = "org.nextreader.en.mydramanovel"
+name = "MyDramanovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://mydramanovel.com"]
+cover_origins = []
+description = "Read novels from MyDramanovel."

@@ -14,6 +14,36 @@ pub fn run<T: DeserializeOwned>(name: &str, input: &impl Serialize) -> Result<T,
     super::exchange(&Envelope { op: "utility", version: 1, name, input })
 }
 
+/// Each field selects the first matching descendant (empty selects the row)
+/// and reads an attribute (empty reads text). Missing fields stay None.
+/// The host rejects an oversized result instead of returning a partial page.
+pub fn html_rows(
+    html: &str,
+    rows: &str,
+    fields: &[(&str, &str)],
+    limit: u32,
+) -> Result<Vec<Vec<Option<String>>>, String> {
+    #[derive(Serialize)]
+    struct Input<'a> {
+        html: &'a str,
+        rows: &'a str,
+        fields: &'a [(&'a str, &'a str)],
+        limit: u32,
+    }
+    run("html_rows", &Input { html, rows, fields, limit })
+}
+
+/// Chapter upload times in milliseconds. Use a response Date header as
+/// the reference for relative text. Unknown or absent dates stay None.
+pub fn dates(texts: &[&str], reference: Option<&str>) -> Result<Vec<Option<i64>>, String> {
+    #[derive(Serialize)]
+    struct Input<'a> {
+        texts: &'a [&'a str],
+        reference: Option<&'a str>,
+    }
+    run("dates", &Input { texts, reference })
+}
+
 pub fn json_path(text: &str, path: &str) -> Result<Vec<Value>, String> {
     run("json_path", &json!({ "text": text, "path": path }))
 }
@@ -32,6 +62,26 @@ pub fn join(base: &str, reference: &str) -> Result<String, String> {
 
 pub fn query(base: &str, key: &str, value: &str) -> Result<String, String> {
     run("query", &json!({ "base": base, "key": key, "value": value }))
+}
+
+/// Project a selected chapter fragment into reader paragraphs and inline images.
+/// Declare CHAPTER_HTML.required() if the source cannot read without it.
+/// Only explicitly listed image origins are retained. Pass an empty list for
+/// prose only. This pure operation never requests an image or grants access.
+pub fn chapter(
+    html: &str,
+    base_url: &str,
+    skip_selector: &str,
+    image_origins: &[&str],
+) -> Result<Vec<crate::protocol::ChapterPageContent>, String> {
+    #[derive(Serialize)]
+    struct Input<'a> {
+        html: &'a str,
+        base_url: &'a str,
+        skip_selector: &'a str,
+        image_origins: &'a [&'a str],
+    }
+    run("chapter_html", &Input { html, base_url, skip_selector, image_origins })
 }
 
 pub fn cleanup(text: &str) -> Result<String, String> {

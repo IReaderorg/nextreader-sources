@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.azorafly",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.azorafly","name":"AzoraFly","version":1,"lang":"ar","nsfw":false,"base_urls":["https://azorafly.com","https://api.azorafly.com"]}}
+    },
+    {
+      "name": "novels",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://api.azorafly.com/api/query?page=1&perPage=18&view=archive&seriesType=NOVEL&orderBy=lastChapterAddedAt&orderDirection=desc","body":"{\"posts\":[{\"id\":18,\"slug\":\"harbor\",\"postTitle\":\"المرفأ\",\"seriesType\":\"NOVEL\"},{\"id\":20,\"slug\":\"comic\",\"seriesType\":\"MANGA\",\"postTitle\":\"صورة\"}],\"totalCount\":2}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://azorafly.com/series/harbor","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://azorafly.com/series/harbor","page":1},
+      "responses": [{"url":"https://api.azorafly.com/api/post?postSlug=harbor","body":"{\"post\":{\"id\":18,\"slug\":\"harbor\",\"postTitle\":\"المرفأ\",\"seriesType\":\"NOVEL\"}}"},{"url":"https://api.azorafly.com/api/chapters?postId=18&skip=0&take=500&order=asc&view=archive","body":"{\"post\":{\"chapters\":[{\"slug\":\"one\",\"id\":2,\"number\":1}]},\"totalChapterCount\":1}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://azorafly.com/series/harbor/one","title":"الفصل 1"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://azorafly.com/series/harbor/one","version":1},
+      "responses": [{"url":"https://azorafly.com/series/harbor/one","body":"<div class='novel-reader-content'><p>الميناء.</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"الميناء.","images":[]}
+    },
+    {
+      "name": "locked",
+      "request": {"op":"reader_chapter","version":1,"chapter_key":"https://azorafly.com/series/harbor/one"},
+      "responses": [{"url":"https://azorafly.com/series/harbor/one","body":"<main></main>"},{"url":"https://api.azorafly.com/api/post?postSlug=harbor","body":"{\"post\":{\"id\":18,\"slug\":\"harbor\",\"postTitle\":\"المرفأ\",\"seriesType\":\"NOVEL\"}}"},{"url":"https://api.azorafly.com/api/chapters?postId=18&skip=0&take=500&order=asc&view=archive","body":"{\"post\":{\"chapters\":[{\"slug\":\"one\",\"id\":2,\"number\":1}]},\"totalChapterCount\":1}"},{"url":"https://api.azorafly.com/api/chapter?chapterId=2","body":"{\"chapter\":{\"isAccessible\":false}}"}],
+      "expectError": "source.subscription"
+    }
+  ]
+}

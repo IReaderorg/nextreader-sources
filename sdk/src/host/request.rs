@@ -87,6 +87,74 @@ impl Request {
         Ok(self.header("range", format!("bytes={start}-{end}")))
     }
 
+    /// Stream a range-capable resource through the existing HTTP v2 import.
+    /// The host checks Content-Range and enforces the request budget. A
+    /// multi-chunk transfer pins a strong ETag and never follows redirects.
+    /// Treat the sink as provisional until this function succeeds.
+    pub fn read_chunks(
+        mut self, limit: u64, mut consume: impl FnMut(&[u8]) -> Result<(), String>,
+    ) -> Result<u64, String> {
+        const STEP: u64 = 256 * 1024;
+        const MAX_STEPS: u64 = 32;
+        const INVALID: &str = "source.invalid_response";
+        if limit == 0 || limit > STEP * MAX_STEPS {
+            return Err("source.limit".into());
+        }
+        if self.method != "GET" || self.body.is_some() || self.allow_redirects
+            || self.headers.keys().any(|key| {
+                key.eq_ignore_ascii_case("range") || key.to_ascii_lowercase().starts_with("if-")
+            })
+        {
+            return Err("source.unsupported".into());
+        }
+        let mut offset = 0;
+        let mut total = None;
+        for _ in 0..MAX_STEPS {
+            let length = STEP.min(total.unwrap_or(limit) - offset) as u32;
+            self = self.range(offset, length)?;
+            let chunk = self.send()?;
+            match chunk.status {
+                206 => {}
+                401 => return Err("source.authentication".into()),
+                403 => return Err("source.permission".into()),
+                404 | 410 => return Err("source.removed".into()),
+                412 | 416 => return Err("source.stale".into()),
+                429 => return Err("source.rate_limited".into()),
+                500..=599 => return Err("source.unavailable".into()),
+                _ => return Err(INVALID.into()),
+            }
+            // The import rejects a range that does not start at offset or
+            // whose returned span differs from the number of bytes.
+            let size = chunk.headers.get("content-range")
+                .and_then(|value| value.rsplit_once('/'))
+                .and_then(|(_, n)| n.parse::<u64>().ok()).ok_or(INVALID)?;
+            if size > limit { return Err("source.limit".into()); }
+            if total.is_some_and(|previous| size != previous) {
+                return Err("source.stale".into());
+            }
+            let end = offset.checked_add(chunk.bytes.len() as u64).ok_or(INVALID)?;
+            if end <= offset || end > size || (end - offset) > u64::from(length) {
+                return Err(INVALID.into());
+            }
+            if let Some(expected) = self.headers.get("if-match") {
+                if chunk.headers.get("etag") != Some(expected) {
+                    return Err("source.stale".into());
+                }
+            } else if end != size {
+                let tag = chunk.headers.get("etag").filter(|tag| {
+                    (2..=1024).contains(&tag.len()) && tag.starts_with('"') && tag.ends_with('"')
+                        && tag[1..tag.len() - 1].bytes().all(|b| (33..=126).contains(&b) && b != b'"')
+                }).ok_or("source.unsupported")?;
+                self.headers.insert("if-match".into(), tag.clone());
+            }
+            consume(&chunk.bytes)?;
+            if end == size { return Ok(size); }
+            total = Some(size);
+            offset = end;
+        }
+        Err("source.limit".into())
+    }
+
     /// Reuse a text request prepared for ABI 1 without implicitly transferring
     /// its ambient cookie behavior. Cookies, bearer and writes each require
     /// their own declaration, explicit request intent and reader permission.
@@ -157,5 +225,37 @@ impl Events {
             request: &'a Events,
         }
         super::exchange(&Envelope { op: "events", version: 1, request: self })
+    }
+}
+
+/// An anonymous, receive-only WebSocket window, independent of SSE.
+/// Declare host.http v2 and host.http.websocket v1. The reader must grant
+/// temporary access for the matching HTTPS origin in a foreground call.
+/// No query, fragment, credentials, cookies, redirect, guest write or retries.
+#[derive(Serialize)]
+pub struct WebSocket {
+    pub url: String,
+    /// 250 through 5000 ms, limited further by the enclosing host call.
+    pub timeout_ms: u32,
+    /// 1 through 16 complete text messages, 16 KiB each, 64 KiB total.
+    pub max_messages: u8,
+}
+
+impl WebSocket {
+    pub fn new(url: impl Into<String>) -> Self {
+        Self { url: url.into(), timeout_ms: 3000, max_messages: 1 }
+    }
+
+    pub fn read(&self) -> Result<Vec<String>, String> {
+        if !(250..=5000).contains(&self.timeout_ms) || !(1..=16).contains(&self.max_messages) {
+            return Err("source.limit".into());
+        }
+        #[derive(Serialize)]
+        struct Envelope<'a> {
+            op: &'static str,
+            version: u32,
+            request: &'a WebSocket,
+        }
+        super::exchange(&Envelope { op: "websocket", version: 1, request: self })
     }
 }

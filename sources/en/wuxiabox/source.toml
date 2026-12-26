@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["61"]
+id = "org.nextreader.en.wuxiabox"
+name = "Wuxiabox"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.wuxiabox.com"]
+cover_origins = []
+description = "Reads English web novels from Wuxiabox."

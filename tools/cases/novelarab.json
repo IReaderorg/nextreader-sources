@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.novelarab",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.novelarab","name":"NovelArab","version":1,"lang":"ar","nsfw":false,"base_urls":["https://novelarab.com"]}}
+    },
+    {
+      "name": "ranking",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://novelarab.com/ranking/page/1","body":"<div class='page-item-detail'><h3 class='post-title'><a href='/manga/port/'>المرفأ</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelarab.com/manga/port/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://novelarab.com/manga/port/","page":1},
+      "responses": [{"url":"https://novelarab.com/manga/port/","body":"<a href='/manga/port/1/'>الفصل 1</a><a href='/manga/port/2/'>الفصل 2</a>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novelarab.com/manga/port/1/","title":"الفصل 1"},{"key":"https://novelarab.com/manga/port/2/","title":"الفصل 2"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://novelarab.com/manga/port/1/","version":1},
+      "responses": [{"url":"https://novelarab.com/manga/port/1/","body":"<main class='reading-content'><p>خط الأفق</p></main>"}],
+      "expect": {"kind":"reader_chapter","text":"خط الأفق","images":[]}
+    }
+  ]
+}

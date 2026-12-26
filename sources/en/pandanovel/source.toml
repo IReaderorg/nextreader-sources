@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["29"]
+id = "org.nextreader.en.pandanovel"
+name = "PandaNovel"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.panda-novel.com"]
+cover_origins = []
+description = "Read novels from PandaNovel."

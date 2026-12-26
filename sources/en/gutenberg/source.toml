@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8923715634821007"]
+id = "org.nextreader.en.gutenberg"
+name = "Project Gutenberg"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.gutenberg.org","https://gutendex.com"]
+cover_origins = []
+description = "Read novels from Project Gutenberg."

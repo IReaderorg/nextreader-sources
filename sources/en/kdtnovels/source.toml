@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["80"]
+id = "org.nextreader.en.kdtnovels"
+name = "KDT Novels"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://kdtnovels.com"]
+cover_origins = []
+description = "Read novels from KDT Novels."

@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.royalroad",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.royalroad","name":"RoyalRoad","version":1,"lang":"en","nsfw":false,"base_urls":["https://www.royalroad.com"],"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"},{"id":"trending"},{"id":"best_rated"},{"id":"popular"},{"id":"complete"},{"id":"weekly_popular"},{"id":"new_releases"},{"id":"rising_stars"},{"id":"writathon"}]}
+    },
+    {
+      "name": "title-search-only",
+      "request": {"op":"reader_filters","version":1},
+      "expect": {"kind":"reader_filters","filters":[]}
+    },
+    {
+      "name": "browse-latest-updates",
+      "request": {"op":"book_list","listing_id":"latest","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/latest-updates?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div><ul class='pagination'><li><a href='?page=2'>Next</a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":true}}
+    },
+    {
+      "name": "browse-trending",
+      "request": {"op":"book_list","listing_id":"trending","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/trending?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "browse-best-rated",
+      "request": {"op":"book_list","listing_id":"best_rated","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/best-rated?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "browse-active-popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/active-popular?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "browse-complete",
+      "request": {"op":"book_list","listing_id":"complete","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/complete?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "browse-weekly-popular",
+      "request": {"op":"book_list","listing_id":"weekly_popular","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/weekly-popular?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "browse-new-releases",
+      "request": {"op":"book_list","listing_id":"new_releases","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/new-releases?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "browse-rising-stars",
+      "request": {"op":"book_list","listing_id":"rising_stars","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/rising-stars?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "browse-writathon",
+      "request": {"op":"book_list","listing_id":"writathon","page":1},
+      "responses": [{"url":"https://www.royalroad.com/fictions/writathon?page=1","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-title",
+      "request": {"op":"search","query":"A & B","page":2},
+      "responses": [{"url":"https://www.royalroad.com/fictions/search?page=2&title=A%20%26%20B","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div><div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div><a rel='next' href='?title=A%20%26%20B&amp;page=3'>Next</a>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}],"has_next_page":true}}
+    },
+    {
+      "name": "foreign-title-and-cover",
+      "request": {"op":"book_list","listing_id":"latest","page":2},
+      "responses": [{"url":"https://www.royalroad.com/fictions/latest-updates?page=2","body":"<div class='fiction-list-item'><img src='https://www.royalroadcdn.com/covers/7101.png'><h2 class='fiction-title'><a href='https://other.example/fiction/7101/river'>River</a></h2></div><div class='fiction-list-item'><img src='https://other.example/cover.png'><h2 class='fiction-title'><a href='/fiction/7101/river'>River</a></h2></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.royalroad.com/fiction/7101/river","cover_url":null}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://www.royalroad.com/fiction/7101/river"},
+      "responses": [{"url":"https://www.royalroad.com/fiction/7101/river","body":"<h1 class='font-white'>River</h1><h4 class='font-white'>Mira</h4><img class='thumbnail' data-src='https://www.royalroadcdn.com/covers/7101.png'><div class='description'><p>East</p><p>West</p></div><div class='margin-bottom-10'><span><a class='label'>Adventure</a></span></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://www.royalroad.com/fiction/7101/river","title":"River","author":"Mira","genres":["Adventure"],"description":"East\nWest","cover_url":"https://www.royalroadcdn.com/covers/7101.png"}}
+    },
+    {
+      "name": "document-order",
+      "request": {"op":"chapters","book_key":"https://www.royalroad.com/fiction/7101/river"},
+      "responses": [{"url":"https://www.royalroad.com/fiction/7101/river","body":"<table id='chapters'><tbody><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7911/east'>East</a></td><td><a href='/calendar'>Today</a></td></tr><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7912/west'>West</a></td></tr></tbody></table>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east","title":"East"},{"key":"https://www.royalroad.com/fiction/7101/river/chapter/7912/west","title":"West"}],"has_next_page":false}}
+    },
+    {
+      "name": "reader-approved-chapters",
+      "request": {"op":"page","version":1,"action":"chapters","book_key":"https://www.royalroad.com/fiction/7101/river","url":"https://www.royalroad.com/fiction/7101/river","html":"<table id='chapters'><tbody><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7911/east'>East</a></td><td><a href='/calendar'>Today</a></td></tr><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7912/west'>West</a></td></tr></tbody></table>"},
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east","title":"East"},{"key":"https://www.royalroad.com/fiction/7101/river/chapter/7912/west","title":"West"}],"has_next_page":false}}
+    },
+    {
+      "name": "complete-catalog",
+      "request": {"op":"reader_catalog","version":1,"book_key":"https://www.royalroad.com/fiction/7101/river"},
+      "responses": [{"url":"https://www.royalroad.com/fiction/7101/river","body":"<h1 class='font-white'>River</h1><h4 class='font-white'>Mira</h4><img class='thumbnail' data-src='https://www.royalroadcdn.com/covers/7101.png'><div class='description'><p>East</p><p>West</p></div><div class='margin-bottom-10'><span><a class='label'>Adventure</a></span></div><table id='chapters'><tbody><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7911/east'>East</a></td><td><a href='/calendar'>Today</a></td></tr><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7912/west'>West</a></td></tr></tbody></table>"},{"url":"https://www.royalroad.com/fiction/7101/river","body":"<h1 class='font-white'>River</h1><h4 class='font-white'>Mira</h4><img class='thumbnail' data-src='https://www.royalroadcdn.com/covers/7101.png'><div class='description'><p>East</p><p>West</p></div><div class='margin-bottom-10'><span><a class='label'>Adventure</a></span></div><table id='chapters'><tbody><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7911/east'>East</a></td><td><a href='/calendar'>Today</a></td></tr><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7912/west'>West</a></td></tr></tbody></table>"}],
+      "expect": {"kind":"reader_catalog","pageCount":1,"chapterCount":2,"chapters":[{"url":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east","title":"East"},{"url":"https://www.royalroad.com/fiction/7101/river/chapter/7912/west","title":"West"}]}
+    },
+    {
+      "name": "inline-picture-and-break",
+      "request": {"op":"chapter_content","chapter_key":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east"},
+      "responses": [{"url":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east","body":"<div class='chapter-content'><p>East<img src='/images/placeholder.png' data-src='/images/map.png' alt='Map'>West<br>North</p><button>Discard</button><script>void 0</script><blockquote>South</blockquote></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"East"},{"kind":"image_url","url":"https://www.royalroad.com/images/map.png","alt":"Map"},{"kind":"text","text":"West"},{"kind":"text","text":"North"},{"kind":"text","text":"South"}]}
+    },
+    {
+      "name": "reader-picture-placement",
+      "request": {"op":"reader_chapter","version":1,"chapter_key":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east"},
+      "responses": [{"url":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east","body":"<div class='chapter-content'><p>East<img src='/images/placeholder.png' data-src='/images/map.png' alt='Map'>West<br>North</p><button>Discard</button><script>void 0</script><blockquote>South</blockquote></div>"}],
+      "expect": {"kind":"reader_chapter","text":"East\n\nWest\n\nNorth\n\nSouth","images":[{"sequence":1,"textOffset":4,"alt":"Map"}]}
+    },
+    {
+      "name": "different-fiction",
+      "request": {"op":"chapters","book_key":"https://www.royalroad.com/fiction/7101/river"},
+      "responses": [{"url":"https://www.royalroad.com/fiction/7101/river","body":"<table id='chapters'><tbody><tr class='chapter-row'><td><a href='/fiction/7102/river/chapter/7911/east'>East</a></td><td><a href='/calendar'>Today</a></td></tr><tr class='chapter-row'><td><a href='/fiction/7101/river/chapter/7912/west'>West</a></td></tr></tbody></table>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "unavailable-chapter",
+      "request": {"op":"chapter_content","chapter_key":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east"},
+      "responses": [{"url":"https://www.royalroad.com/fiction/7101/river/chapter/7911/east","body":"<main>Chapter unavailable</main>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

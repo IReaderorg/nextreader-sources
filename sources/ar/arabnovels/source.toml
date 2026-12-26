@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["7557029473695664746"]
+id = "org.nextreader.ar.arabnovels"
+name = "ArabNovels"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://arabnovels.com"]
+cover_origins = []
+description = "منصة الروايات العربية"

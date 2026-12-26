@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.golden",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.golden","name":"Golden","version":1,"lang":"ar","nsfw":false,"base_urls":["https://golden.rest"]}}
+    },
+    {
+      "name": "releases",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://golden.rest/api/releases?page=1","body":"{\"releases\":[{\"manga\":{\"id\":208,\"title\":\"المرفأ\",\"is_novel\":true,\"cover\":\"port.jpg\"}},{\"manga\":{\"id\":3,\"title\":\"صورة\",\"is_novel\":false}},{\"manga\":{\"id\":208,\"title\":\"المرفأ\",\"is_novel\":true,\"cover\":\"port.jpg\"}}]}"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://golden.rest/mangas/208","title":"المرفأ"}]}}
+    },
+    {
+      "name": "novels-only",
+      "request": {"op":"book_list","listing_id":"novels","page":1,"filters":[]},
+      "responses": [{"url":"https://golden.rest/api/mangas?limit=250&offset=0","body":"[{\"id\":208,\"title\":\"المرفأ\",\"is_novel\":true,\"cover\":\"port.jpg\"},{\"id\":3,\"title\":\"صورة\",\"is_novel\":false}]"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://golden.rest/mangas/208","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://golden.rest/mangas/208","page":1},
+      "responses": [{"url":"https://golden.rest/api/mangas/208/releases","body":"{\"releases\":[{\"id\":502,\"chapter\":2},{\"id\":501,\"chapter\":1,\"volume\":1}]}"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://golden.rest/api/releases/501","title":"Vol.1 Ch.1"},{"key":"https://golden.rest/api/releases/502","title":"Ch.2"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://golden.rest/api/releases/501","version":1},
+      "responses": [{"url":"https://golden.rest/api/releases/501","body":"{\"content\":\"<p>عدنا إلى المرفأ.</p>\"}"}],
+      "expect": {"kind":"reader_chapter","text":"عدنا إلى المرفأ.","images":[]}
+    }
+  ]
+}

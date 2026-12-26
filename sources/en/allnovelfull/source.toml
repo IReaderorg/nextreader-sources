@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["36"]
+id = "org.nextreader.en.allnovelfull"
+name = "AllNovelFull"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://novgo.net"]
+cover_origins = []
+description = "Read novels from AllNovelFull."

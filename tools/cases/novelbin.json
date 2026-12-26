@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.novelbin",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.novelbin","name":"NovelBin","lang":"en","version":1,"base_urls":["https://novelbin.com"],"nsfw":true,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"},{"id":"popular"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"},{"kind":"select","id":"genre"}]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://novelbin.com/sort/latest?page=1","body":"<div class='row'><img class='cover' data-src='/covers/train.jpg' src='/placeholder.png'><h3 class='novel-title'><a href='/b/night-train'>Night Train</a></h3></div><div class='row'><img class='cover' data-src='/covers/train.jpg' src='/placeholder.png'><h3 class='novel-title'><a href='/b/night-train'>Night Train</a></h3></div><ul class='pagination'><li><a href='/sort/latest?page=2'>Next</a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelbin.com/b/night-train","title":"Night Train","cover_url":"https://novelbin.com/covers/train.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "popular-genre",
+      "request": {"op":"book_list","listing_id":"popular","page":2,"filters":[{"id":"genre","value":"Martial arts"}]},
+      "responses": [{"url":"https://novelbin.com/sort/latest?page=2&sort=popular&genre=martial-arts","body":"<div class='row'><img class='cover' data-src='/covers/train.jpg' src='/placeholder.png'><h3 class='novel-title'><a href='/b/night-train'>Night Train</a></h3></div><ul class='pagination'><li><a href='?page=1'>Prev</a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelbin.com/b/night-train","title":"Night Train","cover_url":"https://novelbin.com/covers/train.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "rating-order",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[{"id":"sort","value":"Rating"},{"id":"genre","value":"Anime & comics"}]},
+      "responses": [{"url":"https://novelbin.com/sort/latest?page=1&sort=rating&genre=anime-comics","body":"<main>No matches</main>"}],
+      "expect": {"kind":"book_page","page":{"books":[],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://novelbin.com/search?keyword=Moon%20%26%20Sky&page=1","body":"<div class='row'><img class='cover' data-src='/covers/train.jpg' src='/placeholder.png'><h3 class='novel-title'><a href='/b/night-train'>Night Train</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://novelbin.com/b/night-train","title":"Night Train","cover_url":"https://novelbin.com/covers/train.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://novelbin.com/b/night-train"},
+      "responses": [{"url":"https://novelbin.com/b/night-train","body":"<head><link rel='canonical' href='https://novelbin.com/b/night-train'><meta property='og:image' content='/covers/train.jpg'></head><h3 class='title'>Night Train</h3><div class='novel-info'><span class='author'><a>Nala</a></span></div><div id='novel-description-content'>A late train.</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://novelbin.com/b/night-train","title":"Night Train","cover_url":"https://novelbin.com/covers/train.jpg","author":"Nala","description":"A late train."}}
+    },
+    {
+      "name": "metadata-fallback",
+      "request": {"op":"book_details","book_key":"https://novelbin.com/b/night-train"},
+      "responses": [{"url":"https://novelbin.com/b/night-train","body":"<head><meta property='og:title' content='Night Train'><meta property='og:image' content='https://outside.invalid/cover.png'></head><h3 class='title'>Loading...</h3>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://novelbin.com/b/night-train","title":"Night Train","cover_url":null}}
+    },
+    {
+      "name": "ordered-chapters",
+      "request": {"op":"chapters","book_key":"https://novelbin.com/b/night-train","page":1},
+      "responses": [{"url":"https://novelbin.com/b/night-train","body":"<div id='list-chapter'><a href='https://novelbin.com/b/night-train/chapter-12'>Last</a><a href='/b/night-train/chapter-1-start'><span class='nchr-text'>Start</span> Today</a><a href='/b/other/chapter-1'>Foreign</a><a href='https://novelbin.com/b/night-train/chapter-12'>Duplicate</a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://novelbin.com/b/night-train/chapter-1-start","title":"Start","number":1},{"key":"https://novelbin.com/b/night-train/chapter-12","title":"Last","number":12}],"has_next_page":false}}
+    },
+    {
+      "name": "incomplete-list",
+      "request": {"op":"chapters","book_key":"https://novelbin.com/b/night-train","page":1},
+      "responses": [{"url":"https://novelbin.com/b/night-train","body":"<div id='list-chapter'><a href='https://novelbin.com/b/night-train/chapter-1-start'>Start</a><button class='load-more'>More</button></div>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "read-mixed",
+      "request": {"op":"chapter_content","chapter_key":"https://novelbin.com/b/night-train/chapter-1-start"},
+      "responses": [{"url":"https://novelbin.com/b/night-train/chapter-1-start","body":"<div id='chr-content'><p>Rain.</p><div class='ads'><p>Ad</p></div><img src='/storm.jpg' alt='Storm'><p>Sun.</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Rain."},{"kind":"image_url","url":"https://novelbin.com/storm.jpg","alt":"Storm"},{"kind":"text","text":"Sun."}]}
+    },
+    {
+      "name": "loading",
+      "request": {"op":"chapter_content","chapter_key":"https://novelbin.com/b/night-train/chapter-12"},
+      "responses": [{"url":"https://novelbin.com/b/night-train/chapter-12","body":"<div class='chapter-content'><p>Loading...</p></div>"}],
+      "expectError": "source.invalid_response"
+    }
+  ]
+}

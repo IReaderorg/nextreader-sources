@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["7351326936191662005"]
+id = "org.nextreader.ar.novelparadise"
+name = "NovelParadise"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.novelsparadise.site"]
+cover_origins = []
+description = "جنة الروايات"

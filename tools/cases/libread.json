@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.libread",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.libread","version":1,"lang":"en","base_urls":["https://libread.com"],"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"category","options":["All","Chinese Novel","Korean Novel","Japanese Novel","English Novel","Action"]}]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1},
+      "responses": [{"url":"https://libread.com/sort/latest-novels/1","body":"<div class='li-row'><img src='/cover.png'><h3 class='tit'><a href='/novel/stars'>Stars</a></h3></div><ul class='pagination'><li><a href='/sort/latest-novels/2'>2</a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://libread.com/novel/stars","title":"Stars","cover_url":"https://libread.com/cover.png"}],"has_next_page":true}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"A & B","page":1},
+      "responses": [{"method":"POST","url":"https://libread.com/search/","expectRequest":{"body":"searchkey=A%20%26%20B","headers":{"content-type":"application/x-www-form-urlencoded"},"cookie":false},"body":"<div class='li-row'><img src='/cover.png'><h3 class='tit'><a href='/novel/stars'>Stars</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://libread.com/novel/stars","title":"Stars","cover_url":"https://libread.com/cover.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://libread.com/novel/stars"},
+      "responses": [{"url":"https://libread.com/novel/stars","body":"<h1 class='tit'>Stars</h1><div class='pic'><img src='/cover.png'></div><dl><dt title='Author'>Author</dt><dd>Mira</dd><dt title='Genre'>Genre</dt><dd>Drama, Fantasy</dd><dt title='Status'>Status</dt><dd>Complete</dd></dl><div class='inner'>Night sky</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://libread.com/novel/stars","title":"Stars","cover_url":"https://libread.com/cover.png","author":"Mira","description":"Night sky","genres":["Drama","Fantasy"],"status":"Completed"}}
+    },
+    {
+      "name": "approved-document",
+      "request": {"op":"page","version":1,"action":"book_details","url":"https://libread.com/novel/stars","book_key":"https://libread.com/novel/stars","html":"<h1 class='tit'>Stars</h1><div class='pic'><img src='/cover.png'></div><dl><dt title='Author'>Author</dt><dd>Mira</dd><dt title='Genre'>Genre</dt><dd>Drama, Fantasy</dd><dt title='Status'>Status</dt><dd>Complete</dd></dl><div class='inner'>Night sky</div>"},
+      "expect": {"kind":"book_details","details":{"key":"https://libread.com/novel/stars","title":"Stars","cover_url":"https://libread.com/cover.png","author":"Mira","description":"Night sky","genres":["Drama","Fantasy"],"status":"Completed"}}
+    },
+    {
+      "name": "document-chapters",
+      "request": {"op":"chapters","book_key":"https://libread.com/novel/stars","page":1},
+      "responses": [{"url":"https://libread.com/novel/stars","body":"<ul id='idData'><li><a href='/novel/stars/1' title='First'>1</a></li><li><a href='/novel/stars/2'>Second</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://libread.com/novel/stars/1","title":"First"},{"key":"https://libread.com/novel/stars/2","title":"Second"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"chapter_content","chapter_key":"https://libread.com/novel/stars/1"},
+      "responses": [{"url":"https://libread.com/novel/stars/1","body":"<h2>First</h2><div class='txt'>East<br>West<br>LibRead.com</div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"First"},{"kind":"text","text":"East"},{"kind":"text","text":"West"}]}
+    },
+    {
+      "name": "ordered-image",
+      "request": {"op":"chapter_content","chapter_key":"https://libread.com/novel/stars/2"},
+      "responses": [{"url":"https://libread.com/novel/stars/2","body":"<div id='chapter-content'><p>Before</p><img src='/sky.png' alt='Sky'><p>After</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Before"},{"kind":"image_url","url":"https://libread.com/sky.png","alt":"Sky"},{"kind":"text","text":"After"}]}
+    },
+    {
+      "name": "missing-title",
+      "request": {"op":"book_details","book_key":"https://libread.com/novel/stars"},
+      "responses": [{"url":"https://libread.com/novel/stars","body":"<p>No novel metadata here</p>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1},
+      "responses": [{"url":"https://libread.com/most-popular/1","body":"<div class='li-row'><img src='/cover.png'><h3 class='tit'><a href='/novel/stars'>Stars</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://libread.com/novel/stars","title":"Stars","cover_url":"https://libread.com/cover.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "genre",
+      "request": {"op":"book_list","listing_id":"latest","page":2,"filters":[{"id":"category","value":"Martial Arts"}]},
+      "responses": [{"url":"https://libread.com/genre/Martial+Arts/2","body":"<div class='li-row'><img src='/cover.png'><h3 class='tit'><a href='/novel/stars'>Stars</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://libread.com/novel/stars","title":"Stars","cover_url":"https://libread.com/cover.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "language",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[{"id":"category","value":"Korean Novel"}]},
+      "responses": [{"url":"https://libread.com/sort/latest-release/korean-novel/1","body":"<div class='li-row'><img src='/cover.png'><h3 class='tit'><a href='/novel/stars'>Stars</a></h3></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://libread.com/novel/stars","title":"Stars","cover_url":"https://libread.com/cover.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "approved-chapters",
+      "request": {"op":"page","version":1,"action":"chapters","url":"https://libread.com/novel/stars","book_key":"https://libread.com/novel/stars","html":"<ul id='idData'><li><a href='/novel/stars/1' title='First'>1</a></li><li><a href='/novel/stars/2'>Second</a></li></ul>"},
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://libread.com/novel/stars/1","title":"First"},{"key":"https://libread.com/novel/stars/2","title":"Second"}],"has_next_page":false}}
+    }
+  ]
+}

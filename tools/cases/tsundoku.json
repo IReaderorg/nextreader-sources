@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "source": "org.nextreader.pt.tsundoku",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.pt.tsundoku","name":"Tsundoku Traduções","lang":"pt","version":1,"base_urls":["https://tsundoku.com.br"],"nsfw":true,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"sort"}]}
+    },
+    {
+      "name": "latest-novels",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://tsundoku.com.br/manga/?type=novel&order=latest","body":"<div class='listupd'><div class='bsx'><a href='/manga/chuva/'><div class='tt'>Chuva</div><img src='/capa.jpg'></a></div></div><div class='hpage'><a class='r'>Mais</a></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://tsundoku.com.br/manga/chuva/","title":"Chuva","cover_url":"https://tsundoku.com.br/capa.jpg"}],"has_next_page":true}}
+    },
+    {
+      "name": "ordered",
+      "request": {"op":"book_list","listing_id":"latest","page":2,"filters":[{"id":"sort","value":"Z-A"}]},
+      "responses": [{"url":"https://tsundoku.com.br/manga/?page=2&type=novel&order=titlereverse","body":"<div class='listupd'><div class='bsx'><a href='/manga/chuva/'><div class='tt'>Chuva</div><img src='/capa.jpg'></a></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://tsundoku.com.br/manga/chuva/","title":"Chuva","cover_url":"https://tsundoku.com.br/capa.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search-escaped",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://tsundoku.com.br/manga/?type=novel&title=Moon%20%26%20Sky","body":"<div class='listupd'><div class='bsx'><a href='/manga/chuva/'><div class='tt'>Chuva</div><img src='/capa.jpg'></a></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://tsundoku.com.br/manga/chuva/","title":"Chuva","cover_url":"https://tsundoku.com.br/capa.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://tsundoku.com.br/manga/chuva/"},
+      "responses": [{"url":"https://tsundoku.com.br/manga/chuva/","body":"<h1 class='entry-title'>Chuva</h1><div class='main-info'><div class='thumb'><img src='/capa.jpg'></div></div><div class='tsinfo'><div class='imptdt'>Autor: Ana</div><div class='imptdt'>Status: Completed</div></div><div class='mgen'><a>Drama</a></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://tsundoku.com.br/manga/chuva/","title":"Chuva","cover_url":"https://tsundoku.com.br/capa.jpg","author":"Ana","status":"Completed","genres":["Drama"]}}
+    },
+    {
+      "name": "chapters",
+      "request": {"op":"chapters","book_key":"https://tsundoku.com.br/manga/chuva/","page":1},
+      "responses": [{"url":"https://tsundoku.com.br/manga/chuva/","body":"<div id='chapterlist'><ul><li class='locked'><a href='/chuva-3/'><span class='chapternum'>III</span></a></li><li><a href='/chuva-2/'><span class='chapternum'>II</span></a></li><li><a href='/chuva-1/'><span class='chapternum'>I</span></a></li></ul></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://tsundoku.com.br/chuva-1/","title":"I"},{"key":"https://tsundoku.com.br/chuva-2/","title":"II"}],"has_next_page":false}}
+    },
+    {
+      "name": "mixed-reader",
+      "request": {"op":"chapter_content","chapter_key":"https://tsundoku.com.br/chuva-1/"},
+      "responses": [{"url":"https://tsundoku.com.br/chuva-1/","body":"<div id='readerarea'><p>Azul.</p><img src='/barco.png'><p>Céu.</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Azul."},{"kind":"image_url","url":"https://tsundoku.com.br/barco.png"},{"kind":"text","text":"Céu."}]}
+    },
+    {
+      "name": "unavailable",
+      "request": {"op":"chapters","book_key":"https://tsundoku.com.br/manga/chuva/","page":1},
+      "responses": [{"url":"https://tsundoku.com.br/manga/chuva/","body":"<div id='chapterlist'></div>"}],
+      "expectError": "source.unavailable"
+    }
+  ]
+}

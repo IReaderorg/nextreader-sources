@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["8"]
+id = "org.nextreader.en.mtlnovelen"
+name = "MTLNovel English"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.mtlnovel.com"]
+cover_origins = ["https://www.mtlnovels.com"]
+description = "English machine-translated novels from MTLNovel."

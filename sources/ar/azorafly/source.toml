@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["3640178312467147131"]
+id = "org.nextreader.ar.azorafly"
+name = "AzoraFly"
+lang = "ar"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://azorafly.com","https://api.azorafly.com"]
+cover_origins = []
+description = "روايات عربية مترجمة"

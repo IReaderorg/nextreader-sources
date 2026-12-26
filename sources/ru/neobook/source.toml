@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["84"]
+id = "org.nextreader.ru.neobook"
+name = "Neobook"
+lang = "ru"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://neobook.org","https://api.neobook.org"]
+cover_origins = []
+description = "Neobook"

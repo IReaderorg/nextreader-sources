@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["76"]
+id = "org.nextreader.tr.turkcelightnovels"
+name = "TurkceLightNovels"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://turkcelightnovels.com"]
+cover_origins = []
+description = "Read novels from TurkceLightNovels."

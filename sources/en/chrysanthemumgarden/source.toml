@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["88"]
+id = "org.nextreader.en.chrysanthemumgarden"
+name = "Chrysanthemum Garden"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://chrysanthemumgarden.com"]
+cover_origins = []
+description = "Read novels from Chrysanthemum Garden."

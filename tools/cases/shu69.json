@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "source": "org.nextreader.zh.shu69",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.zh.shu69","name":"69书吧","version":1,"lang":"zh","nsfw":false,"base_urls":["https://www.69shu.xyz"]}}
+    },
+    {
+      "name": "weekly",
+      "request": {"op":"book_list","listing_id":"rank","page":1,"filters":[{"id":"rank","value":"周排行榜"}]},
+      "responses": [{"url":"https://www.69shu.xyz/rank/weekvisit/1.html","body":"<div class=\"book-coverlist\"><a class=\"cover\" href=\"/book/21/\"></a><h4 class=\"name\">星港</h4></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.69shu.xyz/book/21/","title":"星港"}]}}
+    },
+    {
+      "name": "genre",
+      "request": {"op":"book_list","listing_id":"rank","page":1,"filters":[{"id":"category","value":"都市"}]},
+      "responses": [{"url":"https://www.69shu.xyz/sort/dushi/1.html","body":"<div class=\"book-coverlist\"><a class=\"cover\" href=\"/book/21/\"></a><h4 class=\"name\">星港</h4></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.69shu.xyz/book/21/","title":"星港"}]}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"harbor","page":1,"filters":[]},
+      "responses": [{"url":"https://www.69shu.xyz/search","body":"<div class=\"book-coverlist\"><a class=\"cover\" href=\"/book/21/\"></a><h4 class=\"name\">星港</h4></div>","method":"POST","expectRequest":{"body":"searchkey=harbor"}}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.69shu.xyz/book/21/","title":"星港"}],"has_next_page":false}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://www.69shu.xyz/book/21/","page":1},
+      "responses": [{"url":"https://www.69shu.xyz/book/21/","body":"<dl><dd class='all'><a href='/list/21/1'>全部章节</a></dd></dl>"},{"url":"https://www.69shu.xyz/list/21/1","body":"<dl class=\"panel-chapterlist\"><dd><a href=\"/book/21/1.html\">第一章</a></dd></dl><div class=\"listpage\"><a class=\"onclick\" href=\"/list/21/2\">下一页</a></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.69shu.xyz/book/21/1.html","title":"第一章"}],"has_next_page":true}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://www.69shu.xyz/book/21/1.html","version":1},
+      "responses": [{"url":"https://www.69shu.xyz/book/21/1.html","body":"<div id=\"chaptercontent\"><p>海面很平静。</p><p>69书吧</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"海面很平静。","images":[]}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["82"]
+id = "org.nextreader.ru.jaomix"
+name = "Jaomix"
+lang = "ru"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://jaomix.ru"]
+cover_origins = []
+description = "Jaomix"

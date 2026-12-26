@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["89"]
+id = "org.nextreader.ja.syosetu"
+name = "Syosetu"
+lang = "ja"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://ncode.syosetu.com","https://yomou.syosetu.com"]
+cover_origins = ["https://sbo.syosetu.com"]
+description = "Syosetu"

@@ -23,6 +23,77 @@ dependencies = [
 ]
 
 [[package]]
+name = "nextreader_template_blogger"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "nextreader_template_madara"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "nextreader_template_mtlnovel"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "nextreader_template_novel_pages"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "nextreader_template_novel_profiles"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "nextreader_template_readnovelfull"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "nextreader_template_readwn"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "nextreader_template_serial_fiction"
+version = "0.1.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
 name = "nextreader_template_simple_html"
 version = "0.1.0"
 dependencies = [
@@ -91,6 +162,360 @@ dependencies = [
 ]
 
 [[package]]
+name = "source_ar_arabnovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_armtl"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_ar_arnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_ar_azorafly"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_galaxynovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_golden"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_kolnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_linovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_markazriwayat"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_mtlarabic"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_novel4up"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_ar_novelarab"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_novelparadise"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_novltime"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_procomicpro"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_realmnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_rewayahfans"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_rewayatclub"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_rewayatfans"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_riwyat"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_riwyatarab"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_seanovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_ar_sunovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_en_allnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readnovelfull",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_allnovelfull"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_ao3"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_bonnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_boxnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_brightnovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_chrysanthemumgarden"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_clicknovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_cratenovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_crimsonscrolls"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_divinedaolibrary"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_dreambigtl"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_fanmtl"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_fantasyworldonline"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_fenrir"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_fenrirtranslations"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_fictionzone"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_firstkissnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_freefullnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_freenovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
 name = "source_en_freewebnovel"
 version = "1.0.0"
 dependencies = [
@@ -101,11 +526,890 @@ dependencies = [
 ]
 
 [[package]]
+name = "source_en_genesistudio"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_gutenberg"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_internetarchive"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_kaystls"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_kdtnovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_leafstudio"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_libread"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readnovelfull",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_lightnovelheaven"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_lightnovelreader"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_ltnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_lunarletters"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_lunox"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_mixednovelnet"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_mtlnation"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_mtlnovelclub"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_mtlnovelen"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_mtlnovel",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_myboxnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_mydramanovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_mysticalseries"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_neosekaitranslations"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_newnovelorg"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_novelbin"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_novelbuddy"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_en_noveldex"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "source_en_novelfull"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_novelhall"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_novelight"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_novelmt"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_novelmultiverse"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_novelonline"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_novelsemperor"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_novelsonline"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_noveltranslate"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_novelupdates"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_onekissnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_pandanovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_pawread"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_rainofsnow"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_randomnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_ranobes"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_pages",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_readmtl"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_readnovelfull"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readnovelfull",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_readwebnovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_readwn"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_royalroad"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_scribblehub"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_sleepytranslations"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_sonicmtl"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_standardebooks"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
 name = "source_en_testsource"
 version = "1.0.0"
 dependencies = [
  "nextreader_source_sdk",
  "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_translatinotaku"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_usefulnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_wattpad"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_en_webnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_webnovelover"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_webnovelsite"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_wuxiabox"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_wuxiafox"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_wuxiaspot"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_wuxiav"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_readwn",
+]
+
+[[package]]
+name = "source_en_wuxiaworldsite"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_wuxiaworldsiteco"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_en_zetrotranslation"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_en_zinnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_es_mtlnoveles"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_mtlnovel",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_es_tunovelaligera"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_fr_chireads"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_fr_lnmtlfr"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_fr_massnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_fr_mtlnovelfr"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_mtlnovel",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_fr_noveldeglace"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_id_indowebnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_id_meionovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_id_morenovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_id_mtlnovelin"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_mtlnovel",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_id_wbnovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_ja_kakuyomu"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_ja_syosetu"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_ko_agitoon"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_mul_foxaholic"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_pt_novelmania"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_pt_tsundoku"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_ru_jaomix"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_ru_neobook"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_ru_novelovh"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_ru_ranobes"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_ru_renovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_tr_epiknovel"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_tr_fenrirscans"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_tr_lnmakineceviri"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_blogger",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_tr_novebo"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_tr_novelgecesi"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_tr_novelokur"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_tr_turkcelightnovels"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_madara",
+]
+
+[[package]]
+name = "source_tr_turkcenoveloku"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_blogger",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_uk_bakainua"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_uk_uaranobeclub"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_simple_html",
+ "serde_json",
+]
+
+[[package]]
+name = "source_vi_truyenfull"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_serial_fiction",
+ "nextreader_template_simple_html",
+]
+
+[[package]]
+name = "source_zh_aixdzs"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_zh_ixdzs8"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_zh_novel543"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_zh_quanben"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
+]
+
+[[package]]
+name = "source_zh_shu69"
+version = "1.0.0"
+dependencies = [
+ "nextreader_source_sdk",
+ "nextreader_template_novel_profiles",
 ]
 
 [[package]]

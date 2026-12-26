@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["85"]
+id = "org.nextreader.zh.quanben"
+name = "Quanben"
+lang = "zh"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.quanben.io"]
+cover_origins = []
+description = "全本小说"

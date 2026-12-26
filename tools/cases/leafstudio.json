@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.leafstudio",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {
+        "op": "manifest"
+      },
+      "expect": {
+        "kind": "manifest",
+        "manifest": {
+          "id": "org.nextreader.en.leafstudio",
+          "lang": "en",
+          "version": 1,
+          "nsfw": false,
+          "base_urls": [
+            "https://leafstudio.site"
+          ]
+        }
+      }
+    },
+    {
+      "name": "listing",
+      "request": {
+        "op": "book_list",
+        "listing_id": "popular",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://leafstudio.site/novels",
+          "body": "<a class='novel-item' href='/novel/stars'><p class='novel-item-title'>Stars</p></a>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://leafstudio.site/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "search",
+      "request": {
+        "op": "search",
+        "query": "Stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://leafstudio.site/novels?search=Stars&type=&language=&status=&sort=",
+          "body": "<a class='novel-item' href='/novel/stars'><p class='novel-item-title'>Stars</p></a>"
+        }
+      ],
+      "expect": {
+        "kind": "book_page",
+        "page": {
+          "books": [
+            {
+              "key": "https://leafstudio.site/novel/stars",
+              "title": "Stars"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "details",
+      "request": {
+        "op": "book_details",
+        "book_key": "https://leafstudio.site/novel/stars"
+      },
+      "responses": [
+        {
+          "url": "https://leafstudio.site/novel/stars",
+          "body": "<h1 class='title'>Stars</h1>"
+        }
+      ],
+      "expect": {
+        "kind": "book_details",
+        "details": {
+          "key": "https://leafstudio.site/novel/stars",
+          "title": "Stars"
+        }
+      }
+    },
+    {
+      "name": "chapters",
+      "request": {
+        "op": "chapters",
+        "book_key": "https://leafstudio.site/novel/stars",
+        "page": 1
+      },
+      "responses": [
+        {
+          "url": "https://leafstudio.site/novel/stars",
+          "body": "<a class='chap' href='/read/paid'>Locked</a><a class='free_chap chap' href='/read/1'>First</a>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_page",
+        "page": {
+          "chapters": [
+            {
+              "key": "https://leafstudio.site/read/1",
+              "title": "First"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "reading",
+      "request": {
+        "op": "chapter_content",
+        "chapter_key": "https://leafstudio.site/read/1"
+      },
+      "responses": [
+        {
+          "url": "https://leafstudio.site/read/1",
+          "body": "<article><p class='chapter_content'>Morning<br>Evening</p></article>"
+        }
+      ],
+      "expect": {
+        "kind": "chapter_content",
+        "pages": [
+          {
+            "kind": "text",
+            "text": "Morning"
+          }
+        ]
+      }
+    }
+  ]
+}

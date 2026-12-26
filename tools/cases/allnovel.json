@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.allnovel",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.allnovel","version":1,"lang":"en","base_urls":["https://allnovel.org"],"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[]}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1},
+      "responses": [{"url":"https://allnovel.org/latest-release-novel?page=1","body":"<div class='archive'><div class='row'><img data-src='/cover.png'><h3 class='novel-title'><a title='Stars' href='/novel/stars'>Open</a></h3></div></div><ul class='pagination'><li><a href='/latest-release-novel?page=2'>2</a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://allnovel.org/novel/stars","title":"Stars","cover_url":"https://allnovel.org/cover.png"}],"has_next_page":true}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"A & B","page":1},
+      "responses": [{"url":"https://allnovel.org/search?keyword=A%20%26%20B","body":"<div class='archive'><div class='row'><img data-src='/cover.png'><h3 class='novel-title'><a title='Stars' href='/novel/stars'>Open</a></h3></div></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://allnovel.org/novel/stars","title":"Stars","cover_url":"https://allnovel.org/cover.png"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://allnovel.org/novel/stars"},
+      "responses": [{"url":"https://allnovel.org/novel/stars","body":"<div class='books'><h3 class='title'>Stars</h3><div class='book'><img data-src='/cover.png'></div></div><div class='info'><span title='Author'>Mira</span><span title='Genre'><a href='/genre/Drama'>Drama</a></span><span title='Status'>Hiatus</span></div><div class='desc-text'>Night sky</div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://allnovel.org/novel/stars","title":"Stars","cover_url":"https://allnovel.org/cover.png","author":"Mira","description":"Night sky","genres":["Drama"],"status":"Hiatus"}}
+    },
+    {
+      "name": "approved-document",
+      "request": {"op":"page","version":1,"action":"book_details","url":"https://allnovel.org/novel/stars","book_key":"https://allnovel.org/novel/stars","html":"<div class='books'><h3 class='title'>Stars</h3><div class='book'><img data-src='/cover.png'></div></div><div class='info'><span title='Author'>Mira</span><span title='Genre'><a href='/genre/Drama'>Drama</a></span><span title='Status'>Hiatus</span></div><div class='desc-text'>Night sky</div>"},
+      "expect": {"kind":"book_details","details":{"key":"https://allnovel.org/novel/stars","title":"Stars","cover_url":"https://allnovel.org/cover.png","author":"Mira","description":"Night sky","genres":["Drama"],"status":"Hiatus"}}
+    },
+    {
+      "name": "document-chapters",
+      "request": {"op":"chapters","book_key":"https://allnovel.org/novel/stars","page":1},
+      "responses": [{"url":"https://allnovel.org/novel/stars","body":"<ul class='list-chapter'><li><a href='/novel/stars/1'><span>First</span></a></li><li><a href='/novel/stars/2'>Second</a></li></ul>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://allnovel.org/novel/stars/1","title":"First"},{"key":"https://allnovel.org/novel/stars/2","title":"Second"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"chapter_content","chapter_key":"https://allnovel.org/novel/stars/1"},
+      "responses": [{"url":"https://allnovel.org/novel/stars/1","body":"<h2 class='chr-title'>First</h2><div id='chr-content'><p>East</p><p>West</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"First"},{"kind":"text","text":"East"},{"kind":"text","text":"West"}]}
+    },
+    {
+      "name": "ordered-image",
+      "request": {"op":"chapter_content","chapter_key":"https://allnovel.org/novel/stars/2"},
+      "responses": [{"url":"https://allnovel.org/novel/stars/2","body":"<div id='chapter-content'><p>Before</p><img src='/sky.png' alt='Sky'><p>After</p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Before"},{"kind":"image_url","url":"https://allnovel.org/sky.png","alt":"Sky"},{"kind":"text","text":"After"}]}
+    },
+    {
+      "name": "missing-title",
+      "request": {"op":"book_details","book_key":"https://allnovel.org/novel/stars"},
+      "responses": [{"url":"https://allnovel.org/novel/stars","body":"<p>No novel metadata here</p>"}],
+      "expectError": "source.invalid_response"
+    },
+    {
+      "name": "ajax-options",
+      "request": {"op":"chapters","book_key":"https://allnovel.org/novel/stars","page":1},
+      "responses": [{"url":"https://allnovel.org/novel/stars","body":"<div id='rating' data-novel-id='7'></div>"},{"url":"https://allnovel.org/ajax-chapter-option?novelId=7","body":"<select><option value=''>Choose</option><option value='/novel/stars/1'>First</option><option value='/novel/stars/2'>Second</option></select>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://allnovel.org/novel/stars/1","title":"First"},{"key":"https://allnovel.org/novel/stars/2","title":"Second"}],"has_next_page":false}}
+    },
+    {
+      "name": "empty-ajax",
+      "request": {"op":"chapters","book_key":"https://allnovel.org/novel/stars","page":1},
+      "responses": [{"url":"https://allnovel.org/novel/stars","body":"<input id='id_post' value='8'><ul class='list-chapter'><li><a href='/novel/stars/1'><span>First</span></a></li><li><a href='/novel/stars/2'>Second</a></li></ul>"},{"url":"https://allnovel.org/ajax-chapter-option?novelId=8","body":"<select></select>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://allnovel.org/novel/stars/1","title":"First"},{"key":"https://allnovel.org/novel/stars/2","title":"Second"}],"has_next_page":false}}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["60"]
+id = "org.nextreader.en.readwn"
+name = "Readwn.com"
+lang = "en"
+version = 1
+abi = 1
+nsfw = false
+origins = ["https://www.readwn.com"]
+cover_origins = []
+description = "Reads English web novels from Readwn.com."

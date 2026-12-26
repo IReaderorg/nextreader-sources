@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "source": "org.nextreader.en.webnovel",
+  "cases": [
+    {
+      "name": "manifest",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.en.webnovel","name":"Webnovel","lang":"en","version":1,"base_urls":["https://www.webnovel.com"],"nsfw":false,"supports_latest":true}}
+    },
+    {
+      "name": "listings",
+      "request": {"op":"listings"},
+      "expect": {"kind":"listings","listings":[{"id":"popular"},{"id":"latest"}]}
+    },
+    {
+      "name": "filters",
+      "request": {"op":"filters"},
+      "expect": {"kind":"filters","filters":[{"kind":"select","id":"kind"},{"kind":"select","id":"sort"},{"kind":"select","id":"status"},{"kind":"select","id":"gender"}]}
+    },
+    {
+      "name": "popular",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[]},
+      "responses": [{"url":"https://www.webnovel.com/stories/novel?pageIndex=1&orderBy=1","body":"<div class='j_category_wrapper'><ul><li><a class='g_thumb' title='Moon' href='/book/moon_123'><img src='/cover.jpg'></a></li></ul></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.webnovel.com/book/moon_123","title":"Moon","cover_url":"https://www.webnovel.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "fanfic",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[{"id":"kind","value":"Fanfic"}]},
+      "responses": [{"url":"https://www.webnovel.com/stories/fanfic?pageIndex=1&orderBy=5","body":"<div class='j_category_wrapper'><ul><li><a class='g_thumb' title='Moon' href='/book/moon_123'><img src='/cover.jpg'></a></li></ul></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.webnovel.com/book/moon_123","title":"Moon","cover_url":"https://www.webnovel.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "filters together",
+      "request": {"op":"book_list","listing_id":"popular","page":1,"filters":[{"id":"gender","value":"Female"},{"id":"status","value":"Ongoing"},{"id":"sort","value":"Rating"}]},
+      "responses": [{"url":"https://www.webnovel.com/stories/novel?gender=2&bookStatus=1&orderBy=4&pageIndex=1","body":"<div class='j_category_wrapper'><ul><li><a class='g_thumb' title='Moon' href='/book/moon_123'><img src='/cover.jpg'></a></li></ul></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.webnovel.com/book/moon_123","title":"Moon","cover_url":"https://www.webnovel.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "search",
+      "request": {"op":"search","query":"Moon & Sky","page":1,"filters":[]},
+      "responses": [{"url":"https://www.webnovel.com/search?keywords=Moon+%26+Sky&type=novel&pageIndex=1","body":"<ul><li><a class='g_thumb' title='Moon' href='/book/moon_123'><img src='/cover.jpg'></a></li></ul>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://www.webnovel.com/book/moon_123","title":"Moon","cover_url":"https://www.webnovel.com/cover.jpg"}],"has_next_page":false}}
+    },
+    {
+      "name": "details",
+      "request": {"op":"book_details","book_key":"https://www.webnovel.com/book/moon_123"},
+      "responses": [{"url":"https://www.webnovel.com/book/moon_123","body":"<div class='g_col'><h2>Moon</h2></div><div class='j_synopsis'><p>Star.</p></div>"}],
+      "expect": {"kind":"book_details","details":{"key":"https://www.webnovel.com/book/moon_123","title":"Moon","description":"Star."}}
+    },
+    {
+      "name": "unlocked",
+      "request": {"op":"chapters","book_key":"https://www.webnovel.com/book/moon_123","page":1},
+      "responses": [{"url":"https://www.webnovel.com/book/moon_123/catalog","body":"<div class='volume-item'><h2>Volume 1 </h2><ul><li><a href='/book/moon_123/sky_87' title='Sky'>Sky</a></li><li><a href='/book/moon_123/sun_88' title='Sun'><svg></svg></a></li></ul></div>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://www.webnovel.com/book/moon_123/sky_87","title":"Volume 1: Sky"}],"has_next_page":false}}
+    },
+    {
+      "name": "public",
+      "request": {"op":"chapter_content","chapter_key":"https://www.webnovel.com/book/moon_123/sky_87"},
+      "responses": [{"url":"https://www.webnovel.com/book/moon_123/sky_87","body":"<h3 class='cha-tit'>Sky</h3><div class='cha-content'><p>Blue.<span class='para-comment'>Comment</span></p></div>"}],
+      "expect": {"kind":"chapter_content","pages":[{"kind":"text","text":"Sky"},{"kind":"text","text":"Blue."}]}
+    },
+    {
+      "name": "preview unavailable",
+      "request": {"op":"chapter_content","chapter_key":"https://www.webnovel.com/book/moon_123/sky_87"},
+      "responses": [{"url":"https://www.webnovel.com/book/moon_123/sky_87","body":"<div class='cha-preview'><div class='cha-content'><p>Partial.</p></div></div>"}],
+      "expectError": "source.subscription"
+    }
+  ]
+}

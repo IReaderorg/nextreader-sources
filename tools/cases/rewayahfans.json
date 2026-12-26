@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": "org.nextreader.ar.rewayahfans",
+  "cases": [
+    {
+      "name": "identity",
+      "request": {"op":"manifest"},
+      "expect": {"kind":"manifest","manifest":{"id":"org.nextreader.ar.rewayahfans","name":"روايات فانز (نت)","version":1,"lang":"ar","nsfw":false,"base_urls":["https://rewayahfans.net"]}}
+    },
+    {
+      "name": "latest",
+      "request": {"op":"book_list","listing_id":"latest","page":1,"filters":[]},
+      "responses": [{"url":"https://rewayahfans.net/","body":"<div class='entry-content'><figure class='wp-block-image'><figcaption><a href='/port/'>المرفأ</a></figcaption></figure></div>"}],
+      "expect": {"kind":"book_page","page":{"books":[{"key":"https://rewayahfans.net/port/","title":"المرفأ"}]}}
+    },
+    {
+      "name": "chapter-order",
+      "request": {"op":"chapters","book_key":"https://rewayahfans.net/port/","page":1},
+      "responses": [{"url":"https://rewayahfans.net/port/","body":"<p class='has-medium-font-size'><a href='/east/'>شرق</a><a href='/west/'>غرب</a></p>"}],
+      "expect": {"kind":"chapter_page","page":{"chapters":[{"key":"https://rewayahfans.net/east/","title":"شرق"},{"key":"https://rewayahfans.net/west/","title":"غرب"}],"has_next_page":false}}
+    },
+    {
+      "name": "read",
+      "request": {"op":"reader_chapter","chapter_key":"https://rewayahfans.net/east/","version":1},
+      "responses": [{"url":"https://rewayahfans.net/east/","body":"<div class='entry-content'><div class='wp-block-spacer'></div><p>ضوء</p><p>بدر</p></div>"}],
+      "expect": {"kind":"reader_chapter","text":"ضوء\n\nبدر","images":[]}
+    }
+  ]
+}

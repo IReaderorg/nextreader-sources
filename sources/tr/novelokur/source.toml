@@ -1,0 +1,11 @@
+draft = true
+ireader_ids = ["7538357009551148185"]
+id = "org.nextreader.tr.novelokur"
+name = "Novel Okur"
+lang = "tr"
+version = 1
+abi = 1
+nsfw = true
+origins = ["https://novelokur.com.tr"]
+cover_origins = []
+description = "Novel Okur"
